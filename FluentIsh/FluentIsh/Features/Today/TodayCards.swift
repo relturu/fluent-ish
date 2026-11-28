@@ -186,46 +186,6 @@ enum ConnectionsPalette {
     }
 }
 
-// MARK: - Word Guess preview
-
-/// One row of empty tiles, or the latest guess's colours (letters hidden,
-/// so the preview never spoils the answer).
-struct WordGuessPreview: View {
-    let length: Int
-    let answer: String
-    let guesses: [String]
-
-    var body: some View {
-        let feedback = guesses.last.map { GameRules.feedback(guess: $0, answer: answer) }
-        HStack(spacing: 6) {
-            ForEach(0..<length, id: \.self) { i in
-                let result = feedback.flatMap { i < $0.count ? $0[i] : nil }
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(fill(result))
-                    .overlay {
-                        if result == nil {
-                            RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(Color.ink, lineWidth: 2)
-                        }
-                    }
-                    .frame(width: 30, height: 30)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(guesses.isEmpty ? "\(length)-letter word, not started"
-                                            : "\(guesses.count) of 6 guesses used")
-    }
-
-    private func fill(_ result: GameRules.LetterResult?) -> Color {
-        switch result {
-        case .correct: .success
-        case .present: .sunny
-        case .absent: .inkMuted.opacity(0.5)
-        case nil: .card
-        }
-    }
-}
-
 // MARK: - Word Cookies preview
 
 /// The game's slot board in miniature, laid out like the game screen: the

@@ -145,15 +145,14 @@ struct ConnectionsSetup {
 enum TodayRoute: Hashable {
     case vocab
     case connections
-    case wordGuess
     case wordCookies
     case exercise(id: String)
 }
 
-/// The games that count toward "x/3" on Today. Word Guess leaves this list
-/// when it's removed (docs/plan.md "Word Cookies").
+/// The games that count toward "x/2" on Today. Word Cookies replaced Word
+/// Guess (docs/plan.md "Word Cookies"); old logs may still have "wordGuess".
 enum V1Games {
-    static let keys = ["connections", "wordGuess", "wordCookies"]
+    static let keys = ["connections", "wordCookies"]
 
     static func completed(in log: DailyLog?) -> Int {
         keys.filter { log?.games[$0]?.status == .completed }.count

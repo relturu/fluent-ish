@@ -9,10 +9,10 @@
 //
 //  Play / Start pushes the teammate screen or the Daily Vocab lesson
 //  (TodayDestination below). Skill Exercises open ExerciseView. The Mini Crossword is V2: its card shows the
-//  grid with a "Soon" pill, and the counter is x/3 (V1Games).
+//  grid with a "Soon" pill, and the counter is x/2 (V1Games).
 //
-//  DEBUG: `-todaySheet connections|wordGuess|wordCookies|crossword|fillBlank|level`
-//  opens a sheet at launch; `-todayOpen vocab|connections|wordGuess|wordCookies` opens a
+//  DEBUG: `-todaySheet connections|wordCookies|crossword|fillBlank|level`
+//  opens a sheet at launch; `-todayOpen vocab|connections|wordCookies` opens a
 //  filler screen and `-todayOpen fillBlank|sentenceBuilder|definitionMatch`
 //  an exercise at the stored difficulty (for screenshots).
 //
@@ -148,12 +148,6 @@ struct TodayView: View {
                     ConnectionsPreview(groups: puzzle.connections.groups,
                                        solvedGroups: games["connections"]?.solvedGroups ?? [])
                 }
-                TodayCard {
-                    GameCardHeader(title: "Word Guess", kind: .init(games["wordGuess"]),
-                                   onInfo: { info = TodayInfo.wordGuess(puzzle, result: games["wordGuess"]) }, route: .wordGuess)
-                    WordGuessPreview(length: puzzle.wordGuess.length, answer: puzzle.wordGuess.answer,
-                                     guesses: games["wordGuess"]?.guesses ?? [])
-                }
                 // Hidden for a day seeded before Word Cookies existed.
                 if let wordCookies = puzzle.wordCookies {
                     TodayCard {
@@ -274,7 +268,6 @@ struct TodayView: View {
         switch UserDefaults.standard.string(forKey: "todayOpen") {
         case "vocab": pushed = .vocab
         case "connections": pushed = .connections
-        case "wordGuess": pushed = .wordGuess
         case "wordCookies": pushed = .wordCookies
         case let type? where Self.exerciseTypes.contains(where: { $0.0 == type }):
             // -todayOpen fillBlank|sentenceBuilder|definitionMatch, at the stored difficulty.
@@ -289,15 +282,8 @@ struct TodayView: View {
         case "connections": info = TodayInfo.connections
         case "crossword": info = TodayInfo.crossword
         case "fillBlank": info = TodayInfo.exercise(type: "fillBlank", title: "Fill in the Blank", exercise: nil)
-        case "wordGuess":
-            // Needs loaded content; wait for it.
-            Task {
-                while model.phase == .loading { try? await Task.sleep(for: .milliseconds(200)) }
-                if let puzzle = model.puzzle {
-                    info = TodayInfo.wordGuess(puzzle, result: log?.games["wordGuess"])
-                }
-            }
         case "wordCookies":
+            // Needs loaded content; wait for it.
             Task {
                 while model.phase == .loading { try? await Task.sleep(for: .milliseconds(200)) }
                 if let wordCookies = model.puzzle?.wordCookies {
@@ -410,31 +396,6 @@ struct TodayDestination: View {
             } else {
                 ProgressView()
             }
-        case .wordGuess:
-            // Sai's screen (Features/Games/WordGuess/). The same record call
-            // the filler made, but with the real result: guesses, score from
-            // ProgressRules.wordGuessScore, and hints used. `saved` restores
-            // today's game (in progress or finished) from the live daily log.
-            if let puzzle {
-                WordGuessView(puzzle: puzzle.wordGuess,
-                              saved: appState.todayLog?.games["wordGuess"]) { result, minutes in
-                    // The answer is a deck word: update it in the word bank, once,
-                    // when the game first finishes.
-                    let firstFinish = result.status == .completed
-                        && appState.todayLog?.games["wordGuess"]?.status != .completed
-                    let words = firstFinish
-                        ? GameMix.wordGuessAnswers(answer: puzzle.wordGuess.answer, guesses: result.guesses ?? [],
-                                                   deck: deck.map(\.word))
-                        : []
-                    return try await appState.record(.game(key: "wordGuess", result: result), minutes: minutes,
-                                                     words: words)
-                }
-            } else {
-                // Opened before today's puzzle finished loading (e.g. -todayOpen).
-                ProgressView()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color.canvas)
-            }
         case .wordCookies:
             // Sai's screen (Features/Games/WordCookies/). The same puzzle for
             // everyone; `saved` restores today's game from the live daily log.
@@ -483,23 +444,8 @@ enum TodayInfo {
         tip: "Categories range from food and drink to false friends (falsos amigos) and set phrases. Watch for words that seem to fit two groups.",
         reward: "Up to +\(ProgressRules.gameMaxXP) XP, about −7 per mistake", actionLabel: "Play Connections", route: .connections)
 
-    /// `result` is today's saved Word Guess, so the button matches the card:
+    /// `result` is today's saved Word Cookies, so the button matches the card:
     /// a finished game offers its results, never a new game.
-    static func wordGuess(_ puzzle: DailyPuzzle, result: GameResult?) -> InfoContent {
-        let action = switch result?.status {
-        case .completed: "See results"
-        case .inProgress: "Continue Word Guess"
-        default: "Play Word Guess"
-        }
-        return InfoContent(
-            id: "wordGuess", badge: "Wordle style", title: "Word Guess (Palabra del Día)",
-            subtitle: "\(puzzle.wordGuess.length) letters · 6 attempts",
-            description: "Guess today's \(puzzle.wordGuess.length)-letter Spanish word. After each guess, green means right letter in the right spot, yellow means it's in the word but somewhere else.",
-            tip: "You don't need to type accents: á, é, í, ó and ú count as plain vowels. Ñ is its own letter.",
-            reward: "Up to +\(ProgressRules.gameMaxXP) XP, fewer guesses earn more", actionLabel: action, route: .wordGuess)
-    }
-
-    /// `result` is today's saved Word Cookies, so the button matches the card.
     /// Language-neutral: the same copy works for any language's puzzle.
     static func wordCookies(_ puzzle: WordCookiesPuzzle, result: GameResult?) -> InfoContent {
         let action = switch result?.status {
