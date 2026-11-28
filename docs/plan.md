@@ -88,7 +88,7 @@ The UI is rebuilt in SwiftUI from the Google AI Studio prototype (React/Vite, ke
 |---|---|---|
 | Vocab deck + Session Review | Sean | Built in `Features/VocabDeck/`; uses `lessonDeck` + `completeVocabLesson`, with pronunciation, Card/List modes and a level-up sheet. |
 | Connections | Jessica (content) | Score with `ProgressRules.connectionsScore`; save partial state with `record(.game(...))` |
-| Word Guess | Sai (content) | Colouring is done: `GameRules.feedback` |
+| Word Cookies (replaced Word Guess, Nov 28) | Sai | Done. See "Word Cookies" and "Word Guess removal" below |
 | Mini Crossword | Jessica (V2, by Nov 20) | Today shows the grid with a "Soon" pill. `GameRules.blackSquares` exists; `filledCells` format not decided |
 | Exercises (easy mode) | Arielle (Sprint 2 content) | Done (step 11). Medium/hard content: Sai in V2 |
 | Progress tab | Sai | Built (`Features/Progress/`): Player Stats from live `progress`, Quest Path from the last 28 `dailyLog`s (shade = activities finished that day, capped at 3) + `quests/es_28day`, Word Log from `allWordProgress` + `words` with search and category chips. Rules in `ProgressTabRules`, tested |
@@ -118,7 +118,7 @@ User testing of V1 is due **Nov 16**. Break: Nov 25–29. Items marked _(added N
 | Nov 24 | Azure Translator in the app _(added Nov 9)_ | Sean | The unticked "Remaining Azure steps" above: key in `Secrets.xcconfig`, then hints and "translate" on posts |
 | Dec 3 | Stretch: Sign in with Apple (link the anonymous account) _(added Nov 9)_ | Jessica | Anonymous accounts are lost if the app is deleted |
 | Dec 3 | Stretch: adding friends, achievement posts, reporting posts _(added Nov 9)_ | Sean | Adding friends needs a rules change (see "Security rules") |
-| Dec 3 | Stretch: Word Guess real-word check _(added Nov 9)_ | Jessica | Bundle a word list in the app |
+| Dec 3 | ~~Stretch: Word Guess real-word check~~ _(added Nov 9; dropped Nov 28, Word Guess was removed)_ | Jessica | |
 | Dec 3 | Usability tests of the new features, manual testing, submission | Everyone | |
 
 ### Word bank restructure (started Nov 22, 2026, Arielle)
@@ -157,14 +157,14 @@ How words are picked across the app. There are two word banks:
   - **Connections:** keeps the day's 3 themed groups and swaps the easiest (yellow) group for a **personal group**: 4 words from one category of the user's bank, with a Spanish label such as "En casa" or "De compras". New users get starter words ("Palabras básicas"). 12 daily + 4 known tiles is the closest whole-group split to ⅔ / ⅓.
   - **What the personal group avoids:** today's deck words, categories in today's deck, and tiles already in the other groups. It's seeded by day.
   - **Saved with the game:** `GameResult.personalGroup`, so a game in progress never changes. Games saved before this keep the seeded puzzle.
-  - **Word Guess:** keeps the shared daily answer (a deck word) so friends play the same word.
-  - **Word bank:** both games send results when they first finish. In Connections, a tile counts as right if its group was found without a hint; only tiles with a word doc are tracked. In Word Guess, the answer counts as right if it was solved.
+  - **Word Guess** kept the shared daily answer (a deck word). It was removed on Nov 28 (see "Word Guess removal"); Word Cookies is the same for everyone.
+  - **Word bank:** both games send results when they first finish. In Connections, a tile counts as right if its group was found without a hint; only tiles with a word doc are tracked. Word Cookies sends found words too (see "Word Cookies").
   - **Not changed:** Crossword stays handwritten. It's Jessica's V2 game.
 
 Touches teammates' screens (vocab lesson: Sean, Connections: Jessica, Word Guess: Sai). Tell them before merging.
 
 ### Word Cookies (started Nov 24, 2026, Sai)
-A new daily game on branch `add-word-cookie`. Word Guess will be removed once Word Cookies is done.
+A new daily game on branch `add-word-cookie`. It replaced Word Guess (see "Word Guess removal").
 
 **How it plays:**
 - The day's letter tiles sit in a circle. The player drags across them to spell Spanish words.
@@ -189,7 +189,7 @@ A new daily game on branch `add-word-cookie`. Word Guess will be removed once Wo
   - There are at most 3 per puzzle, and each costs the usual −5 XP (`ProgressRules.gameXP`).
 - **Score:** always 1.0, since you can't lose. XP is 30 − 5 × hints.
 - **Word bank:** found words with a `wordId` (always including the base deck word) go to `record(..., words:)` the first time the game finishes. A word counts as correct if none of its letters were revealed by a hint.
-- **Doesn't use Word Guess code:** Word Cookies has its own normalization, preview, info text and save code. When Word Guess is removed, check whether `GameRules.normalize` is still used anywhere (e.g. `GameMix`, previews, tests) before deleting it.
+- **Doesn't use Word Guess code:** Word Cookies has its own normalization, preview, info text and save code. (`GameRules.normalize` was deleted with Word Guess; nothing else used it.)
 
 **Data:**
 - `dailyPuzzles.wordCookies` = `{ baseWordId, letters, words: [{ word, en, wordId? }] }`. It's optional, so days seeded before it still load.
@@ -209,6 +209,19 @@ A new daily game on branch `add-word-cookie`. Word Guess will be removed once Wo
 - [x] 4. Screen (Nov 27): `WordCookiesView.swift` + `WordCookiesBoard.swift` (layout math, 11 tests in `WordCookiesBoardTests.swift`). Laid out like the real game: the base word alone on top, the other words in two columns below, same-size slots sized to fit so the board never scrolls. An indigo pan of 3D tiles with drag, round Shuffle (bottom-left) and Hint with hints-left badge (bottom-right). A found word's English shows in the pill above the pan (tap a found row to see it again); the end card lists every word with its English. Animations: found slots pop left to right, a rejected word shakes in coral and fades, a re-spelled row flashes; Reduce Motion drops the movement. Tap fallback for VoiceOver. It saves through an `onSave` closure.
 - [x] 5. Today (Nov 27): `TodayRoute.wordCookies`, a card with `WordCookiesPreview` (the same top + two-column layout, letterless), `TodayInfo.wordCookies`, `"wordCookies"` added to `V1Games.keys` (counter x/3), DEBUG `-todayOpen` / `-todaySheet wordCookies`.
 - [ ] 6. Docs: `docs/app-guide.md` (done Nov 27: screens table, data + seeding, DEBUG arguments). Still to do: tell Arielle (Today, word bank) and relturu (seed) before merging.
+
+### Word Guess removal (Nov 28, 2026, Sai)
+Word Cookies replaced Word Guess, so Word Guess is removed from the app on branch `remove-word-guess` (made from `add-word-cookie`). Code only: **`dailyPuzzles.wordGuess` stays in Firestore, `firebase/seed/`, `schemas.js` and `check-seed.js` until every teammate has merged this.** `main`'s `DailyPuzzle.wordGuess` is required, and `seed.js` replaces whole docs, so removing it from the seed now would stop Today loading on older branches. The app ignores the extra field.
+
+- [x] 1. Today: Word Guess card, preview, route, info and DEBUG options removed; the counter is x/2 (`V1Games.keys` = Connections, Word Cookies). (`d0a818a`)
+- [x] 2. Deleted `Features/Games/WordGuess/` and `WordGuessGameTests.swift` (33 tests). Nothing else used them. (`747b625`)
+- [x] 3. Removed the Word Guess half of `GameRules` (`LetterResult`, `normalize`, `feedback`, `isSolved`), `ProgressRules.wordGuessScore` and `GameMix.wordGuessAnswers`, plus 8 tests. `normalize` was only used by `wordGuessAnswers`. Kept `GameRules.blackSquares` (Crossword preview). (`fe63c56`)
+- [x] 4. Removed `WordGuessPuzzle` and `DailyPuzzle.wordGuess`. Kept `GameResult.guesses` so older daily logs still decode. (`77bf53d`)
+- [x] 5. Leftovers: DEBUG smoke test, comments, `ProgressTabRulesTests` example keys; the tab-bar height note moved into `WordCookiesView`. (`77bf53d`)
+- [x] 6. Onboarding (Arielle's screen, agreed): the favourite-games step offers Word Cookies instead of Word Guess, and it's preselected. (`25a0d3f`)
+- [x] 7. Docs: this section, `CLAUDE.md`, `app-guide.md`, `porting-guide.md`, `word-cookies-handoff.md`.
+- [ ] Final check: all tests pass (256), then play Connections and Word Cookies and check the Crossword preview on the simulator.
+- [ ] Later, once everyone has merged: remove `wordGuess` from `dailyPuzzles.json`, `schemas.js` and `check-seed.js`, then re-seed. Ask Sai first.
 
 **Ideas, not scheduled:** speech-to-text pronunciation practice (Speech framework + microphone permission); server-side XP checks with Cloud Functions.
 
@@ -299,11 +312,11 @@ The design has a `users` collection with 4 subcollections, plus 8 top-level cont
 | `users` | auth uid | Greeting, Settings profile, Preferences, Daily Goal target |
 | `users/{uid}/progress` | language code (`es`) | Level, total XP, weekly XP, streak, Player Stats, leaderboard rank |
 | `users/{uid}/wordProgress` | word ID | All-time word bank: review chips, words learned, recall %, Word Log mastery, least-familiar exercises |
-| `users/{uid}/dailyLog` | `es_2026-10-24` | Daily Goal minutes ring, Today's Games 0/3 status, Recent Activity, Quest Path days |
+| `users/{uid}/dailyLog` | `es_2026-10-24` | Daily Goal minutes ring, Today's Games 0/2 status, Recent Activity, Quest Path days |
 | `users/{uid}/friends` | friend's uid | Friends leaderboard, Friend Highlights feed |
 | `words` | slug, e.g. `w_sobremesa` | Word Log, vocab lesson cards, Definition Match |
 | `vocabLessons` | `es_2026-10-24` | Daily Vocab card |
-| `dailyPuzzles` | `es_2026-10-24` | Connections, Word Guess, Mini Crossword |
+| `dailyPuzzles` | `es_2026-10-24` | Connections, Word Cookies, Mini Crossword |
 | `exercises` | auto ID | Skill Exercises list (Easy/Medium/Hard) |
 | `quests` | `es_28day` | Quest Path map, mascot quest message |
 | `dailyPrompts` | `es_2026-10-24` | Daily Spanish Prompt |
@@ -363,7 +376,7 @@ The design has a `users` collection with 4 subcollections, plus 8 top-level cont
   "vocabScore": 0.9,
   "games": {
     "connections": { "status": "completed", "score": 0.96, "mistakes": 1, "solvedGroups": [0, 1, 2, 3] },
-    "wordGuess":   { "status": "inProgress", "guesses": ["CHARLO"], "score": null },
+    "wordGuess":   { "status": "inProgress", "guesses": ["CHARLO"], "score": null },   // older logs only: Word Guess was removed
     "crossword":   { "status": "notStarted", "filledCells": [], "score": null }
   },
   "exercisesCompleted": ["ex_fill_001"],
@@ -415,7 +428,7 @@ The design has a `users` collection with 4 subcollections, plus 8 top-level cont
       { "category": "Momentos del día", "words": ["merienda", "siesta", "madrugada", "sobremesa"], "difficulty": 4 }
     ]
   },
-  "wordGuess": { "answer": "CHARLA", "length": 6, "definitionEn": "a chat, a talk" },
+  "wordGuess": { "answer": "CHARLA", "length": 6, "definitionEn": "a chat, a talk" },   // still seeded, ignored by the app (see "Word Guess removal")
   "crossword": {
     "size": 5,
     "solution": ["TARDE", "A#I#N", "COSTE", "O#A#R", "SUSTO"],
@@ -565,7 +578,7 @@ struct GameResult: Codable {
     var score: Double?
     var mistakes: Int?
     var solvedGroups: [Int]?          // Connections
-    var guesses: [String]?            // Word Guess
+    var guesses: [String]?            // Word Guess (removed); kept so older daily logs still decode
     var filledCells: [String]?        // Crossword
     var hintsUsed: Int?
     var personalGroup: ConnectionsGroup? = nil   // Connections: the group from the user's word bank (GameMix)
@@ -579,7 +592,7 @@ struct DailyLog: Codable, Identifiable {            // users/{uid}/dailyLog/{lan
     var language: String
     var vocabCompleted: Bool
     var vocabScore: Double?
-    var games: [String: GameResult]   // "connections", "wordGuess", "crossword", "wordCookies"
+    var games: [String: GameResult]   // "connections", "crossword", "wordCookies" (older logs may have "wordGuess")
     var exercisesCompleted: [String]
     var xpEarned: Int
     var minutesSpent: Int
@@ -635,12 +648,6 @@ struct ConnectionsGroup: Codable {
 
 struct ConnectionsPuzzle: Codable { var groups: [ConnectionsGroup] }
 
-struct WordGuessPuzzle: Codable {
-    var answer: String
-    var length: Int
-    var definitionEn: String
-}
-
 struct CrosswordClue: Codable {
     var number: Int
     var row: Int
@@ -673,7 +680,6 @@ struct DailyPuzzle: Codable, Identifiable {
     var language: String
     var date: String
     var connections: ConnectionsPuzzle
-    var wordGuess: WordGuessPuzzle
     var crossword: CrosswordPuzzle
     var wordCookies: WordCookiesPuzzle? = nil   // optional so days seeded before Word Cookies still load
 }
@@ -805,7 +811,6 @@ Dictionary Lookup and Examples only translate to or from English, which is fine 
 |---|---|---|---|---|
 | Today | Daily Vocab info button and lesson cards | Dictionary Lookup, then Examples | At seed time for lesson words | `words/{id}.azure`, `example`, `exampleEn` |
 | Today | Connections hint ("show English for 1 word") | Dictionary Lookup | On tap, costs the player XP | Session only |
-| Today | Word Guess: meaning after solving | Dictionary Lookup | At seed time | `dailyPuzzles.wordGuess.definitionEn` |
 | Today | Mini Crossword: "translate this clue" | Translate | On tap | Session only |
 | Today | Fill in the Blank / Sentence Builder hint | Translate (full sentence) | On tap | Session only |
 | Today | Definition Match pairs | Dictionary Lookup | At seed time | `exercises.items` |
@@ -1025,7 +1030,6 @@ These are reasonable starting values so building isn't blocked. The team can cha
 | Daily deck | The day's 10 themed `newWordIds`, the same for everyone; no review mix (changed Nov 22, was 70/30). Words seen before show as review |
 | XP | Vocab lesson 30 · each game 30 × score · each exercise 10 · each hint −5 |
 | Connections score | `max(0, 1 − mistakes ÷ 4)` |
-| Word Guess score | `(7 − guesses used) ÷ 6`, with 6 guesses allowed |
 | Crossword score | `max(0, 1 − 0.1 × hintsUsed)` |
 | Minutes | Time on a game, lesson or exercise screen, rounded up, added to `minutesSpent` |
 | Exercises | Hints are free in V1. A wrong answer can be retried. Accuracy = items right on the first try ÷ items (a hinted item doesn't count). Easy content is A2: short present-tense sentences, 3 choices, no decoy tiles |

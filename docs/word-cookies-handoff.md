@@ -26,7 +26,7 @@ _Updated Nov 27, 2026 (evening). Ask Claude to read this file in a new chat. Whe
 | Hints | Reveal the leftmost hidden letter of the first unfound word with 2+ hidden letters. Max 3, −5 XP each. |
 | Score / XP | Score always 1.0. XP = 30 − 5 × hints. |
 | Word bank | On the first finish, `VocabAnswer`s for found words with a `wordId`; correct if no letter was hinted. |
-| Word Guess | Will be removed later. Word Cookies must not use Word Guess code (incl. `GameRules.normalize`). |
+| Word Guess | Removed on Nov 28 (plan.md "Word Guess removal"). Word Cookies never used its code. |
 | Board layout | Like the real game: **base word alone on top, centered; other words in two columns** below (shortest first, down the left column then the right; left gets the extra one). All slots the same size; the longest column word sets it (~22pt on 6-letter days, ~27pt on 5-letter days, iPhone 16). Never scrolls. No crossword-style crossing words. |
 | English meanings | Shown in the pill above the pan when found; tap a found row to see it again; the end card lists every word with its English. Not shown inside the rows. |
 | Look | Indigo pan (same colors as `.tactile(.secondary)`), 3D off-white tiles that turn flame when selected, flame drag line, spelled word as small flame tiles, round tactile Shuffle (bottom-left) and yellow Hint with hints-left badge (bottom-right). |

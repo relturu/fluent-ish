@@ -19,7 +19,7 @@ How to turn a screen from the AI Studio prototype (React + Tailwind) into a Swif
 | Daily Vocab deck (Sean) | `pages/Page03Daily.tsx` lines 69–340 | (none, see the Today screenshots) |
 | Session Review, after any activity (Sean) | `pages/GamesAndExercises.tsx` lines 217–445; `components/LevelUpModal.tsx`; `components/RulesModal.tsx` | `session-review.png` |
 | Connections (Jessica) | `pages/GamesAndExercises.tsx` lines 446–681 | `connections-1-playing.png`, `connections-2-group-solved.png` |
-| Word Guess (Sai) | `pages/GamesAndExercises.tsx` lines 682–908 | `word-guess-1-playing.png`, `word-guess-2-hint-popup.png` |
+| ~~Word Guess (Sai)~~ removed Nov 28, replaced by Word Cookies | `pages/GamesAndExercises.tsx` lines 682–908 | `word-guess-1-playing.png`, `word-guess-2-hint-popup.png` |
 | Fill in the Blank (Arielle) | `pages/GamesAndExercises.tsx` lines 1107–1254 | `fill-blank-playing.png`, `exercise-info-sheet.png` |
 | Sentence Builder (Arielle) | `pages/GamesAndExercises.tsx` lines 1255–1388 | (none) |
 | Definition Match (Arielle) | `pages/GamesAndExercises.tsx` lines 1389–1553 | (none) |
@@ -52,7 +52,6 @@ The prototype is a mockup. Its numbers and some of its logic are placeholders. *
 |---|---|
 | Hard-coded words, puzzles, users (`DAILY_SPANISH_VOCAB`, arrays in the page) | Load from Firestore (`app-guide.md` section 5). `TodayModel.swift` is an example |
 | "+25 XP", "+40 XP", "100 Pts", "Level 1 (1495/1,500)" | XP from `ProgressRules` (vocab 30, game up to 30, exercise 10, hint −5); levels are CEFR (`appState.level`). The vocab recap may show 100 local score points, derived from accuracy and not stored as a separate currency. |
-| Word Guess board pre-filled, 5 rows | Empty board, **6** rows, colours from `GameRules.feedback` |
 | "Solve CHARLA" in the hint popup (gives away the answer) | A hint reveals a little (e.g. the first letter) and costs 5 XP (`hintsUsed`) |
 | Connections with no game over | 4 mistakes ends the game; shuffle the tiles |
 | Exercises that never check answers | Check each answer and show right/wrong |
