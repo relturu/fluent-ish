@@ -22,7 +22,7 @@ nonisolated struct OnboardingChoices {
     var motivation = "travel"
     var dailyMinutes = 10
     var weeklyFrequency = "daily"          // "daily" | "casual-week"
-    var preferredGames: Set<String> = ["connections", "wordGuess", "crossword"]
+    var preferredGames: Set<String> = ["connections", "wordCookies", "crossword"]
     var startingLevel: StartingLevel = .beginner
 
     /// "How much Spanish do you know?" Each answer starts the user at a CEFR

@@ -518,7 +518,7 @@ private enum OnboardingOptions {
 
     static let games = [
         Game(id: "connections", name: "Conexiones", tag: "Group 4 related words", icon: "square.grid.3x3", color: .connPurple),
-        Game(id: "wordGuess", name: "Word Guess", tag: "Daily 6-letter puzzle", icon: "number", color: .sunny),
+        Game(id: "wordCookies", name: "Word Cookies", tag: "Spell words from the day's letters", icon: "textformat.abc", color: .sunny),
         Game(id: "crossword", name: "Mini Crossword", tag: "Bite-sized crossword with hints", icon: "questionmark.circle", color: .aqua),
         Game(id: "fillBlank", name: "Rapid Fill-In", tag: "Context & recall drills", icon: "doc.text", color: .flame),
         Game(id: "sentenceBuilder", name: "Sentence Builder", tag: "Piece together natural phrasing", icon: "speaker.wave.2", color: .success),
