@@ -147,7 +147,7 @@ How words are picked across the app. There are two word banks:
   - **Where the words come from:** `TodayModel` ranks the user's `wordProgress` with `leastFamiliarFirst`, then adds starter words, and builds all 9 exercises (3 types × easy/medium/hard).
   - **Definition Match:** `term` ↔ `definitionEn`.
   - **Fill in the Blank:** the word is blanked out of its `example`, with `exampleEn` as the English line. Words that only appear conjugated in their example are skipped. Wrong choices use the same part of speech, and the same gender for nouns.
-  - **Sentence Builder:** build `example` from shuffled tiles. Hard adds 2 decoy tiles.
+  - **Sentence Builder:** build `example` from shuffled tiles. Medium adds 1 decoy tile and hard adds 2. Decoys are close wrong words, closest first: a swapped article or pronoun ("la" for "el", "tú" for "yo"), then the item's word swapped for one of the same part of speech (same gender for nouns), then any word. They keep the punctuation of the tile they copy ("yo." → "tú.") and never repeat a word in the sentence.
   - **Size by difficulty:** easy/medium/hard have 3/4/5 items (Definition Match: 4/5/6 pairs). Fill in the Blank has 3 choices on easy and 4 otherwise. Sentence Builder sentences are at most 6/8/any words.
   - **Same all day:** shuffles are seeded by day, type and difficulty.
   - **IDs:** `gen_{type}_{difficulty}` (e.g. `gen_fillBlank_easy`); these go into `dailyLog.exercisesCompleted`.

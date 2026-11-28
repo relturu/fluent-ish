@@ -11,7 +11,8 @@
 //    choices are other words of the same part of speech (same gender for
 //    nouns, so the article doesn't give the answer away).
 //  - Sentence Builder: the English example is the prompt; the player builds
-//    the Spanish example from shuffled tiles (hard adds decoy tiles).
+//    the Spanish example from shuffled tiles. Medium adds 1 decoy tile and
+//    hard adds 2: close wrong words like "la" for "el" (see `decoys`).
 //
 //  Shuffles use a generator seeded from the day, type and difficulty, so an
 //  exercise looks the same every time it's opened that day. No UI and no
@@ -128,18 +129,87 @@ nonisolated enum ExerciseBuilder {
         let answerTiles = ExerciseRules.words(example)
         guard answerTiles.count >= 3, answerTiles.count <= maxSentenceWords(difficulty: difficulty) else { return nil }
 
-        var tiles = answerTiles
-        if difficulty == "hard" {
-            let inSentence = Set(answerTiles.map(normalized))
-            let decoys = pool.map(bareForm)
-                .filter { !$0.contains(" ") && !inSentence.contains(normalized($0)) }
-                .shuffled(using: &rng)
-            tiles += Set(decoys).sorted().shuffled(using: &rng).prefix(2)
-        }
+        let tiles = answerTiles + decoys(for: answerTiles, word: word, count: decoyCount(difficulty: difficulty),
+                                         pool: pool, rng: &rng)
         // Never hand over the tiles already in order.
         var shuffled = tiles.shuffled(using: &rng)
         if Array(shuffled.prefix(answerTiles.count)) == answerTiles { shuffled = Array(shuffled.reversed()) }
         return ExerciseItem(prompt: english, answer: example, choices: shuffled)
+    }
+
+    // MARK: Sentence Builder decoys
+
+    /// Extra wrong tiles in Sentence Builder: none on easy, 1 on medium, 2 on hard.
+    static func decoyCount(difficulty: String) -> Int {
+        switch difficulty {
+        case "hard": 2
+        case "medium": 1
+        default: 0
+        }
+    }
+
+    /// Small words with a close but wrong partner. Swapping one gives a
+    /// sentence that looks almost right but doesn't match the English.
+    /// Matched exactly (lowercased), so "está" (the verb) isn't taken for "esta".
+    static let swaps: [String: String] = [
+        "el": "la", "la": "el", "los": "las", "las": "los",
+        "un": "una", "una": "un", "unos": "unas", "unas": "unos",
+        "yo": "tú", "tú": "yo", "él": "ella", "ella": "él",
+        "nosotros": "ellos", "ellos": "nosotros",
+        "mi": "tu", "tu": "mi", "me": "te", "te": "me",
+        "este": "esta", "esta": "este", "ese": "esa", "esa": "ese",
+    ]
+
+    /// Wrong tiles that almost fit, closest first:
+    /// 1. a swapped article or pronoun ("la" for "el", "tú" for "yo"),
+    /// 2. the item's word swapped for another of the same part of speech
+    ///    (same gender for nouns, like Fill in the Blank),
+    /// 3. any single word from the pool, if the first two run out.
+    /// A decoy keeps the punctuation and capital of the tile it copies
+    /// ("yo." → "tú."), so the punctuation doesn't give it away. Decoys never
+    /// match a word already in the sentence.
+    static func decoys(for answerTiles: [String], word: Word, count: Int, pool: [Word],
+                       rng: inout SeededGenerator) -> [String] {
+        guard count > 0 else { return [] }
+
+        let swapped = answerTiles.compactMap { tile in
+            swaps[core(tile).lowercased()].map { replacingCore(of: tile, with: $0) }
+        }
+        var sameKind: [String] = []
+        let forms = Set([word.lemma, bareForm(word)].map(normalized))
+        if let tile = answerTiles.first(where: { forms.contains(normalized(core($0))) }) {
+            sameKind = pool
+                .filter { $0.id != word.id && $0.partOfSpeech == word.partOfSpeech
+                    && (word.partOfSpeech != "noun" || $0.gender == word.gender) }
+                .map(bareForm)
+                .filter { !$0.contains(" ") }
+                .map { replacingCore(of: tile, with: $0) }
+        }
+        let anyWord = pool.map(bareForm).filter { !$0.contains(" ") }
+
+        var used = Set(answerTiles.map { normalized(core($0)) })
+        var result: [String] = []
+        for candidate in swapped.shuffled(using: &rng) + sameKind.shuffled(using: &rng)
+            + anyWord.shuffled(using: &rng) where result.count < count {
+            guard used.insert(normalized(core(candidate))).inserted else { continue }
+            result.append(candidate)
+        }
+        return result
+    }
+
+    /// A tile without the punctuation around it: "¿Dónde" → "Dónde".
+    static func core(_ tile: String) -> String {
+        tile.trimmingCharacters(in: CharacterSet.punctuationCharacters.union(.symbols))
+    }
+
+    /// Replaces a tile's word but keeps its punctuation and capital:
+    /// ("¿Dónde", "cuándo") → "¿Cuándo".
+    static func replacingCore(of tile: String, with text: String) -> String {
+        let old = core(tile)
+        guard !old.isEmpty, let range = tile.range(of: old) else { return text }
+        let capitalized = old.first?.isUppercase ?? false
+        let new = capitalized ? text.prefix(1).uppercased() + text.dropFirst() : text
+        return tile.replacingCharacters(in: range, with: new)
     }
 
     // MARK: Helpers

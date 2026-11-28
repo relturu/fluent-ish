@@ -49,6 +49,16 @@ private let perderse = word("w_perderse", "perderse", pos: "verb", definition: "
 
 private let all = [acera, esquina, cuesta, llave, banco, hola, gracias, adios, porFavor, perderse]
 
+/// A Sentence Builder item's tiles minus the answer's words: its decoys.
+private func decoys(in item: ExerciseItem?) -> [String] {
+    guard let item else { return [] }
+    var extra = item.choices ?? []
+    for answerWord in ExerciseRules.words(item.answer) {
+        if let index = extra.firstIndex(of: answerWord) { extra.remove(at: index) }
+    }
+    return extra
+}
+
 // MARK: Finding the blank
 
 struct ExerciseBlankTests {
@@ -112,10 +122,46 @@ struct ExerciseItemBuilderTests {
         #expect(item?.choices != ExerciseRules.words(esquina.example!))
     }
 
-    @Test func hardSentenceBuilderAddsTwoDecoys() {
-        var rng = SeededGenerator(seed: "decoys")
+    @Test func decoyCountGrowsWithDifficulty() {
+        for (difficulty, extra) in [("easy", 0), ("medium", 1), ("hard", 2)] {
+            var rng = SeededGenerator(seed: "decoys")
+            let item = ExerciseBuilder.sentenceBuilder(esquina, difficulty: difficulty, pool: all, rng: &rng)
+            #expect(item?.choices?.count == ExerciseRules.words(esquina.example!).count + extra)
+        }
+    }
+
+    @Test func decoysPreferSwappedArticles() {
+        // "Hay una panadería en la esquina." → "un" and "el" are the closest decoys.
+        var rng = SeededGenerator(seed: "articles")
         let item = ExerciseBuilder.sentenceBuilder(esquina, difficulty: "hard", pool: all, rng: &rng)
-        #expect(item?.choices?.count == ExerciseRules.words(esquina.example!).count + 2)
+        #expect(Set(decoys(in: item)) == ["un", "el"])
+    }
+
+    @Test func decoysFallBackToTheSameKindOfWord() {
+        // No article or pronoun to swap, so the decoy is another feminine noun.
+        let gente = word("w_gente", "la gente", lemma: "gente", gender: "f", definition: "people",
+                         example: "Hay mucha gente aquí.", exampleEn: "There are lots of people here.")
+        var rng = SeededGenerator(seed: "kind")
+        let item = ExerciseBuilder.sentenceBuilder(gente, difficulty: "medium", pool: all + [gente], rng: &rng)
+        #expect(decoys(in: item).count == 1)
+        #expect(decoys(in: item).allSatisfy { ["acera", "esquina", "cuesta", "llave"].contains($0) })
+    }
+
+    @Test func decoysNeverRepeatAWordInTheSentence() {
+        for w in all {
+            var rng = SeededGenerator(seed: w.id ?? "")
+            guard let item = ExerciseBuilder.sentenceBuilder(w, difficulty: "hard", pool: all, rng: &rng) else { continue }
+            let inSentence = Set(ExerciseRules.words(item.answer).map { ExerciseBuilder.normalized(ExerciseBuilder.core($0)) })
+            let extra = decoys(in: item)
+            #expect(extra.count == 2, "\(w.term)")
+            #expect(Set(extra.map { ExerciseBuilder.normalized(ExerciseBuilder.core($0)) }).isDisjoint(with: inSentence))
+        }
+    }
+
+    @Test func decoysKeepPunctuationAndCapitals() {
+        #expect(ExerciseBuilder.replacingCore(of: "yo.", with: "tú") == "tú.")
+        #expect(ExerciseBuilder.replacingCore(of: "¿Dónde", with: "cuándo") == "¿Cuándo")
+        #expect(ExerciseBuilder.replacingCore(of: "el", with: "la") == "la")
     }
 
     @Test func easySentenceBuilderSkipsLongSentences() {
