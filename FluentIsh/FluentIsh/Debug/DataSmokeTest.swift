@@ -84,7 +84,7 @@ enum DataSmokeTest {
         }
         await check("DailyPuzzle") {
             let puzzle = try await db.document("dailyPuzzles/es_\(demoDate)").getDocument(as: DailyPuzzle.self)
-            return "\(puzzle.connections.groups.count) groups, guess \(puzzle.wordGuess.length) letters, "
+            return "\(puzzle.connections.groups.count) groups, "
                 + "crossword " + puzzle.crossword.solution.joined(separator: "/")
         }
         await check("Exercise") {
@@ -160,7 +160,7 @@ enum DataSmokeTest {
             await check("Today's puzzles + prompt") {
                 let puzzle = try await service.dailyPuzzle(language: "es", day: contentDay)
                 let prompt = try await service.dailyPrompt(language: "es", day: contentDay)
-                return "Word Guess \(puzzle.wordGuess.answer), prompt: \(prompt.text.prefix(40))…"
+                return "\(puzzle.connections.groups.count) groups, prompt: \(prompt.text.prefix(40))…"
             }
         }
         await check("Recent logs (28 days)") {

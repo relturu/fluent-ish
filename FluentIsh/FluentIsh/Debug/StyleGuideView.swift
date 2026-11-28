@@ -16,7 +16,7 @@ struct StyleGuideView: View {
         (.flame, "#FF6B2C", "Flame Orange", "Primary Action & CTAs"),
         (.indigo, "#1F1B4D", "Deep Indigo", "Primary Text & Ink"),
         (.connPurple, "#7B5CFF", "Connections Purple", "Game Accent: Connections"),
-        (.sunny, "#FFC93C", "Sunny Yellow", "Game Accent: Word Guess (Dark text)"),
+        (.sunny, "#FFC93C", "Sunny Yellow", "Game Accent (Dark text)"),
         (.aqua, "#19C3B1", "Aqua", "Game Accent: Mini Crossword"),
         (.success, "#3DDC84", "Success Green", "Success feedback & Solved state"),
         (.coral, "#FF5C6C", "Error Coral", "Mistakes & warnings"),

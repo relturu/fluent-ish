@@ -53,14 +53,14 @@ struct QuestPathTests {
 
     @Test func minutesWithoutFinishingIsLight() {
         // A game saved halfway: time was spent, nothing finished.
-        #expect(ProgressTabRules.activityLevel(log(games: ["wordGuess": .inProgress], minutes: 3)) == 1)
+        #expect(ProgressTabRules.activityLevel(log(games: ["wordCookies": .inProgress], minutes: 3)) == 1)
     }
 
     @Test func eachFinishedActivityDarkensTheSquareUpToThree() {
         #expect(ProgressTabRules.activityLevel(log(vocab: true)) == 1)
         #expect(ProgressTabRules.activityLevel(log(vocab: true, games: ["connections": .completed])) == 2)
         #expect(ProgressTabRules.activityLevel(log(vocab: true, games: ["connections": .completed,
-                                                                       "wordGuess": .completed],
+                                                                       "wordCookies": .completed],
                                                    exercises: ["e1", "e2"])) == 3)
     }
 
@@ -97,7 +97,7 @@ struct QuestPathTests {
         #expect(ProgressTabRules.activitySummary(log(vocab: true, games: ["connections": .completed],
                                                      exercises: ["e1"], minutes: 12))
                 == "Vocab lesson · 1 game · 1 exercise · 12 min")
-        #expect(ProgressTabRules.activitySummary(log(games: ["connections": .completed, "wordGuess": .completed]))
+        #expect(ProgressTabRules.activitySummary(log(games: ["connections": .completed, "wordCookies": .completed]))
                 == "2 games")
     }
 }

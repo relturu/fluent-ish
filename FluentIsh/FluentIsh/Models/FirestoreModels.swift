@@ -74,7 +74,7 @@ struct GameResult: nonisolated Codable {
     var score: Double?
     var mistakes: Int?
     var solvedGroups: [Int]?          // Connections
-    var guesses: [String]?            // Word Guess
+    var guesses: [String]?            // Word Guess (removed); kept so older daily logs still decode
     var filledCells: [String]?        // Crossword
     var hintsUsed: Int?
     var personalGroup: ConnectionsGroup? = nil   // Connections: the group from the user's word bank (GameMix)
@@ -88,7 +88,7 @@ struct DailyLog: nonisolated Codable, Identifiable {            // users/{uid}/d
     var language: String
     var vocabCompleted: Bool
     var vocabScore: Double?
-    var games: [String: GameResult]   // "connections", "wordGuess", "crossword", "wordCookies"
+    var games: [String: GameResult]   // "connections", "crossword", "wordCookies" (older logs may have "wordGuess")
     var exercisesCompleted: [String]
     var xpEarned: Int
     var minutesSpent: Int
@@ -144,12 +144,6 @@ struct ConnectionsGroup: nonisolated Codable {
 
 struct ConnectionsPuzzle: nonisolated Codable { var groups: [ConnectionsGroup] }
 
-struct WordGuessPuzzle: nonisolated Codable {
-    var answer: String
-    var length: Int
-    var definitionEn: String
-}
-
 struct CrosswordClue: nonisolated Codable {
     var number: Int
     var row: Int
@@ -182,7 +176,6 @@ struct DailyPuzzle: nonisolated Codable, Identifiable {         // dailyPuzzles/
     var language: String
     var date: String
     var connections: ConnectionsPuzzle
-    var wordGuess: WordGuessPuzzle
     var crossword: CrosswordPuzzle
     var wordCookies: WordCookiesPuzzle? = nil   // optional so days seeded before Word Cookies still load
 }

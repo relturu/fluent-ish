@@ -29,8 +29,7 @@
 //  word and every hint: `.inProgress` mid-game, `.completed` once all words
 //  are found. TodayDestination passes in the real `appState.record(...)`
 //  call. The view doesn't read AppState itself, so the previews work without
-//  Firebase. This is the same pattern as WordGuessView, written separately
-//  so Word Guess can be deleted later without touching this file.
+//  Firebase.
 //
 
 import SwiftUI
@@ -86,9 +85,12 @@ struct WordCookiesView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
 
-    /// Height of the custom tab bar in MainTabView (see WordGuessView for
-    /// how it's worked out). The bar stays visible on game screens but its
-    /// safe-area inset doesn't reach pushed screens, so leave room for it.
+    /// Height of the custom tab bar in MainTabView. Update this if the tab bar changes.
+    /// The bar stays visible on game screens, but its safe-area inset doesn't
+    /// reach screens pushed inside a NavigationStack, so leave room for it.
+    /// From TabBar's layout: indicator 3 + spacing 5 + icon 24 + spacing 5
+    /// + label line height 15.1 (Plus Jakarta Sans at 12pt) + bottom padding 4
+    /// = 56.1pt, rounded up. In previews (no tab bar) this just adds space.
     private let tabBarHeight: CGFloat = 57
 
     /// Height below the header, measured, so the circle can shrink a little
@@ -625,7 +627,7 @@ private enum AssistMode: String, Identifiable {
     var id: String { rawValue }
 }
 
-/// Same look as Word Guess's popup: a round "i" or "?" badge, a title, the
+/// A popup with a round "i" or "?" badge, a title, the
 /// content and an outlined Close, sized to its content.
 private struct AssistSheet: View {
     let mode: AssistMode

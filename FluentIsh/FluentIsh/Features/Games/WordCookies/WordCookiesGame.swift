@@ -10,8 +10,7 @@
 //    words from them; each tile is used at most once per word.
 //  - Only words on the puzzle's list count (no dictionary, no bonus words).
 //  - Tiles are uppercase with accents dropped, except Ñ, which is its own
-//    letter. This file has its own `tiles(_:)` and doesn't use Word Guess
-//    code (GameRules.normalize turns Ñ into N).
+//    letter. See `tiles(_:)`.
 //  - A hint reveals the leftmost hidden letter of the first unfound word
 //    (grid order) that still has 2+ hidden letters, so a hint never gives
 //    a whole word away. At most 3; each costs 5 XP via ProgressRules.gameXP.

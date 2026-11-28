@@ -297,7 +297,7 @@ nonisolated enum ProgressRules {
 
     enum Activity {
         case vocab(score: Double)
-        case game(key: String, result: GameResult)      // "connections" | "wordGuess" | "crossword" | "wordCookies"
+        case game(key: String, result: GameResult)      // "connections" | "crossword" | "wordCookies"
         case exercise(id: String)
     }
 
