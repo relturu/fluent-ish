@@ -123,12 +123,6 @@ nonisolated enum ProgressRules {
         max(0, 1 - Double(mistakes) / 4)
     }
 
-    /// Word Guess: solved on guess 1 → 1.0, guess 6 → 1/6. Not solved → 0.
-    static func wordGuessScore(guessesUsed: Int, solved: Bool) -> Double {
-        guard solved, (1...6).contains(guessesUsed) else { return 0 }
-        return Double(7 - guessesUsed) / 6
-    }
-
     /// Crossword: each hint costs 10%.
     static func crosswordScore(hintsUsed: Int) -> Double {
         max(0, 1 - 0.1 * Double(hintsUsed))

@@ -125,13 +125,6 @@ struct ScoreTests {
         #expect(ProgressRules.connectionsScore(mistakes: mistakes) == expected)
     }
 
-    @Test func wordGuess() {
-        #expect(ProgressRules.wordGuessScore(guessesUsed: 1, solved: true) == 1)
-        #expect(abs(ProgressRules.wordGuessScore(guessesUsed: 2, solved: true) - 5.0 / 6) < 1e-9)
-        #expect(abs(ProgressRules.wordGuessScore(guessesUsed: 6, solved: true) - 1.0 / 6) < 1e-9)
-        #expect(ProgressRules.wordGuessScore(guessesUsed: 6, solved: false) == 0)
-    }
-
     @Test func crossword() {
         #expect(ProgressRules.crosswordScore(hintsUsed: 0) == 1)
         #expect(abs(ProgressRules.crosswordScore(hintsUsed: 3) - 0.7) < 1e-9)
