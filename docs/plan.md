@@ -220,7 +220,7 @@ Word Cookies replaced Word Guess, so Word Guess is removed from the app on branc
 - [x] 5. Leftovers: DEBUG smoke test, comments, `ProgressTabRulesTests` example keys; the tab-bar height note moved into `WordCookiesView`. (`77bf53d`)
 - [x] 6. Onboarding (Arielle's screen, agreed): the favourite-games step offers Word Cookies instead of Word Guess, and it's preselected. (`25a0d3f`)
 - [x] 7. Docs: this section, `CLAUDE.md`, `app-guide.md`, `porting-guide.md`, `word-cookies-handoff.md`.
-- [ ] Final check: all tests pass (256), then play Connections and Word Cookies and check the Crossword preview on the simulator.
+- [x] Final check: all tests pass (260 on Nov 29), then play Connections and Word Cookies and check the Crossword preview on the simulator.
 - [ ] Later, once everyone has merged: remove `wordGuess` from `dailyPuzzles.json`, `schemas.js` and `check-seed.js`, then re-seed. Ask Sai first.
 
 **Ideas, not scheduled:** speech-to-text pronunciation practice (Speech framework + microphone permission); server-side XP checks with Cloud Functions.
