@@ -102,7 +102,7 @@ User testing of V1 is due **Nov 16**. Break: Nov 25–29. Items marked _(added N
 | Due | Item | Owner | Notes |
 |---|---|---|---|
 | Nov 20 | Mini Crossword | Jessica | Replace the "Soon" pill and add `.crossword` back to `TodayRoute` and `V1Games`. Score with `ProgressRules.crosswordScore`; decide the `filledCells` format |
-| Nov 20 | Medium and hard practice: Sentence Builder and Definition Match | Sai | Add docs to `firebase/seed/exercises.json`, then `check-seed.js` and `seed.js`. The screens already handle every difficulty. _(Done Nov 29: since Phase 3 of the word bank restructure, the exercises people play are built from their own words, and medium and hard already work there (Definition Match 5/6 pairs, Sentence Builder 1/2 decoys). The seeded docs are only the fallback. Added `ex_match_medium_001` (5 pairs), `ex_match_hard_001` (6 pairs) and `ex_build_medium_001` (4 sentences, 1 decoy each), and gave `ex_build_001` a second decoy per item. `check-seed.js` passes; `seed.js` still to run.)_ |
+| Nov 20 | Medium and hard practice: Sentence Builder and Definition Match | Sai | Add docs to `firebase/seed/exercises.json`, then `check-seed.js` and `seed.js`. The screens already handle every difficulty. _(Done Nov 29: since Phase 3 of the word bank restructure, the exercises people play are built from their own words, and medium and hard already work there (Definition Match 5/6 pairs, Sentence Builder 1/2 decoys). The seeded docs are only the fallback. Added `ex_match_medium_001` (5 pairs), `ex_match_hard_001` (6 pairs) and `ex_build_medium_001` (4 sentences, 1 decoy each), and gave `ex_build_001` a second decoy per item. `check-seed.js` passes; seeded Nov 29.)_ |
 | Nov 20 | Daily exercise rotation _(added Nov 9)_ | Jessica | Today only one exercise exists per type and difficulty, so it repeats daily. Pick by day, like `ProgressRules.contentDay`, with a unit test |
 | Nov 20 | Daily reminder with a chosen time | Sean | Local notification (device-side, not Firestore). Settings toggle + time picker |
 | Nov 20 | Session Review, Level-up and Rules modals _(added Nov 9)_ | Sean | Confirm what was finished in V1. Replace `ExerciseRecap` and add an end screen to the games |
@@ -220,7 +220,7 @@ Word Cookies replaced Word Guess, so Word Guess is removed from the app on branc
 - [x] 5. Leftovers: DEBUG smoke test, comments, `ProgressTabRulesTests` example keys; the tab-bar height note moved into `WordCookiesView`. (`77bf53d`)
 - [x] 6. Onboarding (Arielle's screen, agreed): the favourite-games step offers Word Cookies instead of Word Guess, and it's preselected. (`25a0d3f`)
 - [x] 7. Docs: this section, `CLAUDE.md`, `app-guide.md`, `porting-guide.md`, `word-cookies-handoff.md`.
-- [ ] Final check: all tests pass (256), then play Connections and Word Cookies and check the Crossword preview on the simulator.
+- [x] Final check: all tests pass (260 on Nov 29), then play Connections and Word Cookies and check the Crossword preview on the simulator.
 - [ ] Later, once everyone has merged: remove `wordGuess` from `dailyPuzzles.json`, `schemas.js` and `check-seed.js`, then re-seed. Ask Sai first.
 
 **Ideas, not scheduled:** speech-to-text pronunciation practice (Speech framework + microphone permission); server-side XP checks with Cloud Functions.
