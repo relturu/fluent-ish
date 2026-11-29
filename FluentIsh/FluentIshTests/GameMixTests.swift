@@ -130,18 +130,4 @@ struct GameWordAnswerTests {
         let answers = GameMix.connectionsAnswers(puzzle: mixed, solved: [], hinted: [], tileWordIds: tiles)
         #expect(answers.count == 4 && answers.allSatisfy { !$0.correct })
     }
-
-    @Test func wordGuessWinIsRight() {
-        let answers = GameMix.wordGuessAnswers(answer: "SUELDO", guesses: ["SALUDO", "SUELDO"], deck: deck)
-        #expect(answers == [VocabAnswer(wordId: "w_sueldo", correct: true)])
-    }
-
-    @Test func wordGuessLossIsWrong() {
-        let answers = GameMix.wordGuessAnswers(answer: "SUELDO", guesses: ["SALUDO", "SUELTO"], deck: deck)
-        #expect(answers == [VocabAnswer(wordId: "w_sueldo", correct: false)])
-    }
-
-    @Test func wordGuessWithoutADeckWordSendsNothing() {
-        #expect(GameMix.wordGuessAnswers(answer: "CHARLA", guesses: ["CHARLA"], deck: deck).isEmpty)
-    }
 }

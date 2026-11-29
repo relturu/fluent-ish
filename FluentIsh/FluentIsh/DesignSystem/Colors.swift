@@ -28,7 +28,7 @@ extension Color {
     /// Connections Purple: Connections accent, levels.
     static let connPurple = Color(hex: 0x7B5CFF)
     static let connPurpleEdge = Color(hex: 0x5B3CE0)
-    /// Sunny Yellow: Word Guess accent (use dark text on it).
+    /// Sunny Yellow: game accent (use dark text on it).
     static let sunny = Color(hex: 0xFFC93C)
     static let sunnyEdge = Color(hex: 0xD49C14)
     /// Aqua: Mini Crossword accent (use dark text on it).

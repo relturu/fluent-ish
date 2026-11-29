@@ -186,42 +186,53 @@ enum ConnectionsPalette {
     }
 }
 
-// MARK: - Word Guess preview
+// MARK: - Word Cookies preview
 
-/// One row of empty tiles, or the latest guess's colours (letters hidden,
-/// so the preview never spoils the answer).
-struct WordGuessPreview: View {
-    let length: Int
-    let answer: String
-    let guesses: [String]
+/// The game's slot board in miniature, laid out like the game screen: the
+/// base (deck) word on top, the other words in two columns below
+/// (WordCookiesBoard.arrange). Small squares, green once found. No letters,
+/// so it never spoils a word.
+struct WordCookiesPreview: View {
+    let puzzle: WordCookiesPuzzle
+    let saved: GameResult?
 
     var body: some View {
-        let feedback = guesses.last.map { GameRules.feedback(guess: $0, answer: answer) }
-        HStack(spacing: 6) {
-            ForEach(0..<length, id: \.self) { i in
-                let result = feedback.flatMap { i < $0.count ? $0[i] : nil }
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                    .fill(fill(result))
-                    .overlay {
-                        if result == nil {
-                            RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(Color.ink, lineWidth: 2)
-                        }
-                    }
-                    .frame(width: 30, height: 30)
+        // The game works out the rows and found words, and the board code
+        // places them, so the preview matches the game screen exactly.
+        let game = WordCookiesGame(puzzle: puzzle, restoring: saved)
+        // Same rule as WordCookiesView: the row with baseWordId, else the last.
+        let top = game.rows.firstIndex { $0.wordId == puzzle.baseWordId } ?? game.rows.indices.last
+        let arrangement = WordCookiesBoard.arrange(rowCount: game.rows.count, top: top)
+        VStack(spacing: 4) {
+            if let top = arrangement.top {
+                slots(game.rows[top], found: game.isFound(game.rows[top].word))
+            }
+            HStack(alignment: .top, spacing: 14) {
+                column(arrangement.left, in: game, alignment: .leading)
+                column(arrangement.right, in: game, alignment: .trailing)
             }
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(guesses.isEmpty ? "\(length)-letter word, not started"
-                                            : "\(guesses.count) of 6 guesses used")
+        .accessibilityLabel("\(game.foundWords.count) of \(game.rows.count) words found")
     }
 
-    private func fill(_ result: GameRules.LetterResult?) -> Color {
-        switch result {
-        case .correct: .success
-        case .present: .sunny
-        case .absent: .inkMuted.opacity(0.5)
-        case nil: .card
+    private func column(_ rows: [Int], in game: WordCookiesGame, alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 4) {
+            ForEach(rows, id: \.self) { index in
+                slots(game.rows[index], found: game.isFound(game.rows[index].word))
+            }
+        }
+    }
+
+    /// One word's row of small squares.
+    private func slots(_ row: WordCookiesGame.Row, found: Bool) -> some View {
+        HStack(spacing: 3) {
+            ForEach(0..<row.word.count, id: \.self) { _ in
+                RoundedRectangle(cornerRadius: 3, style: .continuous)
+                    .fill(found ? Color.success : Color.segmentTrack)
+                    .frame(width: 14, height: 14)
+            }
         }
     }
 }

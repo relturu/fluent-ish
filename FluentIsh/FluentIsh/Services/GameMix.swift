@@ -11,9 +11,8 @@
 //    tiles + 4 known tiles is the closest whole-group split to ⅔ / ⅓.
 //    Once the game is saved, the personal group is saved with it
 //    (GameResult.personalGroup), so it can't change mid-game.
-//  - Word Guess keeps the shared daily answer (always a word from that
-//    day's deck), so friends still play the same word.
-//  - Both games report per-word results to the word bank when finished.
+//  - Connections and Word Cookies report per-word results to the word bank
+//    when finished. Word Cookies is the same for everyone (nothing mixed in).
 //
 //  No UI and no Firebase: tested in FluentIshTests/GameMixTests.swift.
 //
@@ -128,12 +127,16 @@ nonisolated enum GameMix {
         }
     }
 
-    /// Word bank result for a finished Word Guess: the deck word that is the
-    /// answer, right if the last guess was the answer. Empty if no deck word
-    /// matches.
-    static func wordGuessAnswers(answer: String, guesses: [String], deck: [Word]) -> [VocabAnswer] {
-        let key = GameRules.normalize(answer)
-        guard let id = deck.first(where: { GameRules.normalize($0.lemma) == key })?.id else { return [] }
-        return [VocabAnswer(wordId: id, correct: guesses.last.map { GameRules.normalize($0) == key } ?? false)]
+    /// Word bank results for a finished Word Cookies game: one per found
+    /// word that has a `wordId` (always including the base deck word), in
+    /// grid order. Right if no letter of it was revealed by a hint. Words
+    /// without a word doc aren't tracked. The game is the same for everyone,
+    /// so nothing is mixed in.
+    static func wordCookiesAnswers(rows: [WordCookiesGame.Row], foundWords: [String],
+                                   hintedWords: Set<String>) -> [VocabAnswer] {
+        rows.compactMap { row in
+            guard let id = row.wordId, foundWords.contains(row.word) else { return nil }
+            return VocabAnswer(wordId: id, correct: !hintedWords.contains(row.word))
+        }
     }
 }

@@ -123,16 +123,14 @@ nonisolated enum ProgressRules {
         max(0, 1 - Double(mistakes) / 4)
     }
 
-    /// Word Guess: solved on guess 1 → 1.0, guess 6 → 1/6. Not solved → 0.
-    static func wordGuessScore(guessesUsed: Int, solved: Bool) -> Double {
-        guard solved, (1...6).contains(guessesUsed) else { return 0 }
-        return Double(7 - guessesUsed) / 6
-    }
-
     /// Crossword: each hint costs 10%.
     static func crosswordScore(hintsUsed: Int) -> Double {
         max(0, 1 - 0.1 * Double(hintsUsed))
     }
+
+    /// Word Cookies: always 1.0, since you can't lose. Hints cost XP
+    /// (gameXP), not score.
+    static func wordCookiesScore() -> Double { 1 }
 
     /// The vocab recap's 100-point scale for a score stored from 0 to 1.
     static func vocabScorePoints(score: Double) -> Int {
@@ -299,7 +297,7 @@ nonisolated enum ProgressRules {
 
     enum Activity {
         case vocab(score: Double)
-        case game(key: String, result: GameResult)      // "connections" | "wordGuess" | "crossword"
+        case game(key: String, result: GameResult)      // "connections" | "crossword" | "wordCookies"
         case exercise(id: String)
     }
 
