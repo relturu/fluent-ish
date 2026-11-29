@@ -15,6 +15,37 @@
     ]
   },
   {
+    "id": "ex_match_medium_001",
+    "language": "es",
+    "type": "definitionMatch",
+    "title": "Definition Match",
+    "subtitle": "Une las Parejas",
+    "difficulty": "medium",
+    "items": [
+      { "prompt": "la propina", "answer": "tip (gratuity)" },
+      { "prompt": "la ganga", "answer": "bargain" },
+      { "prompt": "el timbre", "answer": "doorbell" },
+      { "prompt": "trasnochar", "answer": "to stay up late" },
+      { "prompt": "por cierto", "answer": "by the way" }
+    ]
+  },
+  {
+    "id": "ex_match_hard_001",
+    "language": "es",
+    "type": "definitionMatch",
+    "title": "Definition Match",
+    "subtitle": "Une las Parejas",
+    "difficulty": "hard",
+    "items": [
+      { "prompt": "el plazo", "answer": "deadline, time limit" },
+      { "prompt": "el sueldo", "answer": "salary, pay" },
+      { "prompt": "la jornada", "answer": "working day, shift" },
+      { "prompt": "renunciar", "answer": "to quit, to resign" },
+      { "prompt": "la madrugada", "answer": "the early hours (after midnight, before dawn)" },
+      { "prompt": "sin embargo", "answer": "however, nevertheless" }
+    ]
+  },
+  {
     "id": "ex_fill_easy_001",
     "language": "es",
     "type": "fillBlank",
@@ -56,6 +87,20 @@
     ]
   },
   {
+    "id": "ex_build_medium_001",
+    "language": "es",
+    "type": "sentenceBuilder",
+    "title": "Sentence Builder",
+    "subtitle": "Construye la Frase",
+    "difficulty": "medium",
+    "items": [
+      { "prompt": "The elevator isn't working again.", "answer": "El ascensor no funciona otra vez.", "choices": ["funciona", "La", "vez.", "El", "no", "ascensor", "otra"] },
+      { "prompt": "Today was a very long workday.", "answer": "Hoy fue una jornada muy larga.", "choices": ["jornada", "un", "larga.", "Hoy", "muy", "una", "fue"] },
+      { "prompt": "Take a quick look at this map.", "answer": "Echa un vistazo a este mapa.", "choices": ["vistazo", "esta", "mapa.", "a", "Echa", "este", "un"] },
+      { "prompt": "I feel like watching a movie tonight.", "answer": "Tengo ganas de ver una película esta noche.", "choices": ["película", "este", "de", "noche.", "Tengo", "esta", "ver", "una", "ganas"] }
+    ]
+  },
+  {
     "id": "ex_build_001",
     "language": "es",
     "type": "sentenceBuilder",
@@ -63,9 +108,9 @@
     "subtitle": "Construye la Frase",
     "difficulty": "hard",
     "items": [
-      { "prompt": "Shall we meet at eight in the square?", "answer": "¿Quedamos a las ocho en la plaza?", "choices": ["plaza?", "¿Quedamos", "las", "nueve", "a", "en", "ocho", "la"] },
-      { "prompt": "Today it's my treat.", "answer": "Hoy invito yo.", "choices": ["invito", "tú", "yo.", "Hoy"] },
-      { "prompt": "We got home in the early hours.", "answer": "Volvimos a casa de madrugada.", "choices": ["de", "casa", "noche", "Volvimos", "madrugada.", "a"] }
+      { "prompt": "Shall we meet at eight in the square?", "answer": "¿Quedamos a las ocho en la plaza?", "choices": ["plaza?", "¿Quedamos", "las", "nueve", "a", "el", "en", "ocho", "la"] },
+      { "prompt": "Today it's my treat.", "answer": "Hoy invito yo.", "choices": ["invito", "tú", "comparto", "yo.", "Hoy"] },
+      { "prompt": "We got home in the early hours.", "answer": "Volvimos a casa de madrugada.", "choices": ["de", "casa", "noche", "Volvimos", "tarde.", "madrugada.", "a"] }
     ]
   }
 ]
