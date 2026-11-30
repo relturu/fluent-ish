@@ -5,5 +5,8 @@
   { "id": "es_2026-10-27", "language": "es", "date": "2026-10-27", "theme": "Los Vecinos", "text": "Un buen vecino siempre ________.", "textEn": "A good neighbor always ________." },
   { "id": "es_2026-10-28", "language": "es", "date": "2026-10-28", "theme": "¡A Celebrar!", "text": "Para celebrar algo especial, me gusta ________.", "textEn": "To celebrate something special, I like to ________." },
   { "id": "es_2026-10-29", "language": "es", "date": "2026-10-29", "theme": "En el Trabajo", "text": "En mi trabajo ideal, cada día ________.", "textEn": "In my ideal job, every day ________." },
-  { "id": "es_2026-10-30", "language": "es", "date": "2026-10-30", "theme": "¡Por Fin Viernes!", "text": "Mi plan perfecto para un viernes por la noche es ________.", "textEn": "My perfect plan for a Friday night is ________." }
+  { "id": "es_2026-10-30", "language": "es", "date": "2026-10-30", "theme": "¡Por Fin Viernes!", "text": "Mi plan perfecto para un viernes por la noche es ________.", "textEn": "My perfect plan for a Friday night is ________." },
+  { "id": "fr_2026-11-29", "language": "fr", "date": "2026-11-29", "theme": "La vie de quartier", "text": "Dans mon quartier, j'aime surtout ________.", "textEn": "In my neighborhood, what I like most is ________." },
+  { "id": "it_2026-11-29", "language": "it", "date": "2026-11-29", "theme": "Vita di quartiere", "text": "Nel mio quartiere, il posto che preferisco è ________.", "textEn": "In my neighborhood, my favorite place is ________." },
+  { "id": "pt_2026-11-29", "language": "pt", "date": "2026-11-29", "theme": "Vida no bairro", "text": "No meu bairro, gosto especialmente de ________.", "textEn": "In my neighborhood, I especially like ________." }
 ]

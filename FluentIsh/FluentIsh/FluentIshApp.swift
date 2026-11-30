@@ -7,9 +7,13 @@
 
 import SwiftUI
 import FirebaseCore
+import UserNotifications
+import UIKit
 
 @main
 struct FluentIshApp: App {
+    @UIApplicationDelegateAdaptor(FluentIshAppDelegate.self) private var appDelegate
+
     /// App-wide state (auth, profile, progress), shared with every screen.
     @State private var appState: AppState
 
@@ -36,5 +40,22 @@ struct FluentIshApp: App {
                     #endif
                 }
         }
+    }
+}
+
+final class FluentIshAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
+        return true
+    }
+
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification
+    ) async -> UNNotificationPresentationOptions {
+        [.banner, .sound]
     }
 }

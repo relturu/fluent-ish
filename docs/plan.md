@@ -59,7 +59,7 @@ The UI is rebuilt in SwiftUI from the Google AI Studio prototype (React/Vite, ke
 - **XP, scoring and streak follow "Defaults to implement"**, not the prototype's numbers (it used +30/+40 XP and a level every 1,500 XP).
 - **Content date fallback.** If `{lang}_{today}` doesn't exist, the app uses the seeded day with the same weekday, so a 7-day seed loops weekly (changed Nov 22, see "Word bank restructure"). If no seeded day has today's weekday, it rotates through the seeded days by day number, so Today always has content.
 - **Today game cards match the mockup**, including the (i) info buttons and mini preview grids. The grids show real progress.
-- **Onboarding** writes `users/{uid}`, `progress/es`, and `friends/{u_maya,u_lucas,u_elena}`, so a new anonymous user has a leaderboard and a feed.
+- **Onboarding** writes `users/{uid}`, `progress/{selectedLanguage}`, and `friends/{u_maya,u_lucas,u_elena}`, so a new anonymous user has a leaderboard and a feed.
 - **The mascot is "Churro el Ajolote"** (the prototype also calls it "Lumi" in places).
 - **Not copied from the prototype:**
   - Pre-filled Word Guess and Crossword boards
@@ -71,9 +71,9 @@ The UI is rebuilt in SwiftUI from the Google AI Studio prototype (React/Vite, ke
 - [x] 1. Checklist + decisions here, unit test target `FluentIshTests` (Swift Testing, hosted by the app; synchronized folder `FluentIsh/FluentIshTests/`). Run with ⌘U or `xcodebuild test`. Simulators must be on iOS 27 (the deployment target).
 - [x] 2. Design system (`DesignSystem/`): colors (light/dark), fonts (Plus Jakarta Sans + Fraunces variable fonts in `Resources/Fonts`, OFL, registered at launch), type scale (`.textStyle(.h1)`), `.tactile(...)` 3D button, haptics. DEBUG `Debug/StyleGuideView.swift` mirrors the design doc; launch with `-scrollTo type|buttons`.
 - [x] 3. Mascot + confetti (`Components/`): `MascotView` draws Churro from the prototype's SVG path strings (`SVGPath` parser), 6 moods, idle blink/breathe/tilt/gill flutter, dance, nod, tap bounce, still under Reduce Motion. `CelebrationOverlay` (3-wave confetti + cheer + dancing Churro), `MascotToast`, `SpeechBubble`. Style guide `-scrollTo mascot`, `-celebrate YES`. Celebration sound deferred to step 9.
-- [x] 4. App shell: `App/AppState.swift` (anonymous sign-in + live listeners on `users/{uid}` and `progress/es`), `RootView`, `MainTabView` with custom tab bar, `PageTopBar` / `StreakIndicator` / `LevelPill`, `TabPage` layout, stub tabs. `Services/ProgressRules.swift` has day keys, CEFR level from XP, and displayed streak (shows 0 once a day is missed). DEBUG launch args: `-tab progress|friends|settings`, `-screen styleguide`, `-darkMode YES`.
+- [x] 4. App shell: `App/AppState.swift` (anonymous sign-in + live listeners on `users/{uid}` and `progress/{selectedLanguage}`), `RootView`, `MainTabView` with custom tab bar, `PageTopBar` / `StreakIndicator` / `LevelPill`, `TabPage` layout, stub tabs. `Services/ProgressRules.swift` has day keys, CEFR level from XP, and displayed streak (shows 0 once a day is missed). DEBUG launch args: `-tab progress|friends|settings`, `-screen styleguide`, `-darkMode YES`.
 - [x] 5. Data layer: `Services/FirestoreService.swift` (content-day lookup, lesson/puzzle/prompt/exercise/word reads, due reviews, 70/30 deck IDs, recent logs; `record(...)` and `completeVocabLesson(...)` write progress + dailyLog (+ wordProgress) in one transaction). `ProgressRules` adds ISO week ID, streak update, game scores, XP (replays earn 0; minutes still count), word status + review intervals, lesson mix, content-day rotation. `AppState` now also listens to today's dailyLog. Recall % counts only words seen before. DEBUG `-smokeWrite YES` records a test exercise `smoke_test` twice (+10 XP, then +0).
-- [x] 6. Onboarding (`Features/Onboarding/`): 7 steps from the prototype (welcome, language, why, pace, games, level, plan ready) with a name field on the last step. Writes `users/{uid}`, `progress/es` (starting XP = the chosen CEFR floor: A1 0, A2 300, B1 800, B2 1500) and `friends/{u_maya,u_lucas,u_elena}` in one batch. Motivation, weekly frequency and favourite games stay on the device (`@AppStorage`). `RootView`: splash → onboarding (no profile) → tabs. DEBUG: `-freshStart YES` (new anonymous user), `-screen onboarding` (preview), `-onboardingStep N`, `-onboardingName X`, `-onboardingAutoFinish YES`.
+- [x] 6. Onboarding (`Features/Onboarding/`): 7 steps from the prototype (welcome, language, why, pace, games, level, plan ready) with a name field on the last step. Writes `users/{uid}`, `progress/{selectedLanguage}` (starting XP = the chosen CEFR floor: A1 0, A2 300, B1 800, B2 1500) and `friends/{u_maya,u_lucas,u_elena}` in one batch. Motivation, weekly frequency and favourite games stay on the device (`@AppStorage`). `RootView`: splash → onboarding (no profile) → tabs. DEBUG: `-freshStart YES` (new anonymous user), `-screen onboarding` (preview), `-onboardingStep N`, `-onboardingName X`, `-onboardingAutoFinish YES`.
 - [x] 7. Today (`Features/Today/`): greeting with a daily Churro line, Daily Vocab card (deck from `lessonDeck`: aqua review / orange new chips), Today's Games with live previews from `todayLog` (solved Connections rows in group colours, last Word Guess colours with letters hidden, real crossword grid), Skill Exercises with Easy/Medium/Hard (`@AppStorage("exerciseDifficulty")`, falls back to the one seeded exercise per type). Game and exercise (i)/About buttons open `InfoSheet`; the vocab card starts the lesson directly. The level pill opens `LevelProgressSheet`. `Services/GameRules.swift`: Word Guess colouring (repeated letters, accents ignored, Ñ kept) + crossword black squares. Play buttons push placeholders until steps 8, 10–13. DEBUG: `-todaySheet …`, `-scrollBottom YES`.
 **Scope change (Nov 4):** Arielle's part is the styling integration (AI Studio → Xcode) and Firebase. The remaining screens belong to teammates (see the sprint timeline), so steps 8–10 only leave styled filler and a handoff for them.
 - [x] 8. Filler screens (`Components/FillerScreen.swift`): Play/Start on Today opens a `FillerScreen` naming the owner (vocab Sean, Connections Jessica, Word Guess Sai, exercises Arielle). Its DEBUG "Finish (test)" button makes the same `appState.record(...)` call the real screen should make, then shows the celebration (+XP, or +0 on a replay). Progress, Friends and Settings tabs show `FillerSection` cards per section; Settings keeps the dark mode switch. Crossword card shows "Soon" and the games counter is x/2 (`V1Games`). The top bar never squeezes its right-hand actions. DEBUG: `-todayOpen vocab|connections|wordGuess|exercise`.
@@ -104,14 +104,14 @@ User testing of V1 is due **Nov 16**. Break: Nov 25–29. Items marked _(added N
 | Nov 20 | Mini Crossword | Jessica | Replace the "Soon" pill and add `.crossword` back to `TodayRoute` and `V1Games`. Score with `ProgressRules.crosswordScore`; decide the `filledCells` format |
 | Nov 20 | Medium and hard practice: Sentence Builder and Definition Match | Sai | Add docs to `firebase/seed/exercises.json`, then `check-seed.js` and `seed.js`. The screens already handle every difficulty. _(Done Nov 29: since Phase 3 of the word bank restructure, the exercises people play are built from their own words, and medium and hard already work there (Definition Match 5/6 pairs, Sentence Builder 1/2 decoys). The seeded docs are only the fallback. Added `ex_match_medium_001` (5 pairs), `ex_match_hard_001` (6 pairs) and `ex_build_medium_001` (4 sentences, 1 decoy each), and gave `ex_build_001` a second decoy per item. `check-seed.js` passes; seeded Nov 29.)_ |
 | Nov 20 | Daily exercise rotation _(added Nov 9)_ | Jessica | Today only one exercise exists per type and difficulty, so it repeats daily. Pick by day, like `ProgressRules.contentDay`, with a unit test |
-| Nov 20 | Daily reminder with a chosen time | Sean | Local notification (device-side, not Firestore). Settings toggle + time picker |
+| Nov 20 | Daily reminder with a chosen time | Sean | Done Nov 29: opt-in repeating local notification, Settings time picker defaults to noon, and permission errors are surfaced. |
 | Nov 20 | Session Review, Level-up and Rules modals _(added Nov 9)_ | Sean | Confirm what was finished in V1. Replace `ExerciseRecap` and add an end screen to the games |
 | Nov 20 | Design changes from user feedback | Arielle | |
 | Nov 20 | Swipe-back on game and exercise screens _(added Nov 9)_ | Arielle | Hiding the navigation bar for `GameHeaderBar` turns off the swipe-back gesture; only the Back button works |
 | Nov 24 | Progress: recent activity list, word search and filters, quest map colours | Arielle | |
 | Nov 24 | Info buttons and animations | Arielle | |
 | Nov 24 | Minutes tracking and date change at midnight _(added Nov 9)_ | Arielle | Today should reset if the app stays open past midnight. Check minutes are recorded on every screen |
-| Nov 24 | Other languages (French, Italian, Portuguese) + switching between them | Sean | Progress is already per language (`progress/{lang}`). Needs seed content per language and the Settings switch |
+| Nov 24 | Other languages (French, Italian, Portuguese) + switching between them | Sean | Done Nov 29: Settings and onboarding switch between `es`, `fr`, `it`, `pt` without resetting per-language progress; language-specific audio/greetings and curated core seed packs are included. Each new language currently has one daily content pack. |
 | Nov 24 | Animations: Churro, sounds, confetti on finishing a level | Sai | |
 | Nov 24 | Churro's outline in dark mode _(added Nov 9)_ | Jessica | `Components/MascotView.swift` |
 | Nov 24 | Sound in silent mode _(added Nov 9)_ | Jessica | Set the `AVAudioSession` category to `.playback` so the speaker button and sounds play with the ringer off (`Components/AudioButton.swift`) |
@@ -506,10 +506,10 @@ For the rubric's JSON document, remove the `//` comments, since real JSON doesn'
 
 ## Key queries
 
-- **Today screen:** read `vocabLessons/es_{today}`, `dailyPuzzles/es_{today}`, `users/{uid}/dailyLog/es_{today}`, and `users/{uid}/progress/es`.
+- **Today screen:** read `vocabLessons/{selectedLanguage}_{today}`, `dailyPuzzles/{selectedLanguage}_{today}`, `users/{uid}/dailyLog/{selectedLanguage}_{today}`, and `users/{uid}/progress/{selectedLanguage}`.
 - **Due review words:** query `wordProgress` where `language == "es"` and `nextReview <= today`. This needs a composite index on language + nextReview. Since Nov 22 the vocab deck no longer uses it; Skill Exercises will (word bank restructure, Phase 3).
 - **Global leaderboard:** run a collection-group query on `progress` where `language == "es"` and `weekId == "2026-W43"`, ordered by `weeklyXP` descending. This needs a composite index. When a user earns XP and their `weekId` isn't the current week, the app first resets `weeklyXP` to 0 and updates `weekId`.
-- **Friends leaderboard:** read the uids in `users/{uid}/friends`, then fetch `users/{friendId}/progress/es` for each friend.
+- **Friends leaderboard:** read the uids in `users/{uid}/friends`, then fetch `users/{friendId}/progress/{selectedLanguage}` for each friend.
 - **Friend Highlights:** query `posts` where `authorId in [friend uids]`, ordered by `createdAt` descending. An `in` filter accepts up to 30 values, so split larger friend lists into batches.
 
 ## Swift structs
@@ -786,8 +786,8 @@ Defaults for streaks, levels, review intervals and scoring are set in the Claude
 - **Likes and "Best Fill-in" badge.** Store likes per user so nobody can like a post twice. Also decide who awards the badge: the most likes, or a fixed rule.
 - **Achievement posts.** Posts like "Conexiones 4/4" and "250 words mastered" have to be created automatically when the event happens. Define which events create a post.
 - **Moderation.** Users can post free text to friends. At minimum, add a way to report or delete a post.
-- **Language switching.** Changing from Spanish to French should keep Spanish progress, which is why progress is stored per language. Also decide whether the streak is per language or overall.
-- **Daily reminder.** The toggle needs a time field and a local notification. That notification is device-side, not Firestore.
+- **Language switching.** Progress and daily logs are stored per language, so switching languages preserves each language's activity independently.
+- **Daily reminder.** The opt-in Settings toggle schedules one repeating device-local notification at the selected time (noon by default); it is not stored in Firestore.
 
 ## Azure Translator plan
 
@@ -819,9 +819,9 @@ Dictionary Lookup and Examples only translate to or from English, which is fine 
 | Friends | Daily Prompt: "what does this mean?" | Translate | At seed time | `dailyPrompts.textEn` |
 | Friends | Answer check before sharing | Detect | On submit | — |
 | Friends | "Translate" button on a friend's post | Translate | On tap | Session only |
-| Settings | Switching to French, Italian or Portuguese | Change the `from` code (fr / it / pt) | — | `users.targetLanguage` |
+| Settings | Switching to French, Italian or Portuguese | Select the language; progress and content use its code (fr / it / pt) | — | `users.targetLanguage` |
 
-Audio for words and the "Spanish Audio" toggle aren't part of Translator. Use `AVSpeechSynthesizer` on the device with a voice such as es-ES or es-MX.
+Audio for words and the speech-audio toggle aren't part of Translator. Use `AVSpeechSynthesizer` on the device with the selected language's speech locale.
 
 ### Request and response shapes
 
@@ -1012,7 +1012,7 @@ This section tells Claude Code what to build for the Sprint 3 data deliverables 
 - **Pronunciation:** `AVSpeechSynthesizer` on the device. No stored audio.
 - **Scoring currency:** XP is persistent (`xp` is lifetime XP and `weeklyXP` drives the leaderboard). The vocab session review also displays a local 100-point score derived from its 0–1 recall score; it is not stored separately.
 - **Daily goal:** minutes only (`settings.dailyGoalMinutes` vs. `dailyLog.minutesSpent`).
-- **Language codes:** es, fr, it, pt. Seed Spanish only for V1.
+- **Language codes:** es, fr, it, pt. Spanish has the full current seed set; French, Italian and Portuguese each have a curated starter content pack.
 - **Content writes:** only the seed scripts (Admin SDK) write content collections. The app reads them.
 
 ### Defaults to implement

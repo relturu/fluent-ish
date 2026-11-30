@@ -31,7 +31,7 @@ struct TodayView: View {
     var body: some View {
         TabPage(title: "Today", spacing: 14) {
             HStack(spacing: 14) {
-                LevelPill(flag: "🇪🇸", level: appState.level.name) { showLevel = true }
+                LevelPill(flag: appState.targetLanguage.flag, level: appState.level.name) { showLevel = true }
                 AppStreakIndicator()
             }
         } content: {
@@ -64,9 +64,9 @@ struct TodayView: View {
             InfoSheet(content: content) { route in pushed = route }
         }
         .sheet(isPresented: $showLevel) {
-            LevelProgressSheet(flag: "🇪🇸", level: appState.level)
+            LevelProgressSheet(flag: appState.targetLanguage.flag, level: appState.level)
         }
-        .task(id: appState.uid) { await load() }
+        .task(id: "\(appState.uid ?? "")|\(appState.language)") { await load() }
         .onAppear(perform: openDebugSheet)
     }
 
@@ -82,11 +82,12 @@ struct TodayView: View {
     private var greeting: some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(spacing: 6) {
-                SpeechBubble(text: ChurroGreetings.forDay(appState.today), maxWidth: 140, fontSize: 12)
+                SpeechBubble(text: ChurroGreetings.forDay(appState.today, language: appState.targetLanguage),
+                             maxWidth: 140, fontSize: 12)
                 MascotView(mood: .waving, size: .sm)
             }
             .frame(width: 140)
-            Text(appState.firstName.isEmpty ? "¡Hola!" : "¡Hola, \(appState.firstName)!")
+            Text(appState.targetLanguage.greeting(for: appState.firstName))
                 .textStyle(.serifHero)
                 .foregroundStyle(Color.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -144,7 +145,8 @@ struct TodayView: View {
                 let games = log?.games ?? [:]
                 TodayCard {
                     GameCardHeader(title: "Connections", kind: .init(games["connections"]),
-                                   onInfo: { info = TodayInfo.connections }, route: .connections)
+                                   onInfo: { info = TodayInfo.connections(language: appState.targetLanguage) },
+                                   route: .connections)
                     ConnectionsPreview(groups: puzzle.connections.groups,
                                        solvedGroups: games["connections"]?.solvedGroups ?? [])
                 }
@@ -159,7 +161,8 @@ struct TodayView: View {
                 }
                 TodayCard {
                     GameCardHeader(title: "Mini Crossword", kind: .init(games["crossword"]),
-                                   onInfo: { info = TodayInfo.crossword }, route: nil)
+                                   onInfo: { info = TodayInfo.crossword(language: appState.targetLanguage) },
+                                   route: nil)
                     CrosswordPreview(solution: puzzle.crossword.solution,
                                      completed: games["crossword"]?.status == .completed)
                         .padding(.bottom, 4)
@@ -221,7 +224,8 @@ struct TodayView: View {
             .disabled(exercise == nil)
 
             Button {
-                info = TodayInfo.exercise(type: type, title: title, exercise: exercise)
+                info = TodayInfo.exercise(type: type, title: title, exercise: exercise,
+                                          language: appState.targetLanguage)
             } label: {
                 HStack(spacing: 3) {
                     Text("About")
@@ -279,9 +283,11 @@ struct TodayView: View {
         }
         switch UserDefaults.standard.string(forKey: "todaySheet") {
         case "level": showLevel = true
-        case "connections": info = TodayInfo.connections
-        case "crossword": info = TodayInfo.crossword
-        case "fillBlank": info = TodayInfo.exercise(type: "fillBlank", title: "Fill in the Blank", exercise: nil)
+        case "connections": info = TodayInfo.connections(language: appState.targetLanguage)
+        case "crossword": info = TodayInfo.crossword(language: appState.targetLanguage)
+        case "fillBlank":
+            info = TodayInfo.exercise(type: "fillBlank", title: "Fill in the Blank", exercise: nil,
+                                      language: appState.targetLanguage)
         case "wordCookies":
             // Needs loaded content; wait for it.
             Task {
@@ -437,12 +443,14 @@ struct TodayDestination: View {
 
 /// From the prototype, with the XP numbers changed to plan.md's rules.
 enum TodayInfo {
-    static let connections = InfoContent(
-        id: "connections", badge: "Pattern puzzle", title: "Connections (Conexiones)",
+    static func connections(language: LearningLanguage) -> InfoContent {
+        InfoContent(
+        id: "connections", badge: "Pattern puzzle", title: "Connections",
         subtitle: "4 groups · 16 words",
-        description: "Find four groups of four Spanish words that share a thread: a theme, a grammar pattern or an idiom. Four mistakes ends the game.",
-        tip: "Categories range from food and drink to false friends (falsos amigos) and set phrases. Watch for words that seem to fit two groups.",
+        description: "Find four groups of four \(language.name) words that share a thread: a theme, a grammar pattern or an idiom. Four mistakes ends the game.",
+        tip: "Categories range from food and drink to false friends and set phrases. Watch for words that seem to fit two groups.",
         reward: "Up to +\(ProgressRules.gameMaxXP) XP, about −7 per mistake", actionLabel: "Play Connections", route: .connections)
+    }
 
     /// `result` is today's saved Word Cookies, so the button matches the card:
     /// a finished game offers its results, never a new game.
@@ -461,30 +469,48 @@ enum TodayInfo {
             reward: "+\(ProgressRules.gameMaxXP) XP, −\(ProgressRules.hintPenaltyXP) per hint", actionLabel: action, route: .wordCookies)
     }
 
-    static let crossword = InfoContent(
-        id: "crossword", badge: "Speed puzzle", title: "Mini Crossword (Crucigrama)",
+    static func crossword(language: LearningLanguage) -> InfoContent {
+        InfoContent(
+        id: "crossword", badge: "Speed puzzle", title: "Mini Crossword",
         subtitle: "5×5 grid · Across & Down",
-        description: "A bite-sized 5×5 Spanish crossword that tests vocabulary and grammar clues in a couple of minutes.",
-        tip: "Tap a square twice to switch between Across (Horizontales) and Down (Verticales).",
+        description: "A bite-sized 5×5 \(language.name) crossword that tests vocabulary and grammar clues in a couple of minutes.",
+        tip: "Tap a square twice to switch between Across and Down.",
         reward: "Coming in a later version", actionLabel: "Play Crossword", route: nil)
+    }
 
-    static func exercise(type: String, title: String, exercise: Exercise?) -> InfoContent {
+    static func exercise(type: String, title: String, exercise: Exercise?,
+                         language: LearningLanguage) -> InfoContent {
         let route = exercise?.id.map { TodayRoute.exercise(id: $0) }
         let reward = "+\(ProgressRules.exerciseXP) XP"
+        let subtitle: String
+        switch (language, type) {
+        case (.spanish, "fillBlank"): subtitle = "Completa la frase"
+        case (.spanish, "sentenceBuilder"): subtitle = "Construye la oración"
+        case (.spanish, _): subtitle = "Empareja palabras"
+        case (.french, "fillBlank"): subtitle = "Complète la phrase"
+        case (.french, "sentenceBuilder"): subtitle = "Construis la phrase"
+        case (.french, _): subtitle = "Associe les mots"
+        case (.italian, "fillBlank"): subtitle = "Completa la frase"
+        case (.italian, "sentenceBuilder"): subtitle = "Costruisci la frase"
+        case (.italian, _): subtitle = "Abbina le parole"
+        case (.portuguese, "fillBlank"): subtitle = "Complete a frase"
+        case (.portuguese, "sentenceBuilder"): subtitle = "Monte a frase"
+        case (.portuguese, _): subtitle = "Associe as palavras"
+        }
         switch type {
         case "fillBlank":
-            return InfoContent(id: type, badge: "Grammar drill", title: title, subtitle: "Completa la frase",
-                               description: "Read everyday Spanish sentences and pick the word that makes each one sound natural: the right verb form or connector.",
-                               tip: "Watch for gender (el/la) and phrases that call for the subjunctive, like \"para que\" or \"ojalá\".",
+            return InfoContent(id: type, badge: "Grammar drill", title: title, subtitle: subtitle,
+                               description: "Read everyday \(language.name) sentences and pick the word that makes each one sound natural: the right verb form or connector.",
+                               tip: "Watch for noun gender and phrases that call for the subjunctive.",
                                reward: reward, actionLabel: "Start Drill", route: route)
         case "sentenceBuilder":
-            return InfoContent(id: type, badge: "Syntax drill", title: title, subtitle: "Construye la oración",
-                               description: "Put scrambled Spanish words back in order to build natural sentences.",
-                               tip: "Object pronouns (me, te, lo, la) usually come right before the conjugated verb.",
+            return InfoContent(id: type, badge: "Syntax drill", title: title, subtitle: subtitle,
+                               description: "Put scrambled \(language.name) words back in order to build natural sentences.",
+                               tip: "Pay attention to word order and where pronouns appear in a sentence.",
                                reward: reward, actionLabel: "Start Drill", route: route)
         default:
-            return InfoContent(id: type, badge: "Speed drill", title: title, subtitle: "Empareja palabras",
-                               description: "Match Spanish words with their English meanings as fast as you can.",
+            return InfoContent(id: type, badge: "Speed drill", title: title, subtitle: subtitle,
+                               description: "Match \(language.name) words with their English meanings as fast as you can.",
                                tip: "Builds quick, translation-free recall of words you already know.",
                                reward: reward, actionLabel: "Start Drill", route: route)
         }

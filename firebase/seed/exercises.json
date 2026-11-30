@@ -112,5 +112,104 @@
       { "prompt": "Today it's my treat.", "answer": "Hoy invito yo.", "choices": ["invito", "tú", "comparto", "yo.", "Hoy"] },
       { "prompt": "We got home in the early hours.", "answer": "Volvimos a casa de madrugada.", "choices": ["de", "casa", "noche", "Volvimos", "tarde.", "madrugada.", "a"] }
     ]
+  },
+  {
+    "id": "ex_fr_fill_easy_001",
+    "language": "fr",
+    "type": "fillBlank",
+    "title": "Fill in the Blank",
+    "subtitle": "Complète la phrase",
+    "difficulty": "easy",
+    "items": [
+      { "prompt": "Je vais au ___ après le travail.", "answer": "marché", "choices": ["marché", "lit", "train"], "promptEn": "I go to the market after work." }
+    ]
+  },
+  {
+    "id": "ex_fr_match_easy_001",
+    "language": "fr",
+    "type": "definitionMatch",
+    "title": "Definition Match",
+    "subtitle": "Associe les mots",
+    "difficulty": "easy",
+    "items": [
+      { "prompt": "la maison", "answer": "house; home", "choices": ["house; home", "market", "walk"] }
+    ]
+  },
+  {
+    "id": "ex_fr_build_easy_001",
+    "language": "fr",
+    "type": "sentenceBuilder",
+    "title": "Sentence Builder",
+    "subtitle": "Construis la phrase",
+    "difficulty": "easy",
+    "items": [
+      { "prompt": "We are going for a walk.", "answer": "Nous faisons une promenade.", "choices": ["Nous", "faisons", "une", "promenade."] }
+    ]
+  },
+  {
+    "id": "ex_it_fill_easy_001",
+    "language": "it",
+    "type": "fillBlank",
+    "title": "Fill in the Blank",
+    "subtitle": "Completa la frase",
+    "difficulty": "easy",
+    "items": [
+      { "prompt": "Domani faccio una ___.", "answer": "passeggiata", "choices": ["passeggiata", "finestra", "luce"], "promptEn": "Tomorrow I'm going for a walk." }
+    ]
+  },
+  {
+    "id": "ex_it_match_easy_001",
+    "language": "it",
+    "type": "definitionMatch",
+    "title": "Definition Match",
+    "subtitle": "Abbina le parole",
+    "difficulty": "easy",
+    "items": [
+      { "prompt": "il mercato", "answer": "market", "choices": ["market", "window", "smile"] }
+    ]
+  },
+  {
+    "id": "ex_it_build_easy_001",
+    "language": "it",
+    "type": "sentenceBuilder",
+    "title": "Sentence Builder",
+    "subtitle": "Costruisci la frase",
+    "difficulty": "easy",
+    "items": [
+      { "prompt": "The light is on.", "answer": "La luce è accesa.", "choices": ["La", "luce", "è", "accesa."] }
+    ]
+  },
+  {
+    "id": "ex_pt_fill_easy_001",
+    "language": "pt",
+    "type": "fillBlank",
+    "title": "Fill in the Blank",
+    "subtitle": "Complete a frase",
+    "difficulty": "easy",
+    "items": [
+      { "prompt": "A ___ está aberta.", "answer": "janela", "choices": ["janela", "luz", "rua"], "promptEn": "The window is open." }
+    ]
+  },
+  {
+    "id": "ex_pt_match_easy_001",
+    "language": "pt",
+    "type": "definitionMatch",
+    "title": "Definition Match",
+    "subtitle": "Associe as palavras",
+    "difficulty": "easy",
+    "items": [
+      { "prompt": "o vizinho", "answer": "neighbor", "choices": ["neighbor", "window", "smile"] }
+    ]
+  },
+  {
+    "id": "ex_pt_build_easy_001",
+    "language": "pt",
+    "type": "sentenceBuilder",
+    "title": "Sentence Builder",
+    "subtitle": "Monte a frase",
+    "difficulty": "easy",
+    "items": [
+      { "prompt": "We study together.", "answer": "Estudamos juntos.", "choices": ["Estudamos", "juntos."] }
+    ]
   }
 ]

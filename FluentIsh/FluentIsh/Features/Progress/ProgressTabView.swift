@@ -47,7 +47,9 @@ struct ProgressTabView: View {
             wordLog
         }
         .sheet(isPresented: $showRules) { ProgressRulesSheet() }
-        .sheet(isPresented: $showLevel) { LevelProgressSheet(flag: "🇪🇸", level: appState.level) }
+        .sheet(isPresented: $showLevel) {
+            LevelProgressSheet(flag: appState.targetLanguage.flag, level: appState.level)
+        }
         .overlay {
             if let celebration {
                 CelebrationOverlay(message: celebration) { self.celebration = nil }
@@ -59,7 +61,7 @@ struct ProgressTabView: View {
     }
 
     private var reloadKey: String {
-        "\(appState.uid ?? "")|\(appState.progress?.xp ?? -1)|\(appState.progress?.wordsLearned ?? -1)|\(appState.todayLog?.minutesSpent ?? 0)"
+        "\(appState.uid ?? "")|\(appState.language)|\(appState.today)|\(appState.progress?.xp ?? -1)|\(appState.progress?.wordsLearned ?? -1)|\(appState.todayLog?.minutesSpent ?? 0)"
     }
 
     private func load() async {
@@ -71,7 +73,7 @@ struct ProgressTabView: View {
         let days = appState.streak
         guard days > 0 else { return }
         Haptics.success()
-        celebration = "¡\(days) días en racha! · \(days)-day streak! 🔥"
+        celebration = appState.targetLanguage.streakMessage(days: days)
     }
 
     // MARK: 1. Player Stats  (Page01Progress.tsx lines 117–213)

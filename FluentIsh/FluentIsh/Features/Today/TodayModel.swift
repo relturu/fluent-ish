@@ -67,7 +67,8 @@ final class TodayModel {
             self.bankAndStarters = ordered
             self.built = Self.buildExercises(words: ordered, deckWords: words, today: today)
             self.personalGroup = GameMix.personalGroup(known: bank, starters: starters, deck: words,
-                                                       puzzle: puzzle.connections, seed: "\(today)_connections")
+                                                       puzzle: puzzle.connections, seed: "\(today)_connections",
+                                                       language: LearningLanguage.supported(language) ?? .spanish)
             phase = .loaded
         } catch {
             phase = .failed("Couldn't load today's content: \(error.localizedDescription)")
@@ -161,16 +162,23 @@ enum V1Games {
 
 /// Churro's greeting above "¡Hola!", one per day.
 enum ChurroGreetings {
-    static let all = [
-        "¡Un cafecito y a jugar!",
-        "¡Qué bueno verte!",
-        "¡Poco a poco se llega lejos!",
-        "¡Hoy toca aprender algo nuevo!",
-        "¡A darle con todo!",
-    ]
-
-    static func forDay(_ day: String) -> String {
+    static func forDay(_ day: String, language: LearningLanguage = .spanish) -> String {
         let number = day.unicodeScalars.reduce(0) { $0 + Int($1.value) }
-        return all[number % all.count]
+        let greetings: [String]
+        switch language {
+        case .spanish:
+            greetings = ["¡Un cafecito y a jugar!", "¡Qué bueno verte!", "¡Poco a poco se llega lejos!",
+                         "¡Hoy toca aprender algo nuevo!", "¡A darle con todo!"]
+        case .french:
+            greetings = ["Un petit pas chaque jour !", "Ravi de te revoir !", "À toi de jouer !",
+                         "Prêt à apprendre quelque chose ?", "On continue !"]
+        case .italian:
+            greetings = ["Un piccolo passo ogni giorno!", "Che bello rivederti!", "Si comincia!",
+                         "Pronto a imparare qualcosa?", "Continuiamo così!"]
+        case .portuguese:
+            greetings = ["Um passo de cada vez!", "Que bom ver você!", "Vamos praticar!",
+                         "Pronto para aprender algo novo?", "Vamos nessa!"]
+        }
+        return greetings[number % greetings.count]
     }
 }

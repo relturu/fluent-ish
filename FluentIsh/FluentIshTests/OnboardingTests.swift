@@ -69,4 +69,14 @@ struct OnboardingTests {
         // A new user's flame shows 0 until their first XP.
         #expect(ProgressRules.displayedStreak(current: 0, lastActiveDate: "", today: "2026-11-04") == 0)
     }
+
+    @Test(arguments: ["es", "fr", "it", "pt"])
+    func selectedLanguageIsSavedOnTheUserAndProgress(language: String) {
+        var choices = OnboardingChoices()
+        choices.name = "Alex"
+        choices.language = language
+
+        #expect(choices.makeUser(uid: "abcd").targetLanguage == language)
+        #expect(choices.makeProgress(weekId: "2026-W48").language == language)
+    }
 }

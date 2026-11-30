@@ -500,12 +500,16 @@ private enum OnboardingOptions {
     struct Level { let level: OnboardingChoices.StartingLevel; let title, emoji: String }
 
     static let languages = [
-        Language(code: "es", name: "Spanish", flag: "🇪🇸", available: true),
-        Language(code: "fr", name: "French", flag: "🇫🇷", available: false),
-        Language(code: "it", name: "Italian", flag: "🇮🇹", available: false),
+        Language(code: LearningLanguage.spanish.rawValue, name: LearningLanguage.spanish.name,
+                 flag: LearningLanguage.spanish.flag, available: true),
+        Language(code: LearningLanguage.french.rawValue, name: LearningLanguage.french.name,
+                 flag: LearningLanguage.french.flag, available: true),
+        Language(code: LearningLanguage.italian.rawValue, name: LearningLanguage.italian.name,
+                 flag: LearningLanguage.italian.flag, available: true),
         Language(code: "de", name: "German", flag: "🇩🇪", available: false),
         Language(code: "ja", name: "Japanese", flag: "🇯🇵", available: false),
-        Language(code: "pt", name: "Portuguese", flag: "🇧🇷", available: false),
+        Language(code: LearningLanguage.portuguese.rawValue, name: LearningLanguage.portuguese.name,
+                 flag: LearningLanguage.portuguese.flag, available: true),
     ]
 
     static let motivations = [

@@ -46,6 +46,12 @@ private let puzzle = ConnectionsPuzzle(groups: [
 // MARK: Personal group
 
 struct PersonalGroupTests {
+    @Test func personalCategoryLabelMatchesTheLearningLanguage() {
+        #expect(GameMix.label(forCategory: "Around Town", language: .french) == "En ville")
+        #expect(GameMix.label(forCategory: "Around Town", language: .italian) == "In città")
+        #expect(GameMix.label(forCategory: "Around Town", language: .portuguese) == "Pela cidade")
+    }
+
     @Test func fourKnownWordsFromOneCategory() {
         let picked = GameMix.personalGroup(known: home, starters: starters, deck: deck, puzzle: puzzle, seed: "d")
         #expect(picked?.group.category == "En casa")

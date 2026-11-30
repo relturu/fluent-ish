@@ -73,7 +73,7 @@ struct ExerciseView: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showHowTo) {
-            HowToPlaySheet(title: exercise.title, steps: Self.howTo(exercise.type))
+            HowToPlaySheet(title: exercise.title, steps: howTo(exercise.type))
         }
         .overlay {
             if let celebration {
@@ -136,7 +136,7 @@ struct ExerciseView: View {
             do {
                 let outcome = try await appState.record(.exercise(id: id), minutes: minutes, words: words)
                 Haptics.success()
-                celebration = outcome.xpAwarded > 0 ? "+\(outcome.xpAwarded) XP!" : "¡Bien hecho!"
+                celebration = outcome.xpAwarded > 0 ? "+\(outcome.xpAwarded) XP!" : appState.targetLanguage.wellDone
                 phase = .done(outcome)
             } catch {
                 Haptics.error()
@@ -158,18 +158,19 @@ struct ExerciseView: View {
 
     // MARK: How to play (from the prototype's GameAssistModal, plus plan.md's rules)
 
-    static func howTo(_ type: String) -> [String] {
-        switch type {
+    private func howTo(_ type: String) -> [String] {
+        let language = appState.targetLanguage.name
+        return switch type {
         case "fillBlank":
             ["Read the sentence and its English meaning.",
-             "Tap the Spanish word that fills the blank.",
+             "Tap the \(language) word that fills the blank.",
              "Wrong? Try again. Stuck? Tap ? to see the answer (free)."]
         case "sentenceBuilder":
             ["Read the English sentence.",
-             "Tap the Spanish words in order. Tap a placed word to send it back.",
+             "Tap the \(language) words in order. Tap a placed word to send it back.",
              "Tap Check. Stuck? Tap ? to place the next word (free)."]
         default:
-            ["Tap a Spanish word on the left, then its English meaning on the right.",
+            ["Tap a \(language) word on the left, then its English meaning on the right.",
              "Matched pairs fade out. Match them all to finish.",
              "Stuck? Tap ? to match the next pair (free)."]
         }
@@ -239,7 +240,7 @@ struct ExerciseRecap: View {
             VStack(spacing: 18) {
                 MascotView(mood: .proud, size: .lg).padding(.top, 24)
                 VStack(spacing: 6) {
-                    Text(accuracy == 100 ? "¡Perfecto!" : "¡Bien hecho!")
+                    Text(accuracy == 100 ? appState.targetLanguage.perfect : appState.targetLanguage.wellDone)
                         .textStyle(.serifTitle).foregroundStyle(Color.ink)
                     Text("\(exercise.title) · \(exercise.difficulty.capitalized)")
                         .textStyle(.body).foregroundStyle(Color.inkMuted)
