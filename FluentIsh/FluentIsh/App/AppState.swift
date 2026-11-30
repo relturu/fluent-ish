@@ -37,10 +37,16 @@ final class AppState {
     private var userLoaded = false
     private var progressLoaded = false
 
-    /// Target language code (es · fr · it · pt). Only Spanish is seeded for V1.
+    /// Target language code (es · fr · it · pt).
     var language = "es"
+    var targetLanguage: LearningLanguage {
+        LearningLanguage.supported(language) ?? .spanish
+    }
 
-    @ObservationIgnored private var listeners: [ListenerRegistration] = []
+    @ObservationIgnored private var profileListener: ListenerRegistration?
+    @ObservationIgnored private var languageListeners: [ListenerRegistration] = []
+    @ObservationIgnored private var observedLanguage: String?
+    @ObservationIgnored private var requestedLanguage: String?
     @ObservationIgnored private let db = Firestore.firestore()
     /// All reads and writes go through here (Services/FirestoreService.swift).
     @ObservationIgnored let service = FirestoreService()
@@ -102,18 +108,53 @@ final class AppState {
     }
 
     private func listen(uid: String) {
-        listeners.forEach { $0.remove() }
-        listeners = [
-            db.document("users/\(uid)").addSnapshotListener { [weak self] snapshot, error in
-                self?.handle(snapshot, error, label: "profile") { self?.user = $0; self?.userLoaded = true }
-            },
+        profileListener?.remove()
+        languageListeners.forEach { $0.remove() }
+        observedLanguage = nil
+        profileListener = db.document("users/\(uid)").addSnapshotListener { [weak self] snapshot, error in
+            guard let self else { return }
+            self.handle(snapshot, error, label: "profile") { [weak self] (user: AppUser?) in
+                guard let self else { return }
+                self.user = user
+                self.userLoaded = true
+                guard let user else { return }
+                guard let targetLanguage = LearningLanguage.supported(user.targetLanguage) else {
+                    self.errorMessage = "This account has an unsupported learning language: \(user.targetLanguage)."
+                    return
+                }
+                if let requestedLanguage = self.requestedLanguage {
+                    guard targetLanguage.rawValue == requestedLanguage else { return }
+                    self.requestedLanguage = nil
+                }
+                self.listenForLanguage(uid: uid, language: targetLanguage.rawValue)
+            }
+        }
+        listenForLanguage(uid: uid, language: language)
+    }
+
+    private func listenForLanguage(uid: String, language: String) {
+        guard observedLanguage != language else { return }
+        observedLanguage = language
+        self.language = language
+        progress = nil
+        todayLog = nil
+        progressLoaded = false
+        languageListeners.forEach { $0.remove() }
+        languageListeners = [
             db.document("users/\(uid)/progress/\(language)").addSnapshotListener { [weak self] snapshot, error in
-                self?.handle(snapshot, error, label: "progress") { self?.progress = $0; self?.progressLoaded = true }
+                guard let self, self.language == language else { return }
+                self.handle(snapshot, error, label: "progress") { [weak self] (progress: LanguageProgress?) in
+                    guard let self, self.language == language else { return }
+                    self.progress = progress
+                    self.progressLoaded = true
+                }
             },
-            // Today's game cards and "0/3 games" read this. Keyed by the date
-            // at launch; step 17 re-attaches it when the date changes.
             service.dailyLogRef(uid: uid, language: language, day: today).addSnapshotListener { [weak self] snapshot, error in
-                self?.handle(snapshot, error, label: "daily log") { self?.todayLog = $0 }
+                guard let self, self.language == language else { return }
+                self.handle(snapshot, error, label: "daily log") { [weak self] (log: DailyLog?) in
+                    guard let self, self.language == language else { return }
+                    self.todayLog = log
+                }
             },
         ]
     }
@@ -129,6 +170,26 @@ final class AppState {
                                         user: choices.makeUser(uid: uid),
                                         progress: choices.makeProgress(weekId: ProgressRules.weekId()),
                                         friendIds: OnboardingChoices.starterFriends)
+        listenForLanguage(uid: uid, language: choices.language)
+    }
+
+    /// Switches the active target while retaining progress in every language.
+    func switchLanguage(to code: String) async throws {
+        guard let language = LearningLanguage.supported(code) else {
+            throw FirestoreServiceError.unsupportedLanguage(code)
+        }
+        guard let uid, let user else { throw FirestoreServiceError.noProgress }
+        guard language.rawValue != self.language else { return }
+
+        requestedLanguage = language.rawValue
+        do {
+            try await service.activateLanguage(uid: uid, user: user, language: language.rawValue)
+        } catch {
+            requestedLanguage = nil
+            throw error
+        }
+        listenForLanguage(uid: uid, language: language.rawValue)
+        errorMessage = nil
     }
 
     /// Finish (or save part of) an activity as the signed-in user. The

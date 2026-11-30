@@ -20,6 +20,7 @@ const { TOP_LEVEL, SUBCOLLECTIONS, GAME_RESULT, SCHEMAS } = require("./schemas")
 
 const LEVEL_FLOORS = [["A1", 0], ["A2", 300], ["B1", 800], ["B2", 1500], ["C1", 2500], ["C2", 4000]];
 const REVIEW_DAYS = { learning: 1, familiar: 3, mastered: 7 };
+const SUPPORTED_LANGUAGES = ["es", "fr", "it", "pt"];
 
 // ---- Reporting ----
 const errors = [];
@@ -174,6 +175,29 @@ for (const lesson of data.vocabLessons) {
   }
   check(lesson.wordCount === wordIds.length, `vocabLessons/${lesson.id}: expected ${lesson.wordCount} curated word candidates`);
   check(new Set(wordIds).size === wordIds.length, `vocabLessons/${lesson.id}: candidate words must be unique`);
+}
+
+for (const language of SUPPORTED_LANGUAGES) {
+  const lessons = data.vocabLessons.filter((lesson) => lesson.language === language);
+  const puzzles = data.dailyPuzzles.filter((puzzle) => puzzle.language === language);
+  const prompts = data.dailyPrompts.filter((prompt) => prompt.language === language);
+  const starterWords = data.words.filter((word) => word.language === language && word.starter);
+  check(lessons.some((lesson) => lesson.wordCount === 10), `${language}: needs a curated 10-word lesson`);
+  check(puzzles.length > 0, `${language}: needs at least one daily puzzle`);
+  check(prompts.length > 0, `${language}: needs at least one daily prompt`);
+  check(starterWords.length >= 4, `${language}: needs four starter words for a new player's word bank`);
+  if (language !== "es") {
+    check(starterWords.filter((word) => word.category === "Around Town").length >= 4,
+      `${language}: needs four Around Town starter words for a new player's Connections group`);
+  }
+  for (const lesson of lessons) {
+    check(puzzles.some((puzzle) => puzzle.id === lesson.id), `vocabLessons/${lesson.id}: matching daily puzzle is missing`);
+    check(prompts.some((prompt) => prompt.id === lesson.id), `vocabLessons/${lesson.id}: matching daily prompt is missing`);
+  }
+  for (const type of ["fillBlank", "sentenceBuilder", "definitionMatch"]) {
+    check(data.exercises.some((exercise) => exercise.language === language && exercise.type === type),
+      `${language}: needs a ${type} exercise`);
+  }
 }
 
 // Word bank restructure: each word belongs to one daily deck only, so a deck

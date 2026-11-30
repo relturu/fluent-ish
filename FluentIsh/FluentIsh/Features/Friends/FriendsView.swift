@@ -16,7 +16,7 @@ struct FriendsView: View {
         } content: {
             content
         }
-        .task { await load() }
+        .task(id: "\(appState.uid ?? "")|\(appState.language)|\(appState.today)") { await load() }
         .refreshable { await load(force: true) }
     }
 

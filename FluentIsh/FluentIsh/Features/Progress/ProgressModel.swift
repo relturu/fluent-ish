@@ -23,6 +23,7 @@ final class ProgressModel {
     private(set) var words: [WordLogEntry] = []
     /// Optional: if it can't be read, the Quest Path still shows activity.
     private(set) var quest: Quest?
+    private var questLanguage: String?
 
     func load(uid: String, language: String, today: String, service: FirestoreService) async {
         // Keep showing the old data while refreshing; only the first load shows a spinner.
@@ -46,7 +47,10 @@ final class ProgressModel {
             }
             self.words = ProgressTabRules.sorted(entries)
             self.logs = try await recent
-            if quest == nil { quest = try? await service.quest(language: language) }
+            if questLanguage != language {
+                quest = try? await service.quest(language: language)
+                questLanguage = language
+            }
             phase = .loaded
         } catch {
             phase = .failed("Couldn't load your progress: \(error.localizedDescription)")

@@ -16,34 +16,29 @@ struct SettingsView: View {
     @AppStorage("dailyGoalMinutes") private var dailyGoalMinutes = 10
     @AppStorage("darkMode") private var darkMode = false
     @AppStorage("spanishAudio") private var spanishAudio = true
-    @AppStorage("dailyReminder") private var dailyReminder = true
-    @AppStorage("activeLanguage") private var activeLanguage = "Spanish"
+    @AppStorage("dailyReminder") private var dailyReminder = false
+    @AppStorage("dailyReminderMinuteOfDay") private var reminderMinuteOfDay = DailyReminderService.defaultMinuteOfDay
 
     // MARK: - Local state
 
-    @State private var pendingLanguage: String?
+    @State private var pendingLanguage: LearningLanguage?
     @State private var savedNotice: String?
+    @State private var savedNoticeIsError = false
     @State private var showOnboarding = false
 
     // MARK: - Data
 
     private let goalOptions = [5, 10, 15, 20]
 
-    private let languages: [(name: String, code: String)] = [
-        ("Spanish", "ES"),
-        ("French", "FR"),
-        ("Italian", "IT"),
-        ("Portuguese", "PT")
-    ]
+    private var activeLanguage: LearningLanguage { appState.targetLanguage }
 
     // Darker bottom edges for the chunky buttons
     private let flameEdge = Color(red: 0.80, green: 0.36, blue: 0.16)
     private let aquaEdge = Color(red: 0.25, green: 0.60, blue: 0.55)
     private let neutralEdge = Color(red: 0.78, green: 0.76, blue: 0.85)
 
-    // TODO: hook these up to your real data
-    private var streakDays: Int { 0 }                       // e.g. from appState / todayLog
-    private var streakCountedToday: Bool { false }          // e.g. from appState / todayLog
+    private var streakDays: Int { appState.streak }
+    private var streakCountedToday: Bool { appState.streakCountedToday }
     private var levelLabel: String { appState.level.name }  // shown in the purple pill
 
     // MARK: - Body
@@ -58,12 +53,13 @@ struct SettingsView: View {
                     Text(savedNotice)
                         .font(.jakarta(12, 700))
                     Spacer()
-                    Image(systemName: "checkmark")
+                    Image(systemName: savedNoticeIsError ? "exclamationmark.triangle.fill" : "checkmark")
                         .font(.system(size: 12, weight: .heavy))
                 }
                 .foregroundStyle(Color.white)
                 .padding(12)
-                .background(Color.flame, in: RoundedRectangle(cornerRadius: 16))
+                .background(savedNoticeIsError ? Color.coral : Color.flame,
+                            in: RoundedRectangle(cornerRadius: 16))
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
 
@@ -76,20 +72,27 @@ struct SettingsView: View {
             OnboardingView(isReplay: true, onClose: { showOnboarding = false })
         }
         .alert(
-            "Switch to \(pendingLanguage ?? "")?",
+            "Switch to \(pendingLanguage?.name ?? "")?",
             isPresented: Binding(
                 get: { pendingLanguage != nil },
                 set: { if !$0 { pendingLanguage = nil } }
             )
         ) {
-            Button("Keep \(activeLanguage)", role: .cancel) {
+            Button("Keep \(activeLanguage.name)", role: .cancel) {
                 pendingLanguage = nil
             }
-            Button("Switch & Reset", role: .destructive) {
-                confirmLanguageSwitch()
+            Button("Switch Language") {
+                switchLanguage()
             }
         } message: {
-            Text("Changing your language will reset your current \(activeLanguage) progress and streak.")
+            Text("Your \(activeLanguage.name) progress and streak will be kept. You can switch back any time.")
+        }
+        .task {
+            if dailyReminder { await configureReminder() }
+        }
+        .onChange(of: reminderMinuteOfDay) { _, _ in
+            guard dailyReminder else { return }
+            Task { await configureReminder() }
         }
     }
 
@@ -114,7 +117,7 @@ struct SettingsView: View {
                     .font(.jakarta(18, 800))
                     .foregroundStyle(Color.ink)
 
-                Text("\(activeLanguage) · \(streakDays)d streak (\(streakCountedToday ? "Counted Today ✓" : "Pending"))")
+                Text("\(activeLanguage.name) · \(streakDays)d streak (\(streakCountedToday ? "Counted Today ✓" : "Pending"))")
                     .font(.jakarta(13, 500))
                     .foregroundStyle(Color.inkMuted)
             }
@@ -191,17 +194,17 @@ struct SettingsView: View {
                 columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 2),
                 spacing: 10
             ) {
-                ForEach(languages, id: \.name) { language in
-                    let isCurrent = activeLanguage == language.name
+                ForEach(LearningLanguage.allCases) { language in
+                    let isCurrent = activeLanguage == language
                     Button {
-                        if !isCurrent { pendingLanguage = language.name }
+                        if !isCurrent { pendingLanguage = language }
                     } label: {
                         HStack {
                             Text(language.name)
                                 .font(.jakarta(15, isCurrent ? 800 : 600))
                                 .foregroundStyle(isCurrent ? Color.ink : Color.inkMuted)
                             Spacer(minLength: 4)
-                            Text(isCurrent ? "Active" : language.code)
+                            Text(isCurrent ? "Active" : language.rawValue.uppercased())
                                 .font(.jakarta(12, 800))
                                 .foregroundStyle(Color.flame)
                         }
@@ -244,14 +247,24 @@ struct SettingsView: View {
 
             Divider().overlay(Color.hairline)
 
-            preferenceRow(title: "Spanish Audio") {
+            preferenceRow(title: "Word Audio") {
                 toggleButton(isOn: $spanishAudio, onColor: Color.aqua, onEdge: aquaEdge)
             }
 
             Divider().overlay(Color.hairline)
 
-            preferenceRow(title: "Daily Reminder") {
-                toggleButton(isOn: $dailyReminder, onColor: Color.aqua, onEdge: aquaEdge)
+            preferenceRow(
+                title: "Daily Reminder",
+                subtitle: dailyReminder ? "Daily at \(formattedReminderTime)" : "Choose a time for a daily practice reminder"
+            ) {
+                reminderToggle
+            }
+            if dailyReminder {
+                DatePicker("Remind me at", selection: reminderTime, displayedComponents: .hourAndMinute)
+                    .datePickerStyle(.compact)
+                    .font(.jakarta(14, 600))
+                    .tint(Color.aqua)
+                    .padding(.vertical, 8)
             }
 
             Divider().overlay(Color.hairline)
@@ -350,17 +363,95 @@ struct SettingsView: View {
 
     // MARK: - Actions
 
-    private func confirmLanguageSwitch() {
+    private var reminderTime: Binding<Date> {
+        Binding {
+            var components = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+            components.hour = reminderMinuteOfDay / 60
+            components.minute = reminderMinuteOfDay % 60
+            return Calendar.current.date(from: components) ?? Date()
+        } set: { date in
+            let components = Calendar.current.dateComponents([.hour, .minute], from: date)
+            guard let hour = components.hour, let minute = components.minute else { return }
+            reminderMinuteOfDay = hour * 60 + minute
+        }
+    }
+
+    private var formattedReminderTime: String {
+        let date = reminderTime.wrappedValue
+        return date.formatted(date: .omitted, time: .shortened)
+    }
+
+    private var reminderToggle: some View {
+        Button {
+            Haptics.tap()
+            if dailyReminder {
+                dailyReminder = false
+                DailyReminderService.cancel()
+                showNotice("Daily reminder turned off.")
+            } else {
+                Task { await configureReminder() }
+            }
+        } label: {
+            Text(dailyReminder ? "On" : "Off")
+                .font(.jakarta(14, 800))
+                .foregroundStyle(dailyReminder ? Color.white : Color.ink)
+                .frame(minWidth: 52)
+                .padding(.horizontal, 10)
+                .frame(height: 38)
+        }
+        .buttonStyle(
+            ChunkyButtonStyle(
+                face: dailyReminder ? Color.aqua : Color.card,
+                edge: dailyReminder ? aquaEdge : neutralEdge,
+                border: dailyReminder ? nil : Color.hairline,
+                cornerRadius: 14,
+                depth: 3
+            )
+        )
+        .accessibilityAddTraits(dailyReminder ? .isSelected : [])
+    }
+
+    private func configureReminder() async {
+        do {
+            try await DailyReminderService.schedule(
+                hour: reminderMinuteOfDay / 60,
+                minute: reminderMinuteOfDay % 60
+            )
+            dailyReminder = true
+            showNotice("Daily reminder set for \(formattedReminderTime).")
+        } catch {
+            DailyReminderService.cancel()
+            dailyReminder = false
+            showNotice("Couldn't enable daily reminder: \(error.localizedDescription)", isError: true)
+        }
+    }
+
+    private func switchLanguage() {
         guard let language = pendingLanguage else { return }
-        activeLanguage = language
         pendingLanguage = nil
-
-        // TODO: reset the player's progress here (needs an AppState method).
-
-        withAnimation { savedNotice = "Switched to \(language). Progress reset." }
         Task {
-            try? await Task.sleep(for: .seconds(2.5))
-            withAnimation { savedNotice = nil }
+            do {
+                try await appState.switchLanguage(to: language.rawValue)
+                showNotice(SettingsChoices.switchNotice(language: language.name))
+            } catch {
+                showNotice("Couldn't switch languages: \(error.localizedDescription)", isError: true)
+            }
+        }
+    }
+
+    private func showNotice(_ message: String, isError: Bool = false) {
+        withAnimation {
+            savedNotice = message
+            savedNoticeIsError = isError
+        }
+        Task {
+            try? await Task.sleep(for: .seconds(3))
+            withAnimation {
+                if savedNotice == message {
+                    savedNotice = nil
+                    savedNoticeIsError = false
+                }
+            }
         }
     }
 }

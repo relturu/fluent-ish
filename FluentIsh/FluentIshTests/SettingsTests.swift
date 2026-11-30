@@ -31,7 +31,7 @@ struct SettingsGoalTests {
 struct SettingsLanguageTests {
     @Test func listsTheFourLanguages() {
         #expect(SettingsChoices.languages.map(\.name) == ["Spanish", "French", "Italian", "Portuguese"])
-        #expect(SettingsChoices.languages.map(\.code) == ["ES", "FR", "IT", "PT"])
+        #expect(SettingsChoices.languages.map(\.code) == ["es", "fr", "it", "pt"])
     }
 
     @Test func tappingTheActiveLanguageNeedsNoConfirmation() {
@@ -44,7 +44,8 @@ struct SettingsLanguageTests {
     }
 
     @Test func switchNoticeNamesTheLanguage() {
-        #expect(SettingsChoices.switchNotice(language: "French") == "Switched to French. Progress reset.")
+        #expect(SettingsChoices.switchNotice(language: "French")
+                == "Switched to French. Your progress is saved separately.")
     }
 }
 

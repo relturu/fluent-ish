@@ -93,6 +93,8 @@ Read state from `AppState` in any view:
 
 appState.user          // AppUser?: displayName, settings.dailyGoalMinutes, ...
 appState.progress      // LanguageProgress?: xp, weeklyXP, wordsLearned, recallRate, ...
+appState.language      // selected target-language code: es, fr, it or pt
+appState.targetLanguage // selected language name, flag, and speech locale
 appState.todayLog      // DailyLog?: what was done today (games, vocab, exercises, minutes)
 appState.level         // CEFR level info: name "B1", nextName "B2", xpToNext, fraction
 appState.streak        // the streak to show (0 if a day was missed)
@@ -101,6 +103,10 @@ appState.service       // FirestoreService: every other read and write
 ```
 
 `user`, `progress` and `todayLog` are **live**: when anything writes to them, every screen updates by itself. You don't need to refresh.
+
+The selected language is stored on `users/{uid}.targetLanguage`. `appState.switchLanguage(to:)` updates that field, creates an A1 progress document only if that language has never been used, and reattaches the progress and daily-log listeners. Existing progress stays separate for each language. French, Italian and Portuguese currently have one curated day each in `firebase/seed/`; seed it to the Firebase project before testing those languages against live Firestore.
+
+Daily reminders are device-local. The Settings toggle requests notification permission, and the time picker schedules one repeating reminder per day (noon by default). Turning the toggle off removes the pending reminder.
 
 **Finishing an activity: always use `record`.** One Firestore transaction updates today's log, XP, weekly XP, streak and level. It also stops replays from earning XP twice.
 

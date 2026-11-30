@@ -30,10 +30,11 @@ final class FriendsModel {
     private(set) var errorMessage: String?
     var leaderboardScope: LeaderboardScope = .friends
 
-    private var loadedUid: String?
+    private var loadedKey: String?
 
     func load(uid: String, language: String, today: String, service: FirestoreService, force: Bool = false) async {
-        guard force || loadedUid != uid else { return }
+        let key = "\(uid)|\(language)|\(today)"
+        guard force || loadedKey != key else { return }
         phase = .loading
         errorMessage = nil
 
@@ -68,7 +69,7 @@ final class FriendsModel {
                 if try await service.hasLiked(postId: postId, uid: uid) { liked.insert(postId) }
             }
             likedPostIds = liked
-            loadedUid = uid
+            loadedKey = key
             phase = .loaded
         } catch {
             phase = .failed("Couldn't load Friends: \(error.localizedDescription)")

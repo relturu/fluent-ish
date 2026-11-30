@@ -236,6 +236,8 @@ struct DefinitionMatchView: View {
     /// First-try result for each pair, in item order.
     let onDone: (_ firstTries: [Bool]) -> Void
 
+    @Environment(AppState.self) private var appState
+
     /// The English column, shuffled once.
     @State private var englishOrder: [Int] = []
     @State private var pickedSpanish: Int?
@@ -251,15 +253,15 @@ struct DefinitionMatchView: View {
         ExerciseLayout(isLast: true, canContinue: allMatched, continueLabel: nil) {
             onDone(items.indices.map { !notFirstTry.contains($0) })
         } content: {
-            Text("Match each Spanish word with its meaning.")
+            Text("Match each \(appState.targetLanguage.name) word with its meaning.")
                 .font(.jakarta(14, 600)).foregroundStyle(Color.ink.opacity(0.7))
 
             HStack(alignment: .top, spacing: 10) {
                 VStack(spacing: 8) {
                     ForEach(items.indices, id: \.self) { index in
-                        MatchTile(text: items[index].prompt, isSpanish: true,
+                        MatchTile(text: items[index].prompt, isTargetLanguage: true,
                                   selected: pickedSpanish == index, matched: matched.contains(index)) {
-                            Speech.speak(items[index].prompt)
+                            Speech.speak(items[index].prompt, language: appState.targetLanguage.speechLocale)
                             pickedSpanish = index
                             check()
                         }
@@ -267,7 +269,7 @@ struct DefinitionMatchView: View {
                 }
                 VStack(spacing: 8) {
                     ForEach(englishOrder, id: \.self) { index in
-                        MatchTile(text: items[index].answer, isSpanish: false,
+                        MatchTile(text: items[index].answer, isTargetLanguage: false,
                                   selected: pickedEnglish == index, matched: matched.contains(index)) {
                             pickedEnglish = index
                             check()
@@ -311,7 +313,7 @@ struct DefinitionMatchView: View {
 /// for English, faded once matched.
 private struct MatchTile: View {
     let text: String
-    let isSpanish: Bool
+    let isTargetLanguage: Bool
     let selected: Bool
     let matched: Bool
     let action: () -> Void
@@ -319,12 +321,12 @@ private struct MatchTile: View {
     var body: some View {
         Button(action: action) {
             Text(text)
-                .font(.jakarta(isSpanish ? 14 : 13, isSpanish ? 800 : 700))
-                .foregroundStyle(selected ? (isSpanish ? Color.white : Color.canvas) : Color.ink)
+                .font(.jakarta(isTargetLanguage ? 14 : 13, isTargetLanguage ? 800 : 700))
+                .foregroundStyle(selected ? (isTargetLanguage ? Color.white : Color.canvas) : Color.ink)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
                 .padding(.horizontal, 12)
-                .background(selected ? (isSpanish ? Color.flame : Color.ink) : Color.card,
+                .background(selected ? (isTargetLanguage ? Color.flame : Color.ink) : Color.card,
                             in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.hairline))
                 .opacity(matched ? 0.25 : 1)

@@ -47,12 +47,14 @@ struct VocabAnswer: Equatable {
 enum FirestoreServiceError: LocalizedError {
     case noProgress
     case missingPost
+    case unsupportedLanguage(String)
     case insufficientLessonWords(required: Int, available: Int)
 
     var errorDescription: String? {
         switch self {
         case .noProgress: "You don't have progress for this language yet. Finish onboarding first."
         case .missingPost: "This post is no longer available."
+        case .unsupportedLanguage(let language): "The language code \(language) is not supported."
         case .insufficientLessonWords(let required, let available):
             "Today's lesson needs \(required) words, but only \(available) are available. Update and re-seed the vocabulary content."
         }
@@ -301,6 +303,54 @@ final class FirestoreService {
                               forDocument: db.document("users/\(uid)/friends/\(friendId)"))
         }
         try await batch.commit()
+    }
+
+    /// Updates the active language without replacing progress already saved
+    /// for that language. A first visit starts at A1 with zero XP.
+    func activateLanguage(uid: String, user: AppUser, language: String) async throws {
+        guard LearningLanguage.supported(language) != nil else {
+            throw FirestoreServiceError.unsupportedLanguage(language)
+        }
+
+        let userRef = db.document("users/\(uid)")
+        let progressReference = progressRef(uid: uid, language: language)
+        let displayName = user.displayName
+        let avatarInitials = user.avatarInitials
+        let weekId = ProgressRules.weekId()
+
+        let result = try await db.runTransaction { transaction, errorPointer -> Any? in
+            do {
+                let userSnapshot = try transaction.getDocument(userRef)
+                guard userSnapshot.exists else { throw FirestoreServiceError.noProgress }
+                let progressSnapshot = try transaction.getDocument(progressReference)
+
+                if !progressSnapshot.exists {
+                    let initialProgress = LanguageProgress(
+                        language: language,
+                        level: "A1",
+                        xp: 0,
+                        weeklyXP: 0,
+                        weekId: weekId,
+                        currentStreak: 0,
+                        longestStreak: 0,
+                        lastActiveDate: "",
+                        wordsLearned: 0,
+                        reviewsCorrect: 0,
+                        reviewsTotal: 0,
+                        displayName: displayName,
+                        avatarInitials: avatarInitials
+                    )
+                    try transaction.setData(from: initialProgress, forDocument: progressReference)
+                }
+
+                transaction.updateData(["targetLanguage": language], forDocument: userRef)
+                return true
+            } catch {
+                errorPointer?.pointee = error as NSError
+                return nil
+            }
+        }
+        guard result as? Bool == true else { throw FirestoreServiceError.noProgress }
     }
 
     /// Finish (or save part of) an activity: one transaction that updates

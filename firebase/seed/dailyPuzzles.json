@@ -278,5 +278,101 @@
         { "word": "descansar", "en": "to rest", "wordId": "w_descansar" }
       ]
     }
+  },
+  {
+    "id": "fr_2026-11-29",
+    "language": "fr",
+    "date": "2026-11-29",
+    "connections": {
+      "groups": [
+        { "category": "Fruits", "words": ["pomme", "poire", "raisin", "pêche"], "difficulty": 1 },
+        { "category": "La météo", "words": ["soleil", "pluie", "neige", "vent"], "difficulty": 2 },
+        { "category": "Dans la maison", "words": ["chaise", "table", "lit", "porte"], "difficulty": 3 },
+        { "category": "Transports", "words": ["train", "bus", "vélo", "métro"], "difficulty": 4 }
+      ]
+    },
+    "wordGuess": { "answer": "MAISON", "length": 6, "definitionEn": "house; home" },
+    "crossword": {
+      "size": 3,
+      "solution": ["AMI", "I##", "R##"],
+      "cluesAcross": [{ "number": 1, "row": 0, "col": 0, "clue": "Une personne qu'on aime bien", "answer": "AMI" }],
+      "cluesDown": [{ "number": 1, "row": 0, "col": 0, "clue": "L'atmosphère qu'on respire", "answer": "AIR" }]
+    },
+    "wordCookies": {
+      "baseWordId": "w_fr_maison",
+      "letters": "MAISON",
+      "words": [
+        { "word": "maison", "en": "house; home", "wordId": "w_fr_maison" },
+        { "word": "main", "en": "hand" },
+        { "word": "soin", "en": "care" },
+        { "word": "mois", "en": "month" },
+        { "word": "nom", "en": "name" },
+        { "word": "sain", "en": "healthy" }
+      ]
+    }
+  },
+  {
+    "id": "it_2026-11-29",
+    "language": "it",
+    "date": "2026-11-29",
+    "connections": {
+      "groups": [
+        { "category": "In cucina", "words": ["pasta", "pane", "formaggio", "olio"], "difficulty": 1 },
+        { "category": "Il tempo", "words": ["sole", "pioggia", "neve", "vento"], "difficulty": 2 },
+        { "category": "Mobili", "words": ["sedia", "tavolo", "letto", "armadio"], "difficulty": 3 },
+        { "category": "La famiglia", "words": ["madre", "padre", "sorella", "fratello"], "difficulty": 4 }
+      ]
+    },
+    "wordGuess": { "answer": "MERCATO", "length": 7, "definitionEn": "market" },
+    "crossword": {
+      "size": 4,
+      "solution": ["CIAO", "A###", "S###", "A###"],
+      "cluesAcross": [{ "number": 1, "row": 0, "col": 0, "clue": "Un saluto informale", "answer": "CIAO" }],
+      "cluesDown": [{ "number": 1, "row": 0, "col": 0, "clue": "Dove si vive", "answer": "CASA" }]
+    },
+    "wordCookies": {
+      "baseWordId": "w_it_mercato",
+      "letters": "MERCATO",
+      "words": [
+        { "word": "mercato", "en": "market", "wordId": "w_it_mercato" },
+        { "word": "certo", "en": "certain" },
+        { "word": "caro", "en": "expensive; dear" },
+        { "word": "mare", "en": "sea" },
+        { "word": "arte", "en": "art" },
+        { "word": "meta", "en": "destination; goal" }
+      ]
+    }
+  },
+  {
+    "id": "pt_2026-11-29",
+    "language": "pt",
+    "date": "2026-11-29",
+    "connections": {
+      "groups": [
+        { "category": "Frutas", "words": ["maçã", "pera", "uva", "manga"], "difficulty": 1 },
+        { "category": "O tempo", "words": ["sol", "chuva", "neve", "vento"], "difficulty": 2 },
+        { "category": "Em casa", "words": ["cadeira", "mesa", "cama", "porta"], "difficulty": 3 },
+        { "category": "Transportes", "words": ["trem", "ônibus", "bicicleta", "metrô"], "difficulty": 4 }
+      ]
+    },
+    "wordGuess": { "answer": "AMIGOS", "length": 6, "definitionEn": "friends" },
+    "crossword": {
+      "size": 3,
+      "solution": ["OLA", "P##", "A##"],
+      "cluesAcross": [{ "number": 1, "row": 0, "col": 0, "clue": "Uma saudação", "answer": "OLA" }],
+      "cluesDown": [{ "number": 1, "row": 0, "col": 0, "clue": "Uma exclamação informal", "answer": "OPA" }]
+    },
+    "wordCookies": {
+      "baseWordId": "w_pt_amigos",
+      "letters": "AMIGOS",
+      "words": [
+        { "word": "amigos", "en": "friends", "wordId": "w_pt_amigos" },
+        { "word": "amigo", "en": "friend (male)" },
+        { "word": "goma", "en": "gum" },
+        { "word": "sigo", "en": "I follow" },
+        { "word": "mais", "en": "more" },
+        { "word": "mago", "en": "magician" }
+      ]
+    }
   }
 ]

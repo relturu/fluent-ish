@@ -30,8 +30,32 @@ nonisolated enum GameMix {
     static let replacedDifficulty = 1
 
     /// The Connections label for a group of words from one category.
-    static func label(forCategory category: String) -> String {
-        switch category {
+    static func label(forCategory category: String, language: LearningLanguage = .spanish) -> String {
+        if language != .spanish {
+            let translations: [LearningLanguage: [String: String]] = [
+                .french: [
+                    "Café & Dining": "Au café", "Shopping": "Achats", "Around Town": "En ville",
+                    "Home": "À la maison", "Celebrations": "Fêtes", "Work": "Au travail",
+                    "Free Time": "Loisirs", "Daily Verb": "Verbes du quotidien",
+                    "Connector": "Mots de liaison", "Culture & Idioms": "Expressions",
+                ],
+                .italian: [
+                    "Café & Dining": "Al bar", "Shopping": "Acquisti", "Around Town": "In città",
+                    "Home": "In casa", "Celebrations": "Feste", "Work": "Al lavoro",
+                    "Free Time": "Tempo libero", "Daily Verb": "Verbi quotidiani",
+                    "Connector": "Connettivi", "Culture & Idioms": "Espressioni",
+                ],
+                .portuguese: [
+                    "Café & Dining": "No café", "Shopping": "Compras", "Around Town": "Pela cidade",
+                    "Home": "Em casa", "Celebrations": "Comemorações", "Work": "No trabalho",
+                    "Free Time": "Tempo livre", "Daily Verb": "Verbos do dia a dia",
+                    "Connector": "Conectores", "Culture & Idioms": "Expressões",
+                ],
+                .spanish: [:],
+            ]
+            return translations[language]?[category] ?? category
+        }
+        return switch category {
         case "Café & Dining": "En la mesa"
         case "Shopping": "De compras"
         case "Around Town": "Por la ciudad"
@@ -55,7 +79,8 @@ nonisolated enum GameMix {
     /// - The candidates are shuffled with a seed for the day, so the group
     ///   changes from day to day. nil if no category has 4 usable words.
     static func personalGroup(known: [Word], starters: [Word], deck: [Word],
-                              puzzle: ConnectionsPuzzle, seed: String) -> PersonalGroup? {
+                              puzzle: ConnectionsPuzzle, seed: String,
+                              language: LearningLanguage = .spanish) -> PersonalGroup? {
         var rng = SeededGenerator(seed: seed)
         let deckIds = Set(deck.compactMap(\.id))
         let deckCategories = Set(deck.map(\.category))
@@ -79,7 +104,7 @@ nonisolated enum GameMix {
             byCategory[word.category] = group
             if group.count == 4 {
                 return PersonalGroup(
-                    group: ConnectionsGroup(category: label(forCategory: word.category),
+                    group: ConnectionsGroup(category: label(forCategory: word.category, language: language),
                                             words: group.map(ExerciseBuilder.bareForm),
                                             difficulty: replacedDifficulty),
                     wordIds: group.compactMap(\.id))

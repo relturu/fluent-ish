@@ -29,10 +29,10 @@ nonisolated enum SettingsChoices {
     }
 
     static let languages = [
-        Language(name: "Spanish", code: "ES"),
-        Language(name: "French", code: "FR"),
-        Language(name: "Italian", code: "IT"),
-        Language(name: "Portuguese", code: "PT"),
+        Language(name: LearningLanguage.spanish.name, code: LearningLanguage.spanish.rawValue),
+        Language(name: LearningLanguage.french.name, code: LearningLanguage.french.rawValue),
+        Language(name: LearningLanguage.italian.name, code: LearningLanguage.italian.rawValue),
+        Language(name: LearningLanguage.portuguese.name, code: LearningLanguage.portuguese.rawValue),
     ]
 
     static func needsSwitchConfirmation(current: String, selected: String) -> Bool {
@@ -40,7 +40,7 @@ nonisolated enum SettingsChoices {
     }
 
     static func switchNotice(language: String) -> String {
-        "Switched to \(language). Progress reset."
+        "Switched to \(language). Your progress is saved separately."
     }
 
     // MARK: Profile card
