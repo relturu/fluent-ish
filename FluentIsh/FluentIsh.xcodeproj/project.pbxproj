@@ -3,12 +3,13 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 110;
+	objectVersion = 77;
 	objects = {
 
 /* Begin PBXBuildFile section */
 		22A0E224308D5FBB00BD2753 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 22A0E223308D5FBB00BD2753 /* FirebaseAuth */; };
 		22A0E226308D5FBB00BD2753 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 22A0E225308D5FBB00BD2753 /* FirebaseFirestore */; };
+		348A80B630AA6EA400BEE682 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 348A80B530AA6EA400BEE682 /* GoogleService-Info.plist */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -24,6 +25,7 @@
 /* Begin PBXFileReference section */
 		22A0E214308D5DF200BD2753 /* FluentIsh.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FluentIsh.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		22A0E23A309BA94100BD2753 /* FluentIshTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FluentIshTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		348A80B530AA6EA400BEE682 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -42,15 +44,19 @@
 /* Begin PBXFrameworksBuildPhase section */
 		22A0E211308D5DF200BD2753 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
 				22A0E224308D5FBB00BD2753 /* FirebaseAuth in Frameworks */,
 				22A0E226308D5FBB00BD2753 /* FirebaseFirestore in Frameworks */,
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 		22A0E237309BA94100BD2753 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
@@ -61,6 +67,7 @@
 				22A0E216308D5DF200BD2753 /* FluentIsh */,
 				22A0E23B309BA94100BD2753 /* FluentIshTests */,
 				22A0E215308D5DF200BD2753 /* Products */,
+				348A80B530AA6EA400BEE682 /* GoogleService-Info.plist */,
 			);
 			sourceTree = "<group>";
 		};
@@ -85,6 +92,8 @@
 				22A0E212308D5DF200BD2753 /* Resources */,
 			);
 			buildRules = (
+			);
+			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
 				22A0E216308D5DF200BD2753 /* FluentIsh */,
@@ -115,6 +124,8 @@
 				22A0E23B309BA94100BD2753 /* FluentIshTests */,
 			);
 			name = FluentIshTests;
+			packageProductDependencies = (
+			);
 			productName = FluentIshTests;
 			productReference = 22A0E23A309BA94100BD2753 /* FluentIshTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
@@ -164,26 +175,35 @@
 /* Begin PBXResourcesBuildPhase section */
 		22A0E212308D5DF200BD2753 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
+				348A80B630AA6EA400BEE682 /* GoogleService-Info.plist in Resources */,
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 		22A0E238309BA94100BD2753 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		22A0E210308D5DF200BD2753 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 		22A0E236309BA94100BD2753 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
 			files = (
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
@@ -196,7 +216,7 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		22A0E21D308D5DF300BD2753 /* Debug configuration for PBXProject "FluentIsh" */ = {
+		22A0E21D308D5DF300BD2753 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -259,7 +279,7 @@
 			};
 			name = Debug;
 		};
-		22A0E21E308D5DF300BD2753 /* Release configuration for PBXProject "FluentIsh" */ = {
+		22A0E21E308D5DF300BD2753 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -315,7 +335,7 @@
 			};
 			name = Release;
 		};
-		22A0E220308D5DF300BD2753 /* Debug configuration for PBXNativeTarget "FluentIsh" */ = {
+		22A0E220308D5DF300BD2753 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -330,6 +350,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -347,7 +368,7 @@
 			};
 			name = Debug;
 		};
-		22A0E221308D5DF300BD2753 /* Release configuration for PBXNativeTarget "FluentIsh" */ = {
+		22A0E221308D5DF300BD2753 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -362,6 +383,7 @@
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -379,7 +401,7 @@
 			};
 			name = Release;
 		};
-		22A0E241309BA94200BD2753 /* Debug configuration for PBXNativeTarget "FluentIshTests" */ = {
+		22A0E241309BA94200BD2753 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -400,7 +422,7 @@
 			};
 			name = Debug;
 		};
-		22A0E242309BA94200BD2753 /* Release configuration for PBXNativeTarget "FluentIshTests" */ = {
+		22A0E242309BA94200BD2753 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -427,25 +449,28 @@
 		22A0E20F308D5DF200BD2753 /* Build configuration list for PBXProject "FluentIsh" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				22A0E21D308D5DF300BD2753 /* Debug configuration for PBXProject "FluentIsh" */,
-				22A0E21E308D5DF300BD2753 /* Release configuration for PBXProject "FluentIsh" */,
+				22A0E21D308D5DF300BD2753 /* Debug */,
+				22A0E21E308D5DF300BD2753 /* Release */,
 			);
+			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		22A0E21F308D5DF300BD2753 /* Build configuration list for PBXNativeTarget "FluentIsh" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				22A0E220308D5DF300BD2753 /* Debug configuration for PBXNativeTarget "FluentIsh" */,
-				22A0E221308D5DF300BD2753 /* Release configuration for PBXNativeTarget "FluentIsh" */,
+				22A0E220308D5DF300BD2753 /* Debug */,
+				22A0E221308D5DF300BD2753 /* Release */,
 			);
+			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		22A0E240309BA94200BD2753 /* Build configuration list for PBXNativeTarget "FluentIshTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				22A0E241309BA94200BD2753 /* Debug configuration for PBXNativeTarget "FluentIshTests" */,
-				22A0E242309BA94200BD2753 /* Release configuration for PBXNativeTarget "FluentIshTests" */,
+				22A0E241309BA94200BD2753 /* Debug */,
+				22A0E242309BA94200BD2753 /* Release */,
 			);
+			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
@@ -475,5 +500,4 @@
 /* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 22A0E20C308D5DF200BD2753 /* Project object */;
-	validationLevel = 1;
 }

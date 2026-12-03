@@ -147,6 +147,7 @@ enum TodayRoute: Hashable {
     case vocab
     case connections
     case wordCookies
+    case crossword
     case exercise(id: String)
 }
 
