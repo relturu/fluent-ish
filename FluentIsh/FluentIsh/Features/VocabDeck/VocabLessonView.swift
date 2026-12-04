@@ -143,9 +143,7 @@ struct VocabLessonView: View {
             HStack(spacing: 3) {
                 ForEach(Array(words.enumerated()), id: \.element.id) { wordIndex, word in
                     Capsule()
-                        .fill(mode == .list || wordIndex <= index
-                              ? (word.isReview ? Color.aqua : Color.flame)
-                              : Color.segmentTrack)
+                        .fill(mode == .list || wordIndex <= index ? Color.flame : Color.segmentTrack)
                         .frame(height: 7)
                 }
             }

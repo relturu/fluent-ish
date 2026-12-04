@@ -3,7 +3,7 @@
 //  FluentIsh
 //
 //  The building blocks of the Today tab (screenshots 12.11.08 / 12.11.14):
-//  the white card, the (i) button, the small Play pill, and the three game
+//  the white card, the small Play pill, and the three game
 //  previews, which draw real progress from today's dailyLog.
 //
 
@@ -12,35 +12,18 @@ import SwiftUI
 // MARK: - Card container
 
 struct TodayCard<Content: View>: View {
+    /// Stretches to the row's height, so side-by-side cards line up.
+    var fillsHeight = false
     @ViewBuilder var content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) { content }
             .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: fillsHeight ? .infinity : nil,
+                   alignment: fillsHeight ? .topLeading : .leading)
             .background(Color.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.hairline))
             .shadow(color: Color.indigo.opacity(0.04), radius: 2, y: 1)
-    }
-}
-
-/// The round serif "i" that opens an info sheet.
-struct InfoButton: View {
-    let label: String
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text("i")
-                .font(.fraunces(13, 700).italic())
-                .foregroundStyle(Color.inkMuted)
-                .frame(width: 26, height: 26)
-                .overlay(Circle().strokeBorder(Color.inkMuted.opacity(0.45)))
-                .frame(width: 36, height: 36)        // bigger tap target
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("About \(label)")
     }
 }
 
@@ -51,20 +34,23 @@ struct PlayPill: View {
     let kind: Kind
     var style: Style = .indigo
 
-    enum Style { case indigo, orange }
+    /// `.soft` is the dark blue pill with light text on the game cards.
+    enum Style { case indigo, orange, soft }
 
     var body: some View {
-        HStack(spacing: 5) {
+        HStack(spacing: 6) {
             Image(systemName: icon)
-                .font(.system(size: 10, weight: .black))
-                .foregroundStyle(kind == .solved ? Color.success : .white)
-            Text(title).font(.jakarta(13, 700))
+                .font(.system(size: 11, weight: .black))
+                .foregroundStyle(kind == .solved ? Color.success : textColor)
+            Text(title).font(.jakarta(style == .soft ? 15 : 13, 700))
         }
-        .foregroundStyle(.white)
-        .padding(.horizontal, 12)
-        .frame(height: 30)
-        .background(fill, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .foregroundStyle(textColor)
+        .padding(.horizontal, style == .soft ? 14 : 12)
+        .frame(height: style == .soft ? 36 : 30)
+        .background(fill, in: RoundedRectangle(cornerRadius: style == .soft ? 12 : 9, style: .continuous))
     }
+
+    private var textColor: Color { style == .soft ? .offWhite : .white }
 
     private var title: String {
         switch kind {
@@ -83,7 +69,10 @@ struct PlayPill: View {
     }
 
     private var fill: Color {
-        style == .orange ? .flame : Color(light: 0x1F1B4D, dark: 0x151238)
+        switch style {
+        case .orange: .flame
+        case .soft, .indigo: Color(light: 0x1F1B4D, dark: 0x151238)
+        }
     }
 }
 
@@ -98,35 +87,27 @@ extension PlayPill.Kind {
     }
 }
 
-/// Title + (i) + Play, the header row of every game card. A nil route
-/// means the game isn't in V1 yet: it shows a muted "Soon" pill instead.
-struct GameCardHeader: View {
+/// The Play pill of a game, as a link to its screen. A nil route means the
+/// game isn't available yet: it shows a muted "Soon" pill instead.
+struct GamePlayLink: View {
     let title: String
     let kind: PlayPill.Kind
-    let onInfo: () -> Void
     let route: TodayRoute?
 
     var body: some View {
-        HStack(spacing: 4) {
-            Text(title)
-                .font(.jakarta(20, 800))
-                .tracking(-0.3)
-                .foregroundStyle(Color.ink)
-            Spacer()
-            InfoButton(label: title, action: onInfo)
-            if let route {
-                NavigationLink(value: route) { PlayPill(kind: kind) }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("\(kindLabel) \(title)")
-            } else {
-                Text("Soon")
-                    .font(.jakarta(13, 700))
-                    .foregroundStyle(Color.inkMuted)
-                    .padding(.horizontal, 12)
-                    .frame(height: 30)
-                    .background(Color.segmentTrack, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                    .accessibilityLabel("\(title) coming soon")
-            }
+        if let route {
+            NavigationLink(value: route) { PlayPill(kind: kind, style: .soft) }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(kindLabel) \(title)")
+        } else {
+            Text("Soon")
+                .font(.jakarta(15, 700))
+                .foregroundStyle(Color.offWhite.opacity(0.7))
+                .padding(.horizontal, 14)
+                .frame(height: 36)
+                .background(Color(light: 0x1F1B4D, dark: 0x151238).opacity(0.6),
+                            in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .accessibilityLabel("\(title) coming soon")
         }
     }
 
@@ -135,6 +116,56 @@ struct GameCardHeader: View {
         case .play: "Play"
         case .resume: "Continue"
         case .solved, .done: "Review"
+        }
+    }
+}
+
+/// A half-width game tile: title on top, the preview, Play at the
+/// bottom right. Two sit side by side on Today.
+struct GameCard<Preview: View>: View {
+    let title: String
+    let kind: PlayPill.Kind
+    let route: TodayRoute?
+    @ViewBuilder var preview: Preview
+
+    var body: some View {
+        TodayCard(fillsHeight: true) {
+            Text(title)
+                .font(.jakarta(17, 800))
+                .tracking(-0.3)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .foregroundStyle(Color.ink)
+            preview
+            Spacer(minLength: 0)
+            HStack {
+                Spacer(minLength: 0)
+                GamePlayLink(title: title, kind: kind, route: route)
+            }
+        }
+    }
+}
+
+/// A full-width game row: the preview on the left, then the title and Play.
+struct WideGameCard<Preview: View>: View {
+    let title: String
+    let kind: PlayPill.Kind
+    let route: TodayRoute?
+    @ViewBuilder var preview: Preview
+
+    var body: some View {
+        TodayCard {
+            HStack(spacing: 12) {
+                preview
+                Text(title)
+                    .font(.jakarta(17, 800))
+                    .tracking(-0.3)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .foregroundStyle(Color.ink)
+                Spacer(minLength: 0)
+                GamePlayLink(title: title, kind: kind, route: route)
+            }
         }
     }
 }
@@ -148,18 +179,14 @@ struct ConnectionsPreview: View {
     let solvedGroups: [Int]
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 5) {
             ForEach(0..<4, id: \.self) { row in
-                HStack(spacing: 6) {
+                HStack(spacing: 5) {
                     ForEach(0..<4, id: \.self) { _ in
-                        Text("···")
-                            .font(.jakarta(10, 800))
-                            .tracking(1)
-                            .foregroundStyle(color(row: row) == nil ? Color.inkMuted : Color.white.opacity(0.9))
+                        RoundedRectangle(cornerRadius: 5, style: .continuous)
+                            .fill(color(row: row) ?? Color.segmentTrack)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 22)
-                            .background(color(row: row) ?? Color.segmentTrack,
-                                        in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                            .frame(height: 16)
                     }
                 }
             }
@@ -188,52 +215,39 @@ enum ConnectionsPalette {
 
 // MARK: - Word Cookies preview
 
-/// The game's slot board in miniature, laid out like the game screen: the
-/// base (deck) word on top, the other words in two columns below
-/// (WordCookiesBoard.arrange). Small squares, green once found. No letters,
-/// so it never spoils a word.
+/// The game's tile pan in miniature: one empty box per letter, spaced evenly
+/// round a circle with the first at the top, like `center(of:)` in
+/// WordCookiesView. No letters, so it never spoils a word.
 struct WordCookiesPreview: View {
     let puzzle: WordCookiesPuzzle
     let saved: GameResult?
+    /// Width and height of the circle the boxes sit on.
+    var side: CGFloat = 92
 
     var body: some View {
-        // The game works out the rows and found words, and the board code
-        // places them, so the preview matches the game screen exactly.
-        let game = WordCookiesGame(puzzle: puzzle, restoring: saved)
-        // Same rule as WordCookiesView: the row with baseWordId, else the last.
-        let top = game.rows.firstIndex { $0.wordId == puzzle.baseWordId } ?? game.rows.indices.last
-        let arrangement = WordCookiesBoard.arrange(rowCount: game.rows.count, top: top)
-        VStack(spacing: 4) {
-            if let top = arrangement.top {
-                slots(game.rows[top], found: game.isFound(game.rows[top].word))
-            }
-            HStack(alignment: .top, spacing: 14) {
-                column(arrangement.left, in: game, alignment: .leading)
-                column(arrangement.right, in: game, alignment: .trailing)
+        let count = max(1, puzzle.letters.count)
+        // Boxes shrink a little when there are many letters, so neighbours never touch.
+        let box = min(24, side * 0.26)
+        let radius = (side - box) / 2
+        ZStack {
+            ForEach(0..<count, id: \.self) { index in
+                let angle = 2 * Double.pi * Double(index) / Double(count) - Double.pi / 2
+                RoundedRectangle(cornerRadius: box * 0.28, style: .continuous)
+                    .fill(Color.segmentTrack)
+                    .frame(width: box, height: box)
+                    .offset(x: radius * cos(angle), y: radius * sin(angle))
             }
         }
+        .frame(width: side, height: side)
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(game.foundWords.count) of \(game.rows.count) words found")
+        .accessibilityLabel(foundLabel)
     }
 
-    private func column(_ rows: [Int], in game: WordCookiesGame, alignment: HorizontalAlignment) -> some View {
-        VStack(alignment: alignment, spacing: 4) {
-            ForEach(rows, id: \.self) { index in
-                slots(game.rows[index], found: game.isFound(game.rows[index].word))
-            }
-        }
-    }
-
-    /// One word's row of small squares.
-    private func slots(_ row: WordCookiesGame.Row, found: Bool) -> some View {
-        HStack(spacing: 3) {
-            ForEach(0..<row.word.count, id: \.self) { _ in
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
-                    .fill(found ? Color.success : Color.segmentTrack)
-                    .frame(width: 14, height: 14)
-            }
-        }
+    /// Progress for VoiceOver, from the saved game.
+    private var foundLabel: String {
+        let game = WordCookiesGame(puzzle: puzzle, restoring: saved)
+        return "\(game.foundWords.count) of \(game.rows.count) words found"
     }
 }
 
@@ -243,10 +257,11 @@ struct WordCookiesPreview: View {
 struct CrosswordPreview: View {
     let solution: [String]
     let completed: Bool
+    /// Side of one square.
+    var cell: CGFloat = 19
 
     var body: some View {
         let black = GameRules.blackSquares(solution)
-        let cell: CGFloat = 19
         VStack(spacing: 0) {
             ForEach(black.indices, id: \.self) { r in
                 HStack(spacing: 0) {
