@@ -94,6 +94,10 @@ struct SettingsView: View {
             guard dailyReminder else { return }
             Task { await configureReminder() }
         }
+        .onChange(of: dailyGoalMinutes) { _, _ in
+            guard dailyReminder else { return }
+            Task { await configureReminder() }
+        }
     }
 
     // MARK: - Profile
@@ -415,7 +419,8 @@ struct SettingsView: View {
         do {
             try await DailyReminderService.schedule(
                 hour: reminderMinuteOfDay / 60,
-                minute: reminderMinuteOfDay % 60
+                minute: reminderMinuteOfDay % 60,
+                dailyGoalMinutes: dailyGoalMinutes
             )
             dailyReminder = true
             showNotice("Daily reminder set for \(formattedReminderTime).")

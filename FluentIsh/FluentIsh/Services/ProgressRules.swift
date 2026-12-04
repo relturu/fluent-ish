@@ -116,6 +116,22 @@ nonisolated enum ProgressRules {
         return 1
     }
 
+    /// Carries the most recent streak between language-specific progress docs
+    /// without changing XP, word counts, or other language-specific progress.
+    static func carryingStreak(from source: LanguageProgress?, into target: LanguageProgress) -> LanguageProgress {
+        guard let source else { return target }
+
+        var merged = target
+        merged.longestStreak = max(source.longestStreak, target.longestStreak)
+        if source.lastActiveDate > target.lastActiveDate {
+            merged.currentStreak = source.currentStreak
+            merged.lastActiveDate = source.lastActiveDate
+        } else if source.lastActiveDate == target.lastActiveDate {
+            merged.currentStreak = max(source.currentStreak, target.currentStreak)
+        }
+        return merged
+    }
+
     // MARK: Scores (0…1)
 
     /// Connections: every mistake costs a quarter; 4 mistakes ends the game at 0.
