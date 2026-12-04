@@ -9,12 +9,26 @@ struct FriendsView: View {
     @Environment(AppState.self) private var appState
     @State private var model = FriendsModel()
     @State private var response = ""
+    @State private var showAddFriend = false
 
     var body: some View {
         TabPage(title: "Friends", spacing: 24) {
-            AppStreakIndicator()
+            HStack(spacing: 10) {
+                AddFriendButton { showAddFriend = true }
+                AppStreakIndicator()
+            }
         } content: {
             content
+        }
+        .sheet(isPresented: $showAddFriend) {
+            if let uid = appState.uid {
+                AddFriendSheet(
+                    currentUid: uid,
+                    friendIds: model.friendIds,
+                    service: appState.service,
+                    onRequestSent: { Task { await load(force: true) } }
+                )
+            }
         }
         .task(id: "\(appState.uid ?? "")|\(appState.language)|\(appState.today)") { await load() }
         .refreshable { await load(force: true) }
