@@ -15,12 +15,12 @@
 //      .celebrations(celebrations)
 //
 //  Level 1 and 2 show a praise pop-up (learning language big, English small)
-//  and say the word aloud. Level 3 uses CelebrationOverlay (ConfettiView.swift).
+//  with a chime. Level 3 uses CelebrationOverlay (ConfettiView.swift).
 //  The rules (streak of 3, which word) are in Services/CelebrationRules.swift.
 //
 //  Sounds are made in code (short sine tones), so there are no audio files
-//  to license. `CelebrationSounds.isOn` turns all of it off: the Settings
-//  switch for it is still to do.
+//  to license. `CelebrationSounds.isOn` turns all of it off (the "Sound
+//  Effects" switch in Settings).
 //
 
 import SwiftUI
@@ -148,12 +148,10 @@ private struct CelebrationsModifier: ViewModifier {
             .onChange(of: celebrations.popup) { _, shown in
                 guard let shown else { return }
                 CelebrationSounds.play(shown.celebration.isStreak ? .streak : .correct)
-                CelebrationSounds.say(shown.celebration.praise(in: language), language: language)
             }
             .onChange(of: celebrations.finale) { _, shown in
-                guard let shown else { return }
+                guard shown != nil else { return }
                 CelebrationSounds.play(.finish)
-                CelebrationSounds.say(shown.celebration.praise(in: language), language: language)
             }
             .onChange(of: celebrations.misses) {
                 CelebrationSounds.play(.miss)
@@ -176,7 +174,7 @@ private extension Celebration {
 
 /// The level 1 / 2 pop-up: the word pops in, holds, then floats up and fades.
 /// A streak is bigger and yellow, with sparkles. With Reduce Motion it only
-/// fades. Hidden from VoiceOver: the word is said aloud anyway.
+/// fades. Hidden from VoiceOver: it's brief, and the chime marks the answer.
 struct PraisePopup: View {
     let praise: Praise
     var isStreak = false
@@ -250,11 +248,10 @@ struct PraisePopup: View {
 
 // MARK: - Sounds
 
-/// Short tones for celebrations, plus the praise word read aloud.
-/// Everything here checks `isOn` first.
+/// Short tones for celebrations. Everything here checks `isOn` first.
 enum CelebrationSounds {
-    /// UserDefaults key. Missing means on. The Settings switch for it is
-    /// still to do; until then, `-soundEffectsOn NO` turns it off in DEBUG.
+    /// UserDefaults key. Missing means on. Set by the "Sound Effects" switch
+    /// in Settings; `-soundEffectsOn NO` also turns it off in DEBUG.
     static let enabledKey = "soundEffectsOn"
 
     static var isOn: Bool {
@@ -284,13 +281,6 @@ enum CelebrationSounds {
         if !player.isPlaying {
             if #available(iOS 27, *) { try? player.playAudio() } else { player.play() }
         }
-    }
-
-    /// Reads the praise word in the learning language's voice, straight away,
-    /// so it's heard as the pop-up appears (with the chime underneath).
-    static func say(_ praise: Praise, language: LearningLanguage) {
-        guard isOn else { return }
-        Speech.speak(praise.text, language: language.speechLocale)
     }
 
     // MARK: Engine

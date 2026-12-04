@@ -244,9 +244,9 @@ Sounds, praise and confetti for every game and exercise, branch `animations`. Pr
 
 | Level | When | What happens | Confetti | Churro |
 |---|---|---|---|---|
-| 1. Correct | Every right answer | Pop-up praise word (e.g. **¡Bien!** / Good!), said aloud, two-note chime | No | No |
-| 2. Streak | Every 3rd right answer in a row (3, 6, 9…) | Bigger yellow pop-up (**¡Genial!**, **¡Increíble!**…), said aloud, three-note chime, heavy haptic | No | No (peek only if approved, see below) |
-| 3. Finish | The activity is done | `CelebrationOverlay`: confetti, dancing Churro, **¡Lo lograste!** (or **¡Perfecto!** for a perfect run), said aloud, arpeggio | Yes | Dancing |
+| 1. Correct | Every right answer | Pop-up praise word (e.g. **¡Bien!** / Good!), two-note chime | No | No |
+| 2. Streak | Every 3rd right answer in a row (3, 6, 9…) | Bigger yellow pop-up (**¡Genial!**, **¡Increíble!**…), three-note chime, heavy haptic | No | No (peek only if approved, see below) |
+| 3. Finish | The activity is done | `CelebrationOverlay`: confetti, dancing Churro, **¡Lo lograste!** (or **¡Perfecto!** for a perfect run), arpeggio | Yes | Dancing |
 
 - **Wrong answer:** soft two-note "bloop", and the streak starts again. The game keeps its own shake. Nothing negative is said.
 - **What counts as one answer:** a word (Word Cookies, Mini Crossword across/down word), a group (Connections), a pair (Definition Match), an item (Fill in the Blank, Sentence Builder). The last answer of an activity gets level 3 instead of level 1/2.
@@ -275,7 +275,7 @@ Sounds, praise and confetti for every game and exercise, branch `animations`. Pr
 
 **Exercises, end:** the confetti plays on the final answer. When it closes (Continue, a tap, or after 3.8s), the exercise saves and the recap opens, the same as tapping Finish (`finishRequest`).
 
-**Sound:** tones are made in code (no audio files, nothing to license). The praise word is read by the same on-device voice as `AudioButton` (`Speech.speak`), straight away so it's heard as the pop-up appears (the 250ms wait after the chime was removed Dec 3). The audio session is set to `.ambient` only if nobody has chosen a category yet, so it mixes with the user's music; the "Sound in silent mode" item can still set `.playback`. **Mute:** everything checks `UserDefaults` `soundEffectsOn` (missing = on). The Settings switch for it is still to do (Jessica's screen). DEBUG: `-soundEffectsOn NO`.
+**Sound:** tones are made in code (no audio files, nothing to license). Chimes only: the praise word used to be read aloud, but that was removed Dec 4 (the pop-up stays hidden from VoiceOver; the chime marks the answer). The audio session is set to `.ambient` only if nobody has chosen a category yet, so it mixes with the user's music; the "Sound in silent mode" item can still set `.playback`. **Mute:** everything checks `UserDefaults` `soundEffectsOn` (missing = on), set by the "Sound Effects" switch in Settings › Preferences. DEBUG: `-soundEffectsOn NO`.
 
 **How long:** level 1 pop-ups stay 1.5s, streaks 1.8s, the finish 3.8s (`Celebrations.correctSeconds` etc.; lengthened Dec 1 because they were easy to miss on a slow simulator). The audio engine and tones are prepared when a screen opens, so the first sound doesn't freeze the screen. A pop-up only belongs to its own answer: it's cleared once it fades, and moving to the next exercise question clears it straight away, so it never comes back on the next question.
 
@@ -304,7 +304,7 @@ celebrations.finish(perfect: …)      // the activity is done
 - [x] 9. Connections (Jessica's screen): group → correct (neutral if hinted or auto-solved), wrong / one away → wrong (the Churro toast stays), win → finish. Replaces the old win overlay.
 - [x] 10. Exercises (Arielle's screens): the boards report each answer through `onAnswer(_:isFinal:)` (`ExerciseAnswer`: right / wrong / hinted) and `ExerciseView` turns them into celebrations; the final answer is the finish. Replaces the "+10 XP!" overlay (the recap still shows XP).
 - [x] 11. Mini Crossword (Jessica's screen, Dec 3): a word that becomes all right (typed or with a hint) → correct, neutral if a hint filled one of its squares (`hintedCells`, `usedHint`); each word only once, and words already right when the screen opens don't count (`praisedWords`). One letter where two words cross gives two. The letter that makes the whole grid right gets no pop-up: Check & Solve gives the finish (perfect = no hints). A wrong Check & Solve → wrong (the "keep trying" toast stays). End card Churro is proud + `lively`. Rules in `MiniCrosswordGame` (`solvedSlots`, `newlySolvedSlots`), 6 tests in `MiniCrosswordGameTests.swift`. Also: `CelebrationSounds` falls back to `play()` / `connect` on iOS 26, since the crossword merge set the app's target to 26.0.
-- [ ] 12. Settings: a "Sound effects" switch bound to `@AppStorage("soundEffectsOn")` (Jessica's screen).
+- [x] 12. Settings (Jessica's screen, Dec 4, branch `feature/celebration-sounds`): a "Sound Effects" row under Word Audio, bound to `@AppStorage(CelebrationSounds.enabledKey)`, reusing `toggleButton`. Same change: praise is no longer said aloud (chimes only).
 
 **Ideas, not scheduled:** speech-to-text pronunciation practice (Speech framework + microphone permission); server-side XP checks with Cloud Functions.
 
