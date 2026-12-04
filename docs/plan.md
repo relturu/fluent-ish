@@ -163,6 +163,20 @@ How words are picked across the app. There are two word banks:
 
 Touches teammates' screens (vocab lesson: Sean, Connections: Jessica, Word Guess: Sai). Tell them before merging.
 
+**Tests for the word bank logic (Dec 4, Arielle).** All pure Swift, no Firebase, no UI:
+
+| File | What it covers |
+|---|---|
+| `ProgressRulesTests.swift` | `WordBankTests` (merging answers, `leastFamiliarFirst`), `WordStatusTests`, `DailyDeckTests`, `ContentDayTests` |
+| `ReviewScheduleTests.swift` | Review interval per status (1/1/3/7 days), status earned by right answers (3 → familiar, 6 → mastered), demotion, `isLearned`, `accuracy` (0 when never answered), `dayKey(adding:to:)` incl. leap day |
+| `ExerciseBuilderTests.swift` | Blanks, decoys, item counts, least-familiar-first, same exercise all day |
+| `ExerciseSettingsTests.swift` | IDs `gen_{type}_{difficulty}` are unique (they go into `dailyLog.exercisesCompleted`), choice and sentence limits per difficulty, `bareForm`, `core` / `replacingCore`, seeded shuffles |
+| `GameMixTests.swift` | Personal Connections group, swapping it into the puzzle, results both games send |
+| `TodayModelTests.swift` | Which exercise a row opens (built from the bank, else seeded of that difficulty, else any of that type), which Connections a user gets (today's personal group for a new game; the **saved** group for a game in progress or finished; the seeded puzzle for a game saved before personal groups), the x/2 games counter, Churro's greeting |
+
+- **Test seam:** `TodayModel`'s content properties (`deck`, `puzzle`, `exercises`, `built`, `personalGroup`, `bankAndStarters`, `lesson`) are `internal(set)` instead of `private(set)`, so `TodayModelTests` can fill a model without Firestore. `load` is still the only writer in the app. `load` and `FirestoreService.lessonDeck` / `starterWords` / `record(..., words:)` need Firestore, so they are only covered by the DEBUG `-smokeWrite YES` run.
+- **No logic changed.** Writing these tests found no bugs; all 341 tests pass.
+
 ### Word Cookies (started Nov 24, 2026, Sai)
 A new daily game on branch `add-word-cookie`. It replaced Word Guess (see "Word Guess removal").
 

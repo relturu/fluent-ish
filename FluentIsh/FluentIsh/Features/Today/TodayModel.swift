@@ -11,6 +11,9 @@
 import Foundation
 import Observation
 
+/// The content properties are `internal(set)`, not `private(set)`, only so
+/// FluentIshTests/TodayModelTests.swift can set up a model without Firestore;
+/// the screens only read them and `load` is the one real writer.
 @Observable
 final class TodayModel {
     enum Phase: Equatable { case loading, loaded, failed(String) }
@@ -22,17 +25,17 @@ final class TodayModel {
     }
 
     private(set) var phase: Phase = .loading
-    private(set) var lesson: VocabLesson?
-    private(set) var deck: [DeckWord] = []
-    private(set) var puzzle: DailyPuzzle?
+    internal(set) var lesson: VocabLesson?
+    internal(set) var deck: [DeckWord] = []
+    internal(set) var puzzle: DailyPuzzle?
     /// Seeded exercises from the `exercises` collection (the fallback).
-    private(set) var exercises: [Exercise] = []
+    internal(set) var exercises: [Exercise] = []
     /// Exercises built from the user's least familiar words, by ID.
-    private(set) var built: [String: BuiltExercise] = [:]
+    internal(set) var built: [String: BuiltExercise] = [:]
     /// Today's personal Connections group, before the game is saved.
-    private(set) var personalGroup: PersonalGroup?
+    internal(set) var personalGroup: PersonalGroup?
     /// The word bank plus starter words, to link Connections tiles to words.
-    private var bankAndStarters: [Word] = []
+    internal(set) var bankAndStarters: [Word] = []
 
     /// Built exercises first, then the seeded ones, for TodayDestination.
     var allExercises: [Exercise] { built.values.map(\.exercise) + exercises }
