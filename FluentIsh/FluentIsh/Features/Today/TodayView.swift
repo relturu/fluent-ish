@@ -160,7 +160,7 @@ struct TodayView: View {
                 TodayCard {
                     GameCardHeader(title: "Mini Crossword", kind: .init(games["crossword"]),
                                    onInfo: { info = TodayInfo.crossword(language: appState.targetLanguage) },
-                                   route: nil)
+                                   route: .crossword)
                     CrosswordPreview(solution: puzzle.crossword.solution,
                                      completed: games["crossword"]?.status == .completed)
                         .padding(.bottom, 4)
@@ -433,6 +433,17 @@ struct TodayDestination: View {
                     try await appState.record(.exercise(id: id), minutes: 2)
                 }
             }
+        case .crossword:
+            if let crossword = puzzle?.crossword {
+                MiniCrosswordView(puzzle: MiniCrosswordBoard(crossword),
+                                  saved: appState.todayLog?.games["crossword"]) { result, minutes in
+                    try await appState.record(.game(key: "crossword", result: result), minutes: minutes)
+                }
+            } else {
+                ProgressView()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color.canvas)
+            }
         }
     }
 }
@@ -473,7 +484,7 @@ enum TodayInfo {
         subtitle: "5×5 grid · Across & Down",
         description: "A bite-sized 5×5 \(language.name) crossword that tests vocabulary and grammar clues in a couple of minutes.",
         tip: "Tap a square twice to switch between Across and Down.",
-        reward: "Coming in a later version", actionLabel: "Play Crossword", route: nil)
+        reward: "Coming in a later version", actionLabel: "Play Crossword", route: .crossword)
     }
 
     static func exercise(type: String, title: String, exercise: Exercise?,
@@ -514,3 +525,4 @@ enum TodayInfo {
         }
     }
 }
+
