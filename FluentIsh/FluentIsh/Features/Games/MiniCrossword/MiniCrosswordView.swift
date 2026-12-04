@@ -16,6 +16,14 @@
 //  no natural "guess" to save on, so mid-game saves happen on each hint and
 //  when the player leaves the screen, not on every letter.
 //
+//  Celebrations (docs/plan.md "Celebrations"): each across/down word that
+//  becomes right gets a praise pop-up, every 3rd in a row a stronger one, and
+//  a correct Check & Solve gets confetti with dancing Churro (perfect = no
+//  hints). A wrong Check & Solve starts the streak again. A word with a hint
+//  letter is neutral, and a word is only praised once, even if it's retyped.
+//  When the last word makes the whole grid right, it gets no pop-up: its
+//  celebration is the finish, when the player taps Check & Solve.
+//
 //  Self-contained: the keyboard key style and stat box are private copies
 //  here, so it doesn't depend on any other game's file.
 //
@@ -32,7 +40,12 @@ struct MiniCrosswordView: View {
     @State private var startedAt = Date()
     @State private var saveError: String?
     @State private var assist: MiniCrosswordAssistMode?
-    @State private var celebration: String?
+    /// Praise for each word, a streak every 3 in a row, and confetti when
+    /// the puzzle is solved (Components/Celebrations.swift).
+    @State private var celebrations = Celebrations()
+    /// Words already praised, or already right when the screen opened, so
+    /// deleting and retyping a word doesn't praise it again.
+    @State private var praisedWords: Set<MiniCrosswordGame.Slot>
     /// The "keep trying" popup (a mascot toast, as in Connections).
     @State private var toast: String?
     @State private var toastTask: Task<Void, Never>?
@@ -59,6 +72,7 @@ struct MiniCrosswordView: View {
         let game = MiniCrosswordGame(puzzle: puzzle, restoring: saved)
         _game = State(initialValue: game)
         _hasSaved = State(initialValue: game.isOver)
+        _praisedWords = State(initialValue: game.solvedSlots)
     }
 
     var body: some View {
@@ -99,11 +113,7 @@ struct MiniCrosswordView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .overlay {
-            if let celebration {
-                CelebrationOverlay(message: celebration) { self.celebration = nil }
-            }
-        }
+        .celebrations(celebrations)
         .onDisappear {
             // Keep partial progress if the player leaves mid-game.
             if !game.isOver && game.hasProgress { save() }
@@ -276,6 +286,7 @@ struct MiniCrosswordView: View {
             if game.type(letter) {
                 Haptics.tap()
                 hideToast()
+                celebrateNewWords()
             }
         case .delete:
             game.deleteLast()
@@ -289,13 +300,28 @@ struct MiniCrosswordView: View {
         switch game.check() {
         case .solved:
             Haptics.success()
-            celebration = "¡Crucigrama resuelto!"
+            celebrations.finish(perfect: game.hintsUsed == 0)
             save()
         case .wrong:
             Haptics.error()
             showToast("¡Sigue intentando! Keep trying 💪")
+            celebrations.wrong()
         case .incomplete:
             break
+        }
+    }
+
+    /// After a letter or a hint: praise each word that just became right
+    /// (two at once where an across and a down word cross), unless a hint
+    /// filled one of its squares. If the whole grid is now right, the
+    /// celebration waits for Check & Solve instead.
+    private func celebrateNewWords() {
+        let newWords = game.newlySolvedSlots(excluding: praisedWords)
+        guard !newWords.isEmpty else { return }
+        praisedWords.formUnion(newWords)
+        guard !game.isSolved else { return }
+        for word in newWords where !game.usedHint(word) {
+            celebrations.correct()
         }
     }
 
@@ -359,6 +385,7 @@ struct MiniCrosswordView: View {
     private func revealLetter() {
         if game.useHint() {
             Haptics.tap()
+            celebrateNewWords()
             save()
         }
         assist = nil
@@ -545,7 +572,7 @@ private struct MiniCrosswordEndCard: View {
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 12) {
-                MascotView(mood: .celebrating, size: .sm)
+                MascotView(mood: .proud, size: .sm, lively: true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("¡Crucigrama resuelto!")
                         .textStyle(.serifCard)

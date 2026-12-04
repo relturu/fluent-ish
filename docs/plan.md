@@ -112,7 +112,7 @@ User testing of V1 is due **Nov 16**. Break: Nov 25–29. Items marked _(added N
 | Nov 24 | Info buttons and animations | Arielle | |
 | Nov 24 | Minutes tracking and date change at midnight _(added Nov 9)_ | Arielle | Today should reset if the app stays open past midnight. Check minutes are recorded on every screen |
 | Nov 24 | Other languages (French, Italian, Portuguese) + switching between them | Sean | Done Nov 29: Settings and onboarding switch between `es`, `fr`, `it`, `pt` without resetting per-language progress; language-specific audio/greetings and curated core seed packs are included. Each new language currently has one daily content pack. |
-| Nov 24 | Animations: Churro, sounds, confetti on finishing a level | Sai | In progress Dec 1: see "Celebrations" below. Word Cookies, Connections, Exercises and the vocab Session Review are done; Mini Crossword gets it when it's built |
+| Nov 24 | Animations: Churro, sounds, confetti on finishing a level | Sai | In progress Dec 1: see "Celebrations" below. Word Cookies, Connections, Exercises, the vocab Session Review and (Dec 3) Mini Crossword are done |
 | Nov 24 | Churro's outline in dark mode _(added Nov 9)_ | Jessica | `Components/MascotView.swift` |
 | Nov 24 | Sound in silent mode _(added Nov 9)_ | Jessica | Set the `AVAudioSession` category to `.playback` so the speaker button and sounds play with the ringer off (`Components/AudioButton.swift`) |
 | Nov 24 | Azure Translator in the app _(added Nov 9)_ | Sean | The unticked "Remaining Azure steps" above: key in `Secrets.xcconfig`, then hints and "translate" on posts |
@@ -237,7 +237,7 @@ Sounds, praise and confetti for every game and exercise, branch `animations`. Pr
 - **Wrong answer:** soft two-note "bloop", and the streak starts again. The game keeps its own shake. Nothing negative is said.
 - **What counts as one answer:** a word (Word Cookies, Mini Crossword across/down word), a group (Connections), a pair (Definition Match), an item (Fill in the Blank, Sentence Builder). The last answer of an activity gets level 3 instead of level 1/2.
 - **Hints are neutral:** an answer solved with a hint gets no praise and doesn't reset the streak (Word Cookies: a word with a hint letter; Connections: a group whose hint was opened, or auto-solved; Exercises: a hinted item or pair). If it's the last answer, the activity still finishes, just not as perfect.
-- **Perfect:** Word Cookies = no hints. Connections = no mistakes and no hints. Exercises = every answer right first try, no hints. Losing Connections gets no confetti.
+- **Perfect:** Word Cookies = no hints. Mini Crossword = no hints. Connections = no mistakes and no hints. Exercises = every answer right first try, no hints. Losing Connections gets no confetti.
 - **How often:** confetti and the dancing Churro once per activity; streaks 0–2 times.
 
 | Activity | Level 1 | Level 2 max | Level 3 |
@@ -261,7 +261,7 @@ Sounds, praise and confetti for every game and exercise, branch `animations`. Pr
 
 **Exercises, end:** the confetti plays on the final answer. When it closes (Continue, a tap, or after 3.8s), the exercise saves and the recap opens, the same as tapping Finish (`finishRequest`).
 
-**Sound:** tones are made in code (no audio files, nothing to license). The praise word is read by the same on-device voice as `AudioButton` (`Speech.speak`). The audio session is set to `.ambient` only if nobody has chosen a category yet, so it mixes with the user's music; the "Sound in silent mode" item can still set `.playback`. **Mute:** everything checks `UserDefaults` `soundEffectsOn` (missing = on). The Settings switch for it is still to do (Jessica's screen). DEBUG: `-soundEffectsOn NO`.
+**Sound:** tones are made in code (no audio files, nothing to license). The praise word is read by the same on-device voice as `AudioButton` (`Speech.speak`), straight away so it's heard as the pop-up appears (the 250ms wait after the chime was removed Dec 3). The audio session is set to `.ambient` only if nobody has chosen a category yet, so it mixes with the user's music; the "Sound in silent mode" item can still set `.playback`. **Mute:** everything checks `UserDefaults` `soundEffectsOn` (missing = on). The Settings switch for it is still to do (Jessica's screen). DEBUG: `-soundEffectsOn NO`.
 
 **How long:** level 1 pop-ups stay 1.5s, streaks 1.8s, the finish 3.8s (`Celebrations.correctSeconds` etc.; lengthened Dec 1 because they were easy to miss on a slow simulator). The audio engine and tones are prepared when a screen opens, so the first sound doesn't freeze the screen. A pop-up only belongs to its own answer: it's cleared once it fades, and moving to the next exercise question clears it straight away, so it never comes back on the next question.
 
@@ -289,7 +289,7 @@ celebrations.finish(perfect: …)      // the activity is done
 - [x] 8. Vocab Session Review: celebration, the "Good job! Play games…" line, level-up after confetti. (Sean's screen: tell him before merging.)
 - [x] 9. Connections (Jessica's screen): group → correct (neutral if hinted or auto-solved), wrong / one away → wrong (the Churro toast stays), win → finish. Replaces the old win overlay.
 - [x] 10. Exercises (Arielle's screens): the boards report each answer through `onAnswer(_:isFinal:)` (`ExerciseAnswer`: right / wrong / hinted) and `ExerciseView` turns them into celebrations; the final answer is the finish. Replaces the "+10 XP!" overlay (the recap still shows XP).
-- [ ] 11. Mini Crossword (Jessica, when it lands): each across/down word → correct, the last → finish.
+- [x] 11. Mini Crossword (Jessica's screen, Dec 3): a word that becomes all right (typed or with a hint) → correct, neutral if a hint filled one of its squares (`hintedCells`, `usedHint`); each word only once, and words already right when the screen opens don't count (`praisedWords`). One letter where two words cross gives two. The letter that makes the whole grid right gets no pop-up: Check & Solve gives the finish (perfect = no hints). A wrong Check & Solve → wrong (the "keep trying" toast stays). End card Churro is proud + `lively`. Rules in `MiniCrosswordGame` (`solvedSlots`, `newlySolvedSlots`), 6 tests in `MiniCrosswordGameTests.swift`. Also: `CelebrationSounds` falls back to `play()` / `connect` on iOS 26, since the crossword merge set the app's target to 26.0.
 - [ ] 12. Settings: a "Sound effects" switch bound to `@AppStorage("soundEffectsOn")` (Jessica's screen).
 
 **Ideas, not scheduled:** speech-to-text pronunciation practice (Speech framework + microphone permission); server-side XP checks with Cloud Functions.

@@ -279,16 +279,18 @@ enum CelebrationSounds {
     static func play(_ cue: Cue) {
         guard isOn, start(), let buffer = buffer(for: cue) else { return }
         player.scheduleBuffer(buffer, at: nil, options: .interrupts)
-        if !player.isPlaying { try? player.playAudio() }
+        // The app supports iOS 26 (set with the crossword merge), where the
+        // throwing playAudio() doesn't exist yet.
+        if !player.isPlaying {
+            if #available(iOS 27, *) { try? player.playAudio() } else { player.play() }
+        }
     }
 
-    /// Reads the praise word after the chime, in the learning language's voice.
+    /// Reads the praise word in the learning language's voice, straight away,
+    /// so it's heard as the pop-up appears (with the chime underneath).
     static func say(_ praise: Praise, language: LearningLanguage) {
         guard isOn else { return }
-        Task {
-            try? await Task.sleep(for: .milliseconds(250))
-            Speech.speak(praise.text, language: language.speechLocale)
-        }
+        Speech.speak(praise.text, language: language.speechLocale)
     }
 
     // MARK: Engine
@@ -314,7 +316,11 @@ enum CelebrationSounds {
         do {
             if !engine.attachedNodes.contains(player) {
                 engine.attach(player)
-                try engine.connectNode(player, to: engine.mainMixerNode, format: format)
+                if #available(iOS 27, *) {
+                    try engine.connectNode(player, to: engine.mainMixerNode, format: format)
+                } else {
+                    engine.connect(player, to: engine.mainMixerNode, format: format)
+                }
             }
             try engine.start()
             return true
