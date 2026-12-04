@@ -50,16 +50,8 @@ struct TodayView: View {
                 exercisesSection
             }
         }
-        .navigationDestination(for: TodayRoute.self) {
-            TodayDestination(route: $0, puzzle: model.puzzle, exercises: model.allExercises,
-                             exerciseWordIds: model.wordIds(forExercise:), connections: model.connections(saved:),
-                             deck: model.deck, lessonTitle: model.lesson?.title ?? "Today's Words")
-        }
-        .navigationDestination(item: $pushed) {
-            TodayDestination(route: $0, puzzle: model.puzzle, exercises: model.allExercises,
-                             exerciseWordIds: model.wordIds(forExercise:), connections: model.connections(saved:),
-                             deck: model.deck, lessonTitle: model.lesson?.title ?? "Today's Words")
-        }
+        .navigationDestination(for: TodayRoute.self, destination: destination)
+        .navigationDestination(item: $pushed, destination: destination)
         .sheet(item: $info) { content in
             InfoSheet(content: content) { route in pushed = route }
         }
@@ -68,6 +60,12 @@ struct TodayView: View {
         }
         .task(id: "\(appState.uid ?? "")|\(appState.language)") { await load() }
         .onAppear(perform: openDebugSheet)
+    }
+
+    private func destination(_ route: TodayRoute) -> some View {
+        TodayDestination(route: route, puzzle: model.puzzle, exercises: model.allExercises,
+                         exerciseWordIds: model.wordIds(forExercise:), connections: model.connections(saved:),
+                         deck: model.deck, lessonTitle: model.lesson?.title ?? "Today's Words")
     }
 
     private func load() async {

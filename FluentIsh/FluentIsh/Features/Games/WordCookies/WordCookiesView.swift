@@ -17,6 +17,12 @@
 //  All the rules live in WordCookiesGame; this view only draws its state and
 //  forwards drags and taps to it.
 //
+//  Celebrations (docs/plan.md "Celebrations"): each found word gets a praise
+//  pop-up, every 3rd in a row a stronger one, and the last word confetti
+//  with dancing Churro. A rejected word starts the streak again; spelling a
+//  word already found, or finding one with a hint letter, doesn't count
+//  either way.
+//
 //  Spelling: one DragGesture covers the whole circle. Dragging over a tile
 //  adds it; dragging back onto the previous tile removes the last one;
 //  letting go submits the word. With VoiceOver on, each tile is a button
@@ -62,8 +68,9 @@ struct WordCookiesView: View {
     @State private var flashes: [String: Int] = [:]
     /// Which "i" / "?" popup is open, if any.
     @State private var assist: AssistMode?
-    /// Confetti message when the last word is found; nil hides the overlay.
-    @State private var celebration: String?
+    /// Praise for each found word, a streak every 3 in a row, and confetti
+    /// when the last word is found (Components/Celebrations.swift).
+    @State private var celebrations = Celebrations()
     /// When the screen opened, for the minutes added to the daily goal.
     @State private var startedAt = Date()
     /// Shown above the grid if saving fails (e.g. offline).
@@ -157,11 +164,7 @@ struct WordCookiesView: View {
         .sheet(item: $assist) { mode in
             AssistSheet(mode: mode, game: game, onRevealLetter: revealLetter)
         }
-        .overlay {
-            if let celebration {
-                CelebrationOverlay(message: celebration) { self.celebration = nil }
-            }
-        }
+        .celebrations(celebrations)
     }
 
     // MARK: Slot board
@@ -465,8 +468,13 @@ struct WordCookiesView: View {
             highlighted = word
             let row = game.rows.first { $0.word == word }
             feedback = .found(row?.display ?? word, en: row?.en ?? "")
+            // The last word gets the finish (perfect = no hints). The others
+            // get praise, unless a hint revealed one of their letters: then
+            // it's neutral (no praise, streak kept), like the word bank.
             if game.isComplete {
-                celebration = "All words found!"
+                celebrations.finish(perfect: game.hintsUsed == 0)
+            } else if !game.hintedWords.contains(word) {
+                celebrations.correct()
             }
             // Every found word saves: .inProgress mid-game, .completed at the end.
             save()
@@ -479,10 +487,12 @@ struct WordCookiesView: View {
             Haptics.error()
             feedback = .notInList
             showRejected(letters)
+            celebrations.wrong()
         case .tooShort:
             Haptics.error()
             feedback = .tooShort
             showRejected(letters)
+            celebrations.wrong()
         case .ignored:
             break
         }
@@ -961,7 +971,7 @@ private struct EndCard: View {
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
-                MascotView(mood: .celebrating, size: .sm)
+                MascotView(mood: .proud, size: .sm, lively: true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("All words found!")
                         .textStyle(.serifCard)

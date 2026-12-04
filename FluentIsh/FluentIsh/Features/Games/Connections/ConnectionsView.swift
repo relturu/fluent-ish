@@ -63,10 +63,12 @@ struct ConnectionsView: View {
     @State private var message = ""
     @State private var saveError: String?
 
-    // Encouragement toast (wrong guesses) and win celebration
+    // Encouragement toast (wrong guesses)
     @State private var toast: String?
     @State private var toastTask: Task<Void, Never>?
-    @State private var showCelebration = false
+    /// Praise for each group, a streak for 3 in a row, confetti on a win
+    /// (Components/Celebrations.swift, docs/plan.md "Celebrations").
+    @State private var celebrations = Celebrations()
 
     @State private var showHint = false
 
@@ -169,12 +171,11 @@ struct ConnectionsView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .overlay {
-            if showCelebration {
-                CelebrationOverlay { showCelebration = false }
-            }
-        }
+        .celebrations(celebrations)
     }
+
+    /// Perfect = no mistakes and no hints.
+    private var isPerfect: Bool { model.mistakes == 0 && model.hintsUsed == 0 }
 
     // MARK: - Hint Sheet
 
@@ -225,9 +226,10 @@ struct ConnectionsView: View {
         guard let result = model.autoSolveHintGroup() else { return }
         showHint = false
 
+        // An auto-solved group is neutral; the last one still finishes the game.
         if result == .won {
             message = "¡Excelente! You found all four groups!"
-            showCelebration = true
+            celebrations.finish(perfect: isPerfect)
         } else {
             message = "¡Correcto! Group solved with a hint."
         }
@@ -551,20 +553,28 @@ struct ConnectionsView: View {
 
     private func checkAnswer() {
 
+        let solvedBefore = model.solvedGroupIndices
         let result = model.submitGuess()
+        // A group guessed after its hint was opened is neutral: no praise,
+        // and the streak is kept.
+        let solvedNow = model.solvedGroupIndices.subtracting(solvedBefore)
+        let wasHinted = !solvedNow.isDisjoint(with: model.hintedGroups)
 
         switch result {
         case .correct:
             message = "¡Correcto! You found a group!"
+            if !wasHinted { celebrations.correct() }
         case .incorrect:
             message = ""
             showToast(Cheers.encouraging.randomElement()!)
+            celebrations.wrong()
         case .oneAway:
             message = ""
             showToast("¡Cerca! Una más · So close! 🎯")
+            celebrations.wrong()
         case .won:
             message = "¡Excelente! You found all four groups!"
-            showCelebration = true
+            celebrations.finish(perfect: isPerfect)
         case .gameOver:
             message = "Game over! Better luck next time."
         case .notEnoughSelected:

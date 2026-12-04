@@ -11,6 +11,7 @@
 //  every frame so the idle animations from index.css can run:
 //    blink 3.8s · gill flutter 2.8s · breathe 3.2s · head tilt 5.6s
 //    celebrating → dance 0.65s loop · encouraging → one nod (1.2s) · tap → bounce
+//    lively (end screens) → head shakes side to side, eyes glance left/right
 //  With Reduce Motion on, Churro stays still (same as the prototype's CSS).
 //
 //  Usage: MascotView(mood: .waving, size: .sm)
@@ -40,6 +41,10 @@ struct MascotView: View {
     var size: MascotSize = .md
     /// Breathing, tilting, blinking and gill flutter. Turn off for tiny static uses.
     var idle: Bool = true
+    /// For end-of-activity screens: the head shakes side to side and the
+    /// eyes glance left and right, on a loop. (A celebrating Churro has
+    /// closed ^ ^ eyes, so only the head moves.)
+    var lively: Bool = false
     var onTap: (() -> Void)? = nil
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -50,12 +55,15 @@ struct MascotView: View {
         TimelineView(.animation(paused: reduceMotion)) { timeline in
             let t = reduceMotion ? 0 : timeline.date.timeIntervalSince(appeared)
             let motion = bodyMotion(t: t, now: timeline.date)
+            let animateFace = lively && !reduceMotion
 
             Canvas { context, canvasSize in
                 context.scaleBy(x: canvasSize.width / 100, y: canvasSize.height / 100)
                 ChurroDrawing(mood: mood,
                               blink: reduceMotion || !idle ? 1 : Self.blinkScale(t),
-                              flutter: reduceMotion || !idle ? 0 : Self.loop(t, period: 2.8))
+                              flutter: reduceMotion || !idle ? 0 : Self.loop(t, period: 2.8),
+                              headTilt: animateFace ? Self.headShake(t) : 0,
+                              look: animateFace ? Self.glance(t) : 0)
                     .draw(in: &context)
             }
             .frame(width: size.points, height: size.points)
@@ -109,7 +117,9 @@ struct MascotView: View {
             m.offsetY = -3 * breathe * px
             m.scaleX = 1 + 0.015 * breathe
             m.scaleY = 1 - 0.015 * breathe
-            // churroTilt 5.6s: still most of the time, then a little head tilt
+            // churroTilt 5.6s: still most of the time, then a little head tilt.
+            // Lively Churro shakes just his head instead (headShake).
+            guard !lively else { break }
             let p = t.truncatingRemainder(dividingBy: 5.6) / 5.6
             m.rotation = Self.keyframes(p, [(0, 0), (0.78, 0), (0.84, -3.5), (0.92, 2.5), (1, 0)])
         }
@@ -127,6 +137,20 @@ struct MascotView: View {
     static func blinkScale(_ t: Double) -> Double {
         let p = t.truncatingRemainder(dividingBy: 3.8) / 3.8
         return keyframes(p, [(0, 1), (0.93, 1), (0.95, 0.08), (0.97, 1), (1, 1)])
+    }
+
+    /// Lively head shake, in degrees: three quick side-to-side shakes, then
+    /// a pause, every 2.6s.
+    static func headShake(_ t: Double) -> Double {
+        let p = t.truncatingRemainder(dividingBy: 2.6) / 2.6
+        return keyframes(p, [(0, 0), (0.1, -9), (0.22, 9), (0.34, -7), (0.46, 5), (0.56, 0), (1, 0)])
+    }
+
+    /// Lively eye glance, -1 (left) … 1 (right): look left, hold, look
+    /// right, hold, back to the middle, every 3.4s.
+    static func glance(_ t: Double) -> Double {
+        let p = t.truncatingRemainder(dividingBy: 3.4) / 3.4
+        return keyframes(p, [(0, 0), (0.1, -1), (0.35, -1), (0.45, 1), (0.75, 1), (0.85, 0), (1, 0)])
     }
 
     /// Interpolates CSS-style keyframes [(progress, value)] with ease-in-out.
@@ -150,17 +174,26 @@ private struct ChurroDrawing {
     let mood: MascotMood
     let blink: Double      // 1 = eyes open, 0.08 = closed
     let flutter: Double    // 0…1 gill flutter amount
+    var headTilt: Double = 0   // degrees, the head turns on the neck (lively)
+    var look: Double = 0       // -1…1, where the eyes look (lively)
 
     private let ink = Color(hex: 0x1F1B4D)
     private let skin = Color(hex: 0xFFEBD2)
     private let bodyGradient = Gradient(colors: [Color(hex: 0xFFEBD2), Color(hex: 0xFFD6A5)])
 
     func draw(in ctx: inout GraphicsContext) {
-        drawGills(&ctx)
+        // The head (gills, head, face, bandana) turns around the neck; the
+        // body and arms stay still.
+        var head = ctx
+        head.translateBy(x: 50, y: 60)
+        head.rotate(by: .degrees(headTilt))
+        head.translateBy(x: -50, y: -60)
+
+        drawGills(&head)
         drawBody(&ctx)
-        drawHead(&ctx)
-        drawFace(&ctx)
-        drawBandana(&ctx)
+        drawHead(&head)
+        drawFace(&head)
+        drawBandana(&head)
         drawArms(&ctx)
     }
 
@@ -225,7 +258,7 @@ private struct ChurroDrawing {
             line(&ctx, "M 45 50 Q 50 54 55 50", ink, 2.2)
 
         case .proud:
-            circle(&ctx, 41, 42, 3.8, ink); circle(&ctx, 39.8, 40.5, 1.3, .white)
+            eyes(&ctx) { e in circle(&e, 41, 42, 3.8, ink); circle(&e, 39.8, 40.5, 1.3, .white) }
             line(&ctx, "M 54 43 Q 59 38 64 43", ink, 2.8)          // wink
             line(&ctx, "M 44 50 Q 50 55 56 49", ink, 2.2)
 
@@ -290,10 +323,11 @@ private struct ChurroDrawing {
         .linearGradient(bodyGradient, startPoint: CGPoint(x: 50, y: 20), endPoint: CGPoint(x: 50, y: 90))
     }
 
-    /// Draws the eye group squashed vertically for the blink (around y = 42).
+    /// Draws the eye group squashed vertically for the blink (around y = 42),
+    /// shifted sideways by `look` (up to 2 units, so the eyes stay on the face).
     private func eyes(_ ctx: inout GraphicsContext, _ drawEyes: (inout GraphicsContext) -> Void) {
         var e = ctx
-        e.translateBy(x: 0, y: 42)
+        e.translateBy(x: 2 * look, y: 42)
         e.scaleBy(x: 1, y: blink)
         e.translateBy(x: 0, y: -42)
         drawEyes(&e)
