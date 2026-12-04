@@ -119,6 +119,74 @@ struct StreakUpdateTests {
     }
 }
 
+struct StreakCarryoverTests {
+    private func progress(language: String, xp: Int, currentStreak: Int, longestStreak: Int,
+                          lastActiveDate: String) -> LanguageProgress {
+        LanguageProgress(language: language, level: "A1", xp: xp, weeklyXP: 0, weekId: "2026-W48",
+                         currentStreak: currentStreak, longestStreak: longestStreak,
+                         lastActiveDate: lastActiveDate, wordsLearned: 0, reviewsCorrect: 0,
+                         reviewsTotal: 0, displayName: "Alex", avatarInitials: "AL")
+    }
+
+    @Test func carriesActiveStreakIntoNewLanguageWithoutChangingItsProgress() {
+        let source = progress(language: "es", xp: 800, currentStreak: 7, longestStreak: 9,
+                              lastActiveDate: "2026-12-04")
+        let target = progress(language: "fr", xp: 300, currentStreak: 0, longestStreak: 0,
+                              lastActiveDate: "")
+
+        let merged = ProgressRules.carryingStreak(from: source, into: target)
+
+        #expect(merged.currentStreak == 7)
+        #expect(merged.longestStreak == 9)
+        #expect(merged.lastActiveDate == "2026-12-04")
+        #expect(merged.language == "fr")
+        #expect(merged.xp == 300)
+    }
+
+    @Test func keepsMoreRecentTargetActivityAndMaximumLongestStreak() {
+        let source = progress(language: "es", xp: 800, currentStreak: 7, longestStreak: 12,
+                              lastActiveDate: "2026-12-03")
+        let target = progress(language: "fr", xp: 300, currentStreak: 4, longestStreak: 8,
+                              lastActiveDate: "2026-12-04")
+
+        let merged = ProgressRules.carryingStreak(from: source, into: target)
+
+        #expect(merged.currentStreak == 4)
+        #expect(merged.longestStreak == 12)
+        #expect(merged.lastActiveDate == "2026-12-04")
+    }
+
+    @Test func sameDayUsesTheLargerCurrentStreak() {
+        let source = progress(language: "es", xp: 800, currentStreak: 7, longestStreak: 7,
+                              lastActiveDate: "2026-12-04")
+        let target = progress(language: "fr", xp: 300, currentStreak: 9, longestStreak: 10,
+                              lastActiveDate: "2026-12-04")
+
+        let merged = ProgressRules.carryingStreak(from: source, into: target)
+
+        #expect(merged.currentStreak == 9)
+        #expect(merged.longestStreak == 10)
+    }
+
+    @Test func streakCarriesBackAfterActivityInTheOtherLanguage() {
+        let spanish = progress(language: "es", xp: 800, currentStreak: 7, longestStreak: 7,
+                               lastActiveDate: "2026-12-04")
+        let french = progress(language: "fr", xp: 300, currentStreak: 0, longestStreak: 0,
+                              lastActiveDate: "")
+        var activeFrench = ProgressRules.carryingStreak(from: spanish, into: french)
+        activeFrench.currentStreak = 8
+        activeFrench.longestStreak = 8
+        activeFrench.lastActiveDate = "2026-12-05"
+
+        let returnedSpanish = ProgressRules.carryingStreak(from: activeFrench, into: spanish)
+
+        #expect(returnedSpanish.currentStreak == 8)
+        #expect(returnedSpanish.longestStreak == 8)
+        #expect(returnedSpanish.lastActiveDate == "2026-12-05")
+        #expect(returnedSpanish.xp == 800)
+    }
+}
+
 struct ScoreTests {
     @Test(arguments: [(0, 1.0), (1, 0.75), (3, 0.25), (4, 0.0), (6, 0.0)])
     func connections(mistakes: Int, expected: Double) {

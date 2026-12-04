@@ -869,8 +869,8 @@ Defaults for streaks, levels, review intervals and scoring are set in the Claude
 - **Likes and "Best Fill-in" badge.** Store likes per user so nobody can like a post twice. Also decide who awards the badge: the most likes, or a fixed rule.
 - **Achievement posts.** Posts like "Conexiones 4/4" and "250 words mastered" have to be created automatically when the event happens. Define which events create a post.
 - **Moderation.** Users can post free text to friends. At minimum, add a way to report or delete a post.
-- **Language switching.** Progress and daily logs are stored per language, so switching languages preserves each language's activity independently.
-- **Daily reminder.** The opt-in Settings toggle schedules one repeating device-local notification at the selected time (noon by default); it is not stored in Firestore.
+- **Language switching.** XP, word progress and daily logs are stored per language. The current and longest streak carry across languages when switching.
+- **Daily reminder.** The opt-in Settings toggle schedules one repeating device-local notification at the selected time (noon by default). Its message includes the user's configured daily-goal minutes; changing the goal updates the reminder. The notification is not stored in Firestore.
 
 ## Azure Translator plan
 
