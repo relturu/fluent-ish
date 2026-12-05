@@ -34,7 +34,8 @@ struct LearningLanguageTests {
 struct DailyReminderServiceTests {
     @Test func defaultReminderTimeIsNoon() throws {
         let minuteOfDay = DailyReminderService.defaultMinuteOfDay
-        let request = try DailyReminderService.request(hour: minuteOfDay / 60, minute: minuteOfDay % 60)
+        let request = try DailyReminderService.request(hour: minuteOfDay / 60, minute: minuteOfDay % 60,
+                                                       dailyGoalMinutes: 10)
         let trigger = try #require(request.trigger as? UNCalendarNotificationTrigger)
 
         #expect(trigger.dateComponents.hour == 12)
@@ -42,7 +43,7 @@ struct DailyReminderServiceTests {
     }
 
     @Test func requestRepeatsEveryDayAtTheSelectedLocalTime() throws {
-        let request = try DailyReminderService.request(hour: 12, minute: 30)
+        let request = try DailyReminderService.request(hour: 12, minute: 30, dailyGoalMinutes: 10)
         let trigger = try #require(request.trigger as? UNCalendarNotificationTrigger)
 
         #expect(request.identifier == DailyReminderService.identifier)
@@ -51,12 +52,23 @@ struct DailyReminderServiceTests {
         #expect(trigger.dateComponents.minute == 30)
     }
 
+    @Test(arguments: [5, 15])
+    func notificationBodyIncludesTheSavedGoal(minutes: Int) throws {
+        let request = try DailyReminderService.request(hour: 12, minute: 0, dailyGoalMinutes: minutes)
+
+        #expect(request.content.body ==
+                "Your \(minutes)-minute daily practice goal is ready. Open Fluent·ish to keep your streak going.")
+    }
+
     @Test func requestRejectsInvalidTimes() {
         #expect(throws: DailyReminderError.self) {
-            try DailyReminderService.request(hour: 24, minute: 0)
+            try DailyReminderService.request(hour: 24, minute: 0, dailyGoalMinutes: 10)
         }
         #expect(throws: DailyReminderError.self) {
-            try DailyReminderService.request(hour: 12, minute: 60)
+            try DailyReminderService.request(hour: 12, minute: 60, dailyGoalMinutes: 10)
+        }
+        #expect(throws: DailyReminderError.self) {
+            try DailyReminderService.request(hour: 12, minute: 0, dailyGoalMinutes: 0)
         }
     }
 }

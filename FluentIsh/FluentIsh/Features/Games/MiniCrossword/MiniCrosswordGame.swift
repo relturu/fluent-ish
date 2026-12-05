@@ -3,7 +3,7 @@
 //  FluentIsh
 //
 //  The rules of one Mini Crossword game, with no UI and no Firebase, so every
-//  rule can be unit tested (FluentIshTests/CrosswordTests).
+//  rule can be unit tested (FluentIshTests/MiniCrosswordGameTests).
 //
 //  Ported from design/ai-studio/src/pages/GamesAndExercises.tsx (the
 //  `game-crossword` branch), with these changes:
@@ -87,6 +87,10 @@ nonisolated struct MiniCrosswordGame: Equatable {
     /// whether today's game is done, so it stays locked once completed.
     private(set) var finishedEarlier = false
     private var savedScore: Double?
+    /// Squares a hint filled during this visit. A word using one gets no
+    /// praise (docs/plan.md "Celebrations": hints are neutral). Not saved, so
+    /// after reopening the game, earlier hints aren't known square by square.
+    private(set) var hintedCells: Set<Cell> = []
 
     /// Starts a new game, or rebuilds one saved earlier today from
     /// `dailyLog.games["crossword"]`.
@@ -363,12 +367,28 @@ nonisolated struct MiniCrosswordGame: Equatable {
     mutating func useHint() -> Bool {
         guard let target = hintTarget, let answer = solution[target.row][target.col] else { return false }
         letters[target.row][target.col] = answer
+        hintedCells.insert(target)
         selected = target
         if slot(at: target, direction: direction) == nil { direction = direction.other }
         advance()
         hintsUsed += 1
         return true
     }
+
+    // MARK: Celebrations
+
+    /// Words whose squares are all right.
+    var solvedSlots: Set<Slot> { Set(slots.filter { $0.cells.allSatisfy(isCorrect) }) }
+
+    /// Words that are all right now and aren't in `seen`, in clue order (all
+    /// Across, then all Down). One letter where two words cross can finish
+    /// both, so this can return two.
+    func newlySolvedSlots(excluding seen: Set<Slot>) -> [Slot] {
+        slots.filter { !seen.contains($0) && $0.cells.allSatisfy(isCorrect) }
+    }
+
+    /// True if a hint filled any square of this word.
+    func usedHint(_ slot: Slot) -> Bool { slot.cells.contains { hintedCells.contains($0) } }
 
     // MARK: Saving
 

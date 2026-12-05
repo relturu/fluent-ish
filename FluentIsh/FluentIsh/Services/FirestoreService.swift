@@ -305,8 +305,8 @@ final class FirestoreService {
         try await batch.commit()
     }
 
-    /// Updates the active language without replacing progress already saved
-    /// for that language. A first visit starts at A1 with zero XP.
+    /// Updates the active language, carrying the latest streak while preserving
+    /// language-specific progress. A first visit starts at A1 with zero XP.
     func activateLanguage(uid: String, user: AppUser, language: String) async throws {
         guard LearningLanguage.supported(language) != nil else {
             throw FirestoreServiceError.unsupportedLanguage(language)
@@ -322,10 +322,22 @@ final class FirestoreService {
             do {
                 let userSnapshot = try transaction.getDocument(userRef)
                 guard userSnapshot.exists else { throw FirestoreServiceError.noProgress }
+                guard let currentLanguage = userSnapshot.get("targetLanguage") as? String,
+                      LearningLanguage.supported(currentLanguage) != nil else {
+                    throw FirestoreServiceError.unsupportedLanguage(
+                        userSnapshot.get("targetLanguage") as? String ?? ""
+                    )
+                }
+
+                let currentProgressReference = self.progressRef(uid: uid, language: currentLanguage)
+                let currentProgressSnapshot = try transaction.getDocument(currentProgressReference)
                 let progressSnapshot = try transaction.getDocument(progressReference)
 
-                if !progressSnapshot.exists {
-                    let initialProgress = LanguageProgress(
+                var targetProgress: LanguageProgress
+                if progressSnapshot.exists {
+                    targetProgress = try progressSnapshot.data(as: LanguageProgress.self)
+                } else {
+                    targetProgress = LanguageProgress(
                         language: language,
                         level: "A1",
                         xp: 0,
@@ -340,9 +352,14 @@ final class FirestoreService {
                         displayName: displayName,
                         avatarInitials: avatarInitials
                     )
-                    try transaction.setData(from: initialProgress, forDocument: progressReference)
                 }
 
+                let currentProgress = currentProgressSnapshot.exists
+                    ? try currentProgressSnapshot.data(as: LanguageProgress.self)
+                    : nil
+                targetProgress = ProgressRules.carryingStreak(from: currentProgress, into: targetProgress)
+
+                try transaction.setData(from: targetProgress, forDocument: progressReference)
                 transaction.updateData(["targetLanguage": language], forDocument: userRef)
                 return true
             } catch {

@@ -36,7 +36,14 @@ struct ExerciseView: View {
     @State private var showHowTo = false
     @State private var startedAt = Date()
     @State private var phase = Phase.playing
-    @State private var celebration: String?
+    /// Praise for each right answer, a streak for 3 in a row, confetti on
+    /// the final answer (Components/Celebrations.swift).
+    @State private var celebrations = Celebrations()
+    /// No wrong answers and no hints so far: the finish says "¡Perfecto!".
+    @State private var flawless = true
+    /// Bumped when the final confetti closes: the board then does what its
+    /// Finish button does, so Continue goes straight to the recap.
+    @State private var finishRequest = 0
 
     enum Phase {
         case playing
@@ -75,10 +82,28 @@ struct ExerciseView: View {
         .sheet(isPresented: $showHowTo) {
             HowToPlaySheet(title: exercise.title, steps: howTo(exercise.type))
         }
-        .overlay {
-            if let celebration {
-                CelebrationOverlay(message: celebration) { self.celebration = nil }
-            }
+        .celebrations(celebrations) {
+            if isPlaying { finishRequest += 1 }
+        }
+    }
+
+    /// Turns each answer into a celebration. Wrong resets the streak; a hint
+    /// is neutral. The final answer (right or hinted) is the finish.
+    private func answered(_ answer: ExerciseAnswer, isFinal: Bool) {
+        switch answer {
+        case .wrong:
+            flawless = false
+            celebrations.wrong()
+            return
+        case .hinted:
+            flawless = false
+        case .right:
+            break
+        }
+        if isFinal {
+            celebrations.finish(perfect: flawless)
+        } else if answer == .right {
+            celebrations.correct()
         }
     }
 
@@ -99,14 +124,17 @@ struct ExerciseView: View {
         switch exercise.type {
         case "fillBlank":
             FillBlankItemView(item: exercise.items[index], number: index + 1, total: screens,
-                              isLast: isLastScreen, hintRequest: hintRequest, onDone: advance)
+                              isLast: isLastScreen, hintRequest: hintRequest, finishRequest: finishRequest,
+                              onAnswer: answered, onDone: advance)
                 .id(index)              // fresh state for each item
         case "sentenceBuilder":
             SentenceBuilderItemView(item: exercise.items[index], number: index + 1, total: screens,
-                                    isLast: isLastScreen, hintRequest: hintRequest, onDone: advance)
+                                    isLast: isLastScreen, hintRequest: hintRequest, finishRequest: finishRequest,
+                                    onAnswer: answered, onDone: advance)
                 .id(index)
         default:
-            DefinitionMatchView(items: exercise.items, hintRequest: hintRequest) { firstTries in
+            DefinitionMatchView(items: exercise.items, hintRequest: hintRequest, finishRequest: finishRequest,
+                                onAnswer: answered) { firstTries in
                 results = firstTries
                 finish()
             }
@@ -115,6 +143,8 @@ struct ExerciseView: View {
 
     private func advance(firstTry: Bool) {
         results.append(firstTry)
+        // Praise belongs to the question it was for: gone when the next opens.
+        celebrations.clearPopup()
         if isLastScreen {
             finish()
         } else {
@@ -135,8 +165,9 @@ struct ExerciseView: View {
         Task {
             do {
                 let outcome = try await appState.record(.exercise(id: id), minutes: minutes, words: words)
+                // The celebration already played on the final answer; the
+                // recap shows the XP.
                 Haptics.success()
-                celebration = outcome.xpAwarded > 0 ? "+\(outcome.xpAwarded) XP!" : appState.targetLanguage.wellDone
                 phase = .done(outcome)
             } catch {
                 Haptics.error()
@@ -238,7 +269,7 @@ struct ExerciseRecap: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 18) {
-                MascotView(mood: .proud, size: .lg).padding(.top, 24)
+                MascotView(mood: .proud, size: .lg, lively: true).padding(.top, 24)
                 VStack(spacing: 6) {
                     Text(accuracy == 100 ? appState.targetLanguage.perfect : appState.targetLanguage.wellDone)
                         .textStyle(.serifTitle).foregroundStyle(Color.ink)

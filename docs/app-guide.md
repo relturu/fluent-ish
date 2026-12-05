@@ -104,9 +104,9 @@ appState.service       // FirestoreService: every other read and write
 
 `user`, `progress` and `todayLog` are **live**: when anything writes to them, every screen updates by itself. You don't need to refresh.
 
-The selected language is stored on `users/{uid}.targetLanguage`. `appState.switchLanguage(to:)` updates that field, creates an A1 progress document only if that language has never been used, and reattaches the progress and daily-log listeners. Existing progress stays separate for each language. French, Italian and Portuguese currently have one curated day each in `firebase/seed/`; seed it to the Firebase project before testing those languages against live Firestore.
+The selected language is stored on `users/{uid}.targetLanguage`. `appState.switchLanguage(to:)` updates that field, creates an A1 progress document only if that language has never been used, and reattaches the progress and daily-log listeners. XP and word progress stay separate per language; the latest current streak and longest streak carry across languages. French, Italian and Portuguese currently have one curated day each in `firebase/seed/`; seed it to the Firebase project before testing those languages against live Firestore.
 
-Daily reminders are device-local. The Settings toggle requests notification permission, and the time picker schedules one repeating reminder per day (noon by default). Turning the toggle off removes the pending reminder.
+Daily reminders are device-local. The Settings toggle requests notification permission, and the time picker schedules one repeating reminder per day (noon by default). Its message includes the configured daily-goal minutes and is refreshed when the goal changes. Turning the toggle off removes the pending reminder.
 
 **Finishing an activity: always use `record`.** One Firestore transaction updates today's log, XP, weekly XP, streak and level. It also stops replays from earning XP twice.
 

@@ -2,17 +2,18 @@
 //  TodayView.swift
 //  FluentIsh
 //
-//  Today tab (screenshots 12.11.08 / 12.11.14): greeting, Daily Vocab card,
-//  Today's Games with live previews, Skill Exercises. Content comes from
+//  Today tab: greeting row, Daily Vocab card (word preview + Start button),
+//  Today's Games (Connections and Word Cookies side by side, Mini Crossword
+//  below) with live previews, "Want more practice?" exercises. Content comes from
 //  TodayModel; progress (solved games, lesson done, 0/3) comes live from
 //  `appState.todayLog`, so finishing a game updates this screen by itself.
 //
 //  Play / Start pushes the teammate screen or the Daily Vocab lesson
-//  (TodayDestination below). Skill Exercises open ExerciseView. The Mini Crossword is V2: its card shows the
+//  (TodayDestination below). The exercise rows open ExerciseView. The Mini Crossword is V2: its card shows the
 //  grid with a "Soon" pill, and the counter is x/2 (V1Games).
 //
-//  DEBUG: `-todaySheet connections|wordCookies|crossword|fillBlank|level`
-//  opens a sheet at launch; `-todayOpen vocab|connections|wordCookies` opens a
+//  DEBUG: `-todaySheet level` opens the level sheet at launch;
+//  `-todayOpen vocab|connections|wordCookies` opens a
 //  filler screen and `-todayOpen fillBlank|sentenceBuilder|definitionMatch`
 //  an exercise at the stored difficulty (for screenshots).
 //
@@ -24,7 +25,6 @@ struct TodayView: View {
     @State private var model = TodayModel()
     @AppStorage("exerciseDifficulty") private var difficulty = "medium"
 
-    @State private var info: InfoContent?
     @State private var showLevel = false
     @State private var pushed: TodayRoute?
 
@@ -50,24 +50,19 @@ struct TodayView: View {
                 exercisesSection
             }
         }
-        .navigationDestination(for: TodayRoute.self) {
-            TodayDestination(route: $0, puzzle: model.puzzle, exercises: model.allExercises,
-                             exerciseWordIds: model.wordIds(forExercise:), connections: model.connections(saved:),
-                             deck: model.deck, lessonTitle: model.lesson?.title ?? "Today's Words")
-        }
-        .navigationDestination(item: $pushed) {
-            TodayDestination(route: $0, puzzle: model.puzzle, exercises: model.allExercises,
-                             exerciseWordIds: model.wordIds(forExercise:), connections: model.connections(saved:),
-                             deck: model.deck, lessonTitle: model.lesson?.title ?? "Today's Words")
-        }
-        .sheet(item: $info) { content in
-            InfoSheet(content: content) { route in pushed = route }
-        }
+        .navigationDestination(for: TodayRoute.self, destination: destination)
+        .navigationDestination(item: $pushed, destination: destination)
         .sheet(isPresented: $showLevel) {
             LevelProgressSheet(flag: appState.targetLanguage.flag, level: appState.level)
         }
         .task(id: "\(appState.uid ?? "")|\(appState.language)") { await load() }
         .onAppear(perform: openDebugSheet)
+    }
+
+    private func destination(_ route: TodayRoute) -> some View {
+        TodayDestination(route: route, puzzle: model.puzzle, exercises: model.allExercises,
+                         exerciseWordIds: model.wordIds(forExercise:), connections: model.connections(saved:),
+                         deck: model.deck, lessonTitle: model.lesson?.title ?? "Today's Words")
     }
 
     private func load() async {
@@ -80,19 +75,16 @@ struct TodayView: View {
     // MARK: Greeting
 
     private var greeting: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(spacing: 6) {
-                SpeechBubble(text: ChurroGreetings.forDay(appState.today, language: appState.targetLanguage),
-                             maxWidth: 140, fontSize: 12)
-                MascotView(mood: .waving, size: .sm)
-            }
-            .frame(width: 140)
+        HStack(spacing: 8) {
             Text(appState.targetLanguage.greeting(for: appState.firstName))
                 .textStyle(.serifHero)
                 .foregroundStyle(Color.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 2)
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
             Spacer(minLength: 0)
+            SpeechBubble(text: ChurroGreetings.forDay(appState.today, language: appState.targetLanguage),
+                         pointer: .none, maxWidth: 124, fontSize: 11)
+            MascotView(mood: .waving, size: .sm)
         }
     }
 
@@ -102,28 +94,40 @@ struct TodayView: View {
 
     private var vocabCard: some View {
         TodayCard {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Daily Vocab").textStyle(.serifCard).foregroundStyle(Color.ink)
-                    Text("\(model.lesson?.title ?? "Today") · \(model.deck.count) words")
-                        .font(.jakarta(13, 500))
-                        .foregroundStyle(Color.inkMuted)
-                }
-                Spacer()
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(vocabDone ? "✓ Done" : "+\(ProgressRules.vocabLessonXP) XP")
-                        .font(.jakarta(12, 800))
-                        .foregroundStyle(vocabDone ? Color.success : Color.flame)
-                    HStack(spacing: 2) {
-                        NavigationLink(value: TodayRoute.vocab) {
-                            PlayPill(kind: vocabDone ? .done : .play, style: .orange)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(vocabDone ? "Review Daily Vocab" : "Start Daily Vocab")
-                    }
-                }
+            HStack(alignment: .firstTextBaseline) {
+                Text("Daily Vocab").textStyle(.serifHero).foregroundStyle(Color.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Spacer(minLength: 8)
+                Text(vocabDone ? "✓ Done" : "+\(ProgressRules.vocabLessonXP) XP")
+                    .font(.jakarta(15, 800))
+                    .foregroundStyle(Color.flame)
             }
-            VocabChipRow(deck: model.deck)
+            Text(model.lesson?.title ?? "Today")
+                .font(.jakarta(16, 500))
+                .foregroundStyle(Color.inkMuted)
+                .padding(.top, -6)
+            VocabWordPreview(deck: model.deck)
+            NavigationLink(value: TodayRoute.vocab) {
+                HStack(spacing: 10) {
+                    Image(systemName: vocabDone ? "checkmark" : "play.fill")
+                        .font(.system(size: 16, weight: .black))
+                    Text(vocabDone ? "Review" : "Start Daily Vocab")
+                        .font(.jakarta(19, 700))
+                }
+                // Once the lesson is done the orange fades to the soft beige
+                // (and its glow away), so the finished card steps back.
+                .foregroundStyle(vocabDone ? Color.ink : Color.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 58)
+                .background(vocabDone ? Color.segmentTrack : Color.flame,
+                            in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .shadow(color: Color.flame.opacity(vocabDone ? 0 : 0.35), radius: 10, y: 5)
+                .animation(.easeInOut(duration: 0.8), value: vocabDone)
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 2)
+            .accessibilityLabel(vocabDone ? "Review Daily Vocab" : "Start Daily Vocab")
         }
     }
 
@@ -131,8 +135,8 @@ struct TodayView: View {
 
     private var gamesSection: some View {
         VStack(spacing: 12) {
-            HStack {
-                Text("TODAY'S GAMES").textStyle(.caption).foregroundStyle(Color.inkMuted)
+            HStack(alignment: .firstTextBaseline) {
+                Text("Today's Games").textStyle(.serifTitle).foregroundStyle(Color.ink)
                 Spacer()
                 Text("\(V1Games.completed(in: log))/\(V1Games.keys.count)")
                     .font(.system(size: 13, weight: .bold, design: .monospaced))
@@ -143,29 +147,27 @@ struct TodayView: View {
 
             if let puzzle = model.puzzle {
                 let games = log?.games ?? [:]
-                TodayCard {
-                    GameCardHeader(title: "Connections", kind: .init(games["connections"]),
-                                   onInfo: { info = TodayInfo.connections(language: appState.targetLanguage) },
-                                   route: .connections)
-                    ConnectionsPreview(groups: puzzle.connections.groups,
-                                       solvedGroups: games["connections"]?.solvedGroups ?? [])
-                }
-                // Hidden for a day seeded before Word Cookies existed.
-                if let wordCookies = puzzle.wordCookies {
-                    TodayCard {
-                        GameCardHeader(title: "Word Cookies", kind: .init(games["wordCookies"]),
-                                       onInfo: { info = TodayInfo.wordCookies(wordCookies, result: games["wordCookies"]) },
-                                       route: .wordCookies)
-                        WordCookiesPreview(puzzle: wordCookies, saved: games["wordCookies"])
+                // Connections and Word Cookies share a row. The row's cards are the
+                // same height; Connections takes the full width for a day seeded
+                // before Word Cookies existed.
+                HStack(alignment: .top, spacing: 12) {
+                    GameCard(title: "Connections", kind: .init(games["connections"]),
+                             route: .connections) {
+                        ConnectionsPreview(groups: puzzle.connections.groups,
+                                           solvedGroups: games["connections"]?.solvedGroups ?? [])
+                    }
+                    if let wordCookies = puzzle.wordCookies {
+                        GameCard(title: "Word Cookies", kind: .init(games["wordCookies"]),
+                                 route: .wordCookies) {
+                            WordCookiesPreview(puzzle: wordCookies, saved: games["wordCookies"])
+                        }
                     }
                 }
-                TodayCard {
-                    GameCardHeader(title: "Mini Crossword", kind: .init(games["crossword"]),
-                                   onInfo: { info = TodayInfo.crossword(language: appState.targetLanguage) },
-                                   route: .crossword)
+                WideGameCard(title: "Mini Crossword", kind: .init(games["crossword"]),
+                             route: .crossword) {
                     CrosswordPreview(solution: puzzle.crossword.solution,
-                                     completed: games["crossword"]?.status == .completed)
-                        .padding(.bottom, 4)
+                                     completed: games["crossword"]?.status == .completed, cell: 12)
+                        .fixedSize()
                 }
             }
         }
@@ -179,18 +181,19 @@ struct TodayView: View {
         ("definitionMatch", "Definition Match"),
     ]
 
+    /// "Want more practice?": one tinted card holding the difficulty picker and
+    /// the three exercise rows.
     private var exercisesSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center) {
-                // The title wraps to two lines on narrow phones, as in the mockup;
-                // the picker always keeps its full width.
-                Text("Skill Exercises").textStyle(.serifTitle).foregroundStyle(Color.ink)
+                // The title wraps to two lines, as in the mockup; the picker
+                // always keeps its full width.
+                Text("Want more practice?").textStyle(.serifTitle).foregroundStyle(Color.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 DifficultyPicker(selection: $difficulty)
                     .fixedSize()
             }
-            .padding(.top, 10)
 
             VStack(spacing: 0) {
                 ForEach(Array(Self.exerciseTypes.enumerated()), id: \.offset) { index, item in
@@ -198,48 +201,36 @@ struct TodayView: View {
                     exerciseRow(type: item.0, title: item.1)
                 }
             }
-            .background(Color.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.hairline))
         }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.segmentTrack.opacity(0.55), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.hairline))
+        .padding(.top, 6)
     }
 
     @ViewBuilder
     private func exerciseRow(type: String, title: String) -> some View {
         let exercise = model.exercise(type: type, difficulty: difficulty)
         let done = exercise.flatMap(\.id).map { log?.exercisesCompleted.contains($0) ?? false } ?? false
-        HStack {
-            NavigationLink(value: TodayRoute.exercise(id: exercise?.id ?? type)) {
-                HStack(spacing: 8) {
-                    Text(title).font(.jakarta(16, 700)).foregroundStyle(Color.ink)
-                    if done {
-                        Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.success)
-                            .accessibilityLabel("done today")
-                    }
-                    Spacer()
+        NavigationLink(value: TodayRoute.exercise(id: exercise?.id ?? type)) {
+            HStack(spacing: 8) {
+                Text(title).font(.jakarta(16, 700)).foregroundStyle(Color.ink)
+                if done {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.success)
+                        .accessibilityLabel("done today")
                 }
-                .padding(.vertical, 18)
-                .contentShape(Rectangle())
+                Spacer()
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(Color.inkMuted)
             }
-            .buttonStyle(.plain)
-            .disabled(exercise == nil)
-
-            Button {
-                info = TodayInfo.exercise(type: type, title: title, exercise: exercise,
-                                          language: appState.targetLanguage)
-            } label: {
-                HStack(spacing: 3) {
-                    Text("About")
-                    Image(systemName: "arrow.up.right").font(.system(size: 11, weight: .semibold))
-                }
-                .font(.jakarta(14, 500))
-                .foregroundStyle(Color.inkMuted)
-                .padding(.vertical, 10)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("About \(title)")
+            .padding(.vertical, 16)
+            .contentShape(Rectangle())
         }
-        .padding(.horizontal, 18)
+        .buttonStyle(.plain)
+        .disabled(exercise == nil)
     }
 
     // MARK: Loading and errors
@@ -281,67 +272,96 @@ struct TodayView: View {
             }
         default: break
         }
-        switch UserDefaults.standard.string(forKey: "todaySheet") {
-        case "level": showLevel = true
-        case "connections": info = TodayInfo.connections(language: appState.targetLanguage)
-        case "crossword": info = TodayInfo.crossword(language: appState.targetLanguage)
-        case "fillBlank":
-            info = TodayInfo.exercise(type: "fillBlank", title: "Fill in the Blank", exercise: nil,
-                                      language: appState.targetLanguage)
-        case "wordCookies":
-            // Needs loaded content; wait for it.
-            Task {
-                while model.phase == .loading { try? await Task.sleep(for: .milliseconds(200)) }
-                if let wordCookies = model.puzzle?.wordCookies {
-                    info = TodayInfo.wordCookies(wordCookies, result: log?.games["wordCookies"])
-                }
-            }
-        default: break
-        }
+        if UserDefaults.standard.string(forKey: "todaySheet") == "level" { showLevel = true }
         #endif
     }
 }
 
 // MARK: - Pieces
 
-/// Review (aqua) and new (orange) words, scrolling sideways. The chevron
-/// jumps three chips along and wraps back to the start.
-private struct VocabChipRow: View {
+/// One word of today's deck at a time, with its meaning, a speaker button and a
+/// dot per word. Tapping the card steps to the next word and wraps to the first.
+/// The current dot is orange.
+private struct VocabWordPreview: View {
     let deck: [TodayModel.DeckWord]
-    @State private var position: String?
+    @State private var index = 0
+    @Environment(AppState.self) private var appState
 
-    var body: some View {
-        HStack(spacing: 4) {
-            ScrollView(.horizontal) {
-                HStack(spacing: 6) {
-                    ForEach(deck) { VocabChip(term: $0.word.term, isReview: $0.isReview).id($0.id) }
-                }
-                .scrollTargetLayout()
-            }
-            .scrollIndicators(.hidden)
-            .scrollPosition(id: $position, anchor: .leading)
-
-            Button(action: advance) {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Color.inkMuted)
-                    .frame(width: 28, height: 30)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("More words")
-        }
+    /// Clamped, in case the deck shrinks after a lesson.
+    private var current: TodayModel.DeckWord? {
+        deck.isEmpty ? nil : deck[min(index, deck.count - 1)]
     }
 
-    private func advance() {
-        guard !deck.isEmpty else { return }
-        let current = deck.firstIndex { $0.id == position } ?? 0
-        let next = current + 3 < deck.count ? current + 3 : 0
-        withAnimation(.easeInOut) { position = deck[next].id }
+    var body: some View {
+        if let item = current {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(alignment: .top, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(item.word.term)
+                                .font(.fraunces(30, 800))
+                                .foregroundStyle(Color.ink)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                                .layoutPriority(1)
+                            Text(item.word.partOfSpeech)
+                                .font(.jakarta(14, 500))
+                                .foregroundStyle(Color.inkMuted)
+                                .lineLimit(1)
+                        }
+                        Text(item.word.definitionEn)
+                            .font(.jakarta(17, 500))
+                            .foregroundStyle(Color.inkMuted)
+                    }
+                    Spacer(minLength: 0)
+                    Button {
+                        Speech.speak(item.word.term, language: appState.targetLanguage.speechLocale)
+                    } label: {
+                        Image(systemName: "speaker.wave.2")
+                            .font(.system(size: 18, weight: .medium))
+                            .foregroundStyle(Color.ink)
+                            .frame(width: 52, height: 52)
+                            .background(Color.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.hairline))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Listen to \(item.word.term)")
+                }
+                HStack {
+                    HStack(spacing: 6) {
+                        ForEach(deck.indices, id: \.self) { position in
+                            Capsule()
+                                .fill(position == min(index, deck.count - 1)
+                                      ? Color.flame
+                                      : Color.inkMuted.opacity(0.25))
+                                .frame(width: position == min(index, deck.count - 1) ? 24 : 8, height: 8)
+                        }
+                    }
+                    Spacer(minLength: 8)
+                    HStack(spacing: 4) {
+                        Text("Tap for next word")
+                        Image(systemName: "arrow.right")
+                    }
+                    .font(.jakarta(14, 500))
+                    .foregroundStyle(Color.inkMuted)
+                }
+            }
+            .padding(20)
+            .background(Color.canvas, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.hairline))
+            .contentShape(Rectangle())
+            .onTapGesture {
+                Haptics.tap()
+                withAnimation(.spring(duration: 0.25)) { index = (min(index, deck.count - 1) + 1) % deck.count }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityHint("Shows the next word")
+            .accessibilityAction(named: "Next word") { index = (min(index, deck.count - 1) + 1) % deck.count }
+        }
     }
 }
 
-/// Easy · Medium · Hard, orange when selected.
+/// Easy · Medium · Hard, a white pill on a beige track when selected.
 private struct DifficultyPicker: View {
     @Binding var selection: String
 
@@ -355,11 +375,15 @@ private struct DifficultyPicker: View {
                 } label: {
                     Text(level.capitalized)
                         .font(.jakarta(13, active ? 700 : 600))
-                        .foregroundStyle(active ? Color.white : Color.ink.opacity(0.7))
+                        .foregroundStyle(active ? Color.ink : Color.inkMuted)
                         .padding(.horizontal, 12)
                         .frame(height: 32)
                         .background {
-                            if active { RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.flame) }
+                            if active {
+                                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                    .fill(Color.card)
+                                    .shadow(color: Color.indigo.opacity(0.08), radius: 2, y: 1)
+                            }
                         }
                         .contentShape(Rectangle())
                 }
@@ -368,7 +392,7 @@ private struct DifficultyPicker: View {
             }
         }
         .padding(4)
-        .background(Color.segmentTrack, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Color.segmentTrack.opacity(0.8), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 }
 
@@ -449,82 +473,3 @@ struct TodayDestination: View {
         }
     }
 }
-
-// MARK: - Info sheet copy
-
-/// From the prototype, with the XP numbers changed to plan.md's rules.
-enum TodayInfo {
-    static func connections(language: LearningLanguage) -> InfoContent {
-        InfoContent(
-        id: "connections", badge: "Pattern puzzle", title: "Connections",
-        subtitle: "4 groups · 16 words",
-        description: "Find four groups of four \(language.name) words that share a thread: a theme, a grammar pattern or an idiom. Four mistakes ends the game.",
-        tip: "Categories range from food and drink to false friends and set phrases. Watch for words that seem to fit two groups.",
-        reward: "Up to +\(ProgressRules.gameMaxXP) XP, about −7 per mistake", actionLabel: "Play Connections", route: .connections)
-    }
-
-    /// `result` is today's saved Word Cookies, so the button matches the card:
-    /// a finished game offers its results, never a new game.
-    /// Language-neutral: the same copy works for any language's puzzle.
-    static func wordCookies(_ puzzle: WordCookiesPuzzle, result: GameResult?) -> InfoContent {
-        let action = switch result?.status {
-        case .completed: "See results"
-        case .inProgress: "Continue Word Cookies"
-        default: "Play Word Cookies"
-        }
-        return InfoContent(
-            id: "wordCookies", badge: "Word builder", title: "Word Cookies",
-            subtitle: "\(puzzle.letters.count) letters · \(puzzle.words.count) words",
-            description: "Drag across a circle of letters to spell words. Today's deck word is on top, and each word you find shows its English meaning.",
-            tip: "Stuck? Shuffle the letters to see new patterns. Accents don't matter: á counts as A.",
-            reward: "+\(ProgressRules.gameMaxXP) XP, −\(ProgressRules.hintPenaltyXP) per hint", actionLabel: action, route: .wordCookies)
-    }
-
-    static func crossword(language: LearningLanguage) -> InfoContent {
-        InfoContent(
-        id: "crossword", badge: "Speed puzzle", title: "Mini Crossword",
-        subtitle: "5×5 grid · Across & Down",
-        description: "A bite-sized 5×5 \(language.name) crossword that tests vocabulary and grammar clues in a couple of minutes.",
-        tip: "Tap a square twice to switch between Across and Down.",
-        reward: "Coming in a later version", actionLabel: "Play Crossword", route: .crossword)
-    }
-
-    static func exercise(type: String, title: String, exercise: Exercise?,
-                         language: LearningLanguage) -> InfoContent {
-        let route = exercise?.id.map { TodayRoute.exercise(id: $0) }
-        let reward = "+\(ProgressRules.exerciseXP) XP"
-        let subtitle: String
-        switch (language, type) {
-        case (.spanish, "fillBlank"): subtitle = "Completa la frase"
-        case (.spanish, "sentenceBuilder"): subtitle = "Construye la oración"
-        case (.spanish, _): subtitle = "Empareja palabras"
-        case (.french, "fillBlank"): subtitle = "Complète la phrase"
-        case (.french, "sentenceBuilder"): subtitle = "Construis la phrase"
-        case (.french, _): subtitle = "Associe les mots"
-        case (.italian, "fillBlank"): subtitle = "Completa la frase"
-        case (.italian, "sentenceBuilder"): subtitle = "Costruisci la frase"
-        case (.italian, _): subtitle = "Abbina le parole"
-        case (.portuguese, "fillBlank"): subtitle = "Complete a frase"
-        case (.portuguese, "sentenceBuilder"): subtitle = "Monte a frase"
-        case (.portuguese, _): subtitle = "Associe as palavras"
-        }
-        switch type {
-        case "fillBlank":
-            return InfoContent(id: type, badge: "Grammar drill", title: title, subtitle: subtitle,
-                               description: "Read everyday \(language.name) sentences and pick the word that makes each one sound natural: the right verb form or connector.",
-                               tip: "Watch for noun gender and phrases that call for the subjunctive.",
-                               reward: reward, actionLabel: "Start Drill", route: route)
-        case "sentenceBuilder":
-            return InfoContent(id: type, badge: "Syntax drill", title: title, subtitle: subtitle,
-                               description: "Put scrambled \(language.name) words back in order to build natural sentences.",
-                               tip: "Pay attention to word order and where pronouns appear in a sentence.",
-                               reward: reward, actionLabel: "Start Drill", route: route)
-        default:
-            return InfoContent(id: type, badge: "Speed drill", title: title, subtitle: subtitle,
-                               description: "Match \(language.name) words with their English meanings as fast as you can.",
-                               tip: "Builds quick, translation-free recall of words you already know.",
-                               reward: reward, actionLabel: "Start Drill", route: route)
-        }
-    }
-}
-

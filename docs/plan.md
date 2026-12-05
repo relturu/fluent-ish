@@ -112,7 +112,7 @@ User testing of V1 is due **Nov 16**. Break: Nov 25–29. Items marked _(added N
 | Nov 24 | Info buttons and animations | Arielle | |
 | Nov 24 | Minutes tracking and date change at midnight _(added Nov 9)_ | Arielle | Today should reset if the app stays open past midnight. Check minutes are recorded on every screen |
 | Nov 24 | Other languages (French, Italian, Portuguese) + switching between them | Sean | Done Nov 29: Settings and onboarding switch between `es`, `fr`, `it`, `pt` without resetting per-language progress; language-specific audio/greetings and curated core seed packs are included. Each new language currently has one daily content pack. |
-| Nov 24 | Animations: Churro, sounds, confetti on finishing a level | Sai | |
+| Nov 24 | Animations: Churro, sounds, confetti on finishing a level | Sai | In progress Dec 1: see "Celebrations" below. Word Cookies, Connections, Exercises, the vocab Session Review and (Dec 3) Mini Crossword are done |
 | Nov 24 | Churro's outline in dark mode _(added Nov 9)_ | Jessica | `Components/MascotView.swift` |
 | Nov 24 | Sound in silent mode _(added Nov 9)_ | Jessica | Set the `AVAudioSession` category to `.playback` so the speaker button and sounds play with the ringer off (`Components/AudioButton.swift`) |
 | Nov 24 | Azure Translator in the app _(added Nov 9)_ | Sean | The unticked "Remaining Azure steps" above: key in `Secrets.xcconfig`, then hints and "translate" on posts |
@@ -162,6 +162,20 @@ How words are picked across the app. There are two word banks:
   - **Not changed:** Crossword stays handwritten. It's Jessica's V2 game.
 
 Touches teammates' screens (vocab lesson: Sean, Connections: Jessica, Word Guess: Sai). Tell them before merging.
+
+**Tests for the word bank logic (Dec 4, Arielle).** All pure Swift, no Firebase, no UI:
+
+| File | What it covers |
+|---|---|
+| `ProgressRulesTests.swift` | `WordBankTests` (merging answers, `leastFamiliarFirst`), `WordStatusTests`, `DailyDeckTests`, `ContentDayTests` |
+| `ReviewScheduleTests.swift` | Review interval per status (1/1/3/7 days), status earned by right answers (3 → familiar, 6 → mastered), demotion, `isLearned`, `accuracy` (0 when never answered), `dayKey(adding:to:)` incl. leap day |
+| `ExerciseBuilderTests.swift` | Blanks, decoys, item counts, least-familiar-first, same exercise all day |
+| `ExerciseSettingsTests.swift` | IDs `gen_{type}_{difficulty}` are unique (they go into `dailyLog.exercisesCompleted`), choice and sentence limits per difficulty, `bareForm`, `core` / `replacingCore`, seeded shuffles |
+| `GameMixTests.swift` | Personal Connections group, swapping it into the puzzle, results both games send |
+| `TodayModelTests.swift` | Which exercise a row opens (built from the bank, else seeded of that difficulty, else any of that type), which Connections a user gets (today's personal group for a new game; the **saved** group for a game in progress or finished; the seeded puzzle for a game saved before personal groups), the x/2 games counter, Churro's greeting |
+
+- **Test seam:** `TodayModel`'s content properties (`deck`, `puzzle`, `exercises`, `built`, `personalGroup`, `bankAndStarters`, `lesson`) are `internal(set)` instead of `private(set)`, so `TodayModelTests` can fill a model without Firestore. `load` is still the only writer in the app. `load` and `FirestoreService.lessonDeck` / `starterWords` / `record(..., words:)` need Firestore, so they are only covered by the DEBUG `-smokeWrite YES` run.
+- **No logic changed.** Writing these tests found no bugs; all 341 tests pass.
 
 ### Word Cookies (started Nov 24, 2026, Sai)
 A new daily game on branch `add-word-cookie`. It replaced Word Guess (see "Word Guess removal").
@@ -222,6 +236,75 @@ Word Cookies replaced Word Guess, so Word Guess is removed from the app on branc
 - [x] 7. Docs: this section, `CLAUDE.md`, `app-guide.md`, `porting-guide.md`, `word-cookies-handoff.md`.
 - [x] Final check: all tests pass (260 on Nov 29), then play Connections and Word Cookies and check the Crossword preview on the simulator.
 - [ ] Later, once everyone has merged: remove `wordGuess` from `dailyPuzzles.json`, `schemas.js` and `check-seed.js`, then re-seed. Ask Sai first.
+
+### Celebrations (started Dec 1, 2026, Sai)
+Sounds, praise and confetti for every game and exercise, branch `animations`. Praise is in the language being learned, with the English underneath, so it teaches a little too.
+
+**Three levels:**
+
+| Level | When | What happens | Confetti | Churro |
+|---|---|---|---|---|
+| 1. Correct | Every right answer | Pop-up praise word (e.g. **¡Bien!** / Good!), said aloud, two-note chime | No | No |
+| 2. Streak | Every 3rd right answer in a row (3, 6, 9…) | Bigger yellow pop-up (**¡Genial!**, **¡Increíble!**…), said aloud, three-note chime, heavy haptic | No | No (peek only if approved, see below) |
+| 3. Finish | The activity is done | `CelebrationOverlay`: confetti, dancing Churro, **¡Lo lograste!** (or **¡Perfecto!** for a perfect run), said aloud, arpeggio | Yes | Dancing |
+
+- **Wrong answer:** soft two-note "bloop", and the streak starts again. The game keeps its own shake. Nothing negative is said.
+- **What counts as one answer:** a word (Word Cookies, Mini Crossword across/down word), a group (Connections), a pair (Definition Match), an item (Fill in the Blank, Sentence Builder). The last answer of an activity gets level 3 instead of level 1/2.
+- **Hints are neutral:** an answer solved with a hint gets no praise and doesn't reset the streak (Word Cookies: a word with a hint letter; Connections: a group whose hint was opened, or auto-solved; Exercises: a hinted item or pair). If it's the last answer, the activity still finishes, just not as perfect.
+- **Perfect:** Word Cookies = no hints. Mini Crossword = no hints. Connections = no mistakes and no hints. Exercises = every answer right first try, no hints. Losing Connections gets no confetti.
+- **How often:** confetti and the dancing Churro once per activity; streaks 0–2 times.
+
+| Activity | Level 1 | Level 2 max | Level 3 |
+|---|---|---|---|
+| Connections | 4 groups | 1 | 1 |
+| Word Cookies | each word | ~1 per 3 words | 1 |
+| Mini Crossword | each across/down word | ~1 per 3 words | 1 |
+| Definition Match | 4 / 5 / 6 pairs | 1–2 | 1 |
+| Fill in the Blank / Sentence Builder | 3 / 4 / 5 items | 0–1 | 1 |
+| Daily Vocab | none (a lesson, not a quiz) | none | 1 |
+
+**Praise words** (`Services/CelebrationRules.swift`). They rotate in order, starting at a random point each game so games don't all open with the same word. Reworked Dec 1: correct words are short (1–3 words) and about the answer, so they're said before the pop-up fades; "keep it up" belongs to streaks; "you've got this"-style lines were dropped because after a right answer they sound like doubt.
+
+| | Correct (7) | Streak (6) | Finish | Perfect |
+|---|---|---|---|---|
+| en | Good! · Very good! · Correct! · Exactly! · That's it! · Well done! · That's the way! | Great! · Amazing! · Excellent! · Fantastic! · Keep it up! · What a streak! | You did it! | Perfect! |
+| es | ¡Bien! · ¡Muy bien! · ¡Correcto! · ¡Exacto! · ¡Eso es! · ¡Bien hecho! · ¡Así se hace! | ¡Genial! · ¡Increíble! · ¡Excelente! · ¡Fantástico! · ¡Sigue así! · ¡Qué racha! | ¡Lo lograste! | ¡Perfecto! |
+| fr | Bien ! · Très bien ! · C'est juste ! · Exactement ! · C'est ça ! · Bien joué ! · Voilà ! | Génial ! · Incroyable ! · Excellent ! · Fantastique ! · Continue comme ça ! · Quelle série ! | Tu as réussi ! | Parfait ! |
+| it | Bene! · Molto bene! · Giusto! · Esatto! · Proprio così! · Ben fatto! · Così si fa! | Grande! · Incredibile! · Eccellente! · Fantastico! · Continua così! · Che serie! | Ce l'hai fatta! | Perfetto! |
+| pt | Boa! · Muito bem! · Correto! · Exato! · Isso mesmo! · Mandou bem! · É isso aí! | Ótimo! · Incrível! · Excelente! · Fantástico! · Continue assim! · Que sequência! | Você conseguiu! | Perfeito! |
+
+**Exercises, end:** the confetti plays on the final answer. When it closes (Continue, a tap, or after 3.8s), the exercise saves and the recap opens, the same as tapping Finish (`finishRequest`).
+
+**Sound:** tones are made in code (no audio files, nothing to license). The praise word is read by the same on-device voice as `AudioButton` (`Speech.speak`), straight away so it's heard as the pop-up appears (the 250ms wait after the chime was removed Dec 3). The audio session is set to `.ambient` only if nobody has chosen a category yet, so it mixes with the user's music; the "Sound in silent mode" item can still set `.playback`. **Mute:** everything checks `UserDefaults` `soundEffectsOn` (missing = on). The Settings switch for it is still to do (Jessica's screen). DEBUG: `-soundEffectsOn NO`.
+
+**How long:** level 1 pop-ups stay 1.5s, streaks 1.8s, the finish 3.8s (`Celebrations.correctSeconds` etc.; lengthened Dec 1 because they were easy to miss on a slow simulator). The audio engine and tones are prepared when a screen opens, so the first sound doesn't freeze the screen. A pop-up only belongs to its own answer: it's cleared once it fades, and moving to the next exercise question clears it straight away, so it never comes back on the next question.
+
+**End screens:** Churro is the proud pose with `MascotView(lively: true)`: his head shakes side to side and his eyes glance left and right, on a loop. With Reduce Motion on he stays still. Used on the exercise recap, the Word Cookies end card and the vocab Session Review.
+
+**Daily Vocab finish:** the Session Review opens with the level 3 celebration (title in the learning language). In the confetti pop-up, under the praise: **"Good job! Play games to practise these words."** It's a suggestion only: nothing opens by itself, and "Back to Today" stays the only button, so the player chooses what to do next. The line is always the same because the Daily Vocab will have to be done first (planned change, not built yet). The level-up sheet waits until the confetti is done.
+
+**How a screen uses it** (`Components/Celebrations.swift`):
+```swift
+@State private var celebrations = Celebrations()
+celebrations.correct()               // each right answer (not the last one)
+celebrations.wrong()                 // each mistake
+celebrations.finish(perfect: …)      // the activity is done
+.celebrations(celebrations)          // on the screen's root view
+```
+
+**Steps:**
+- [x] 1. This section.
+- [x] 2. Rules: `CelebrationStreak`, `Celebration.praise(in:)`. 7 tests in `CelebrationRulesTests.swift` (279/279 pass, Dec 1).
+- [x] 3. Sounds: `CelebrationSounds` with the `soundEffectsOn` flag.
+- [x] 4. Level 1/2 pop-up (`PraisePopup`), previews "Try it" and "Pop-ups".
+- [x] 5. Churro peek: `ChurroPeek`, **preview only** ("Churro peek"). Not used in any game until Sai approves it.
+- [x] 6. Finish: reuses `CelebrationOverlay` from `ConfettiView.swift`.
+- [x] 7. Word Cookies: found word → correct (neutral if it had a hint letter), last word → finish (perfect = no hints), "not on the list" / too short → wrong. Replaces the old "All words found!" overlay.
+- [x] 8. Vocab Session Review: celebration, the "Good job! Play games…" line, level-up after confetti. (Sean's screen: tell him before merging.)
+- [x] 9. Connections (Jessica's screen): group → correct (neutral if hinted or auto-solved), wrong / one away → wrong (the Churro toast stays), win → finish. Replaces the old win overlay.
+- [x] 10. Exercises (Arielle's screens): the boards report each answer through `onAnswer(_:isFinal:)` (`ExerciseAnswer`: right / wrong / hinted) and `ExerciseView` turns them into celebrations; the final answer is the finish. Replaces the "+10 XP!" overlay (the recap still shows XP).
+- [x] 11. Mini Crossword (Jessica's screen, Dec 3): a word that becomes all right (typed or with a hint) → correct, neutral if a hint filled one of its squares (`hintedCells`, `usedHint`); each word only once, and words already right when the screen opens don't count (`praisedWords`). One letter where two words cross gives two. The letter that makes the whole grid right gets no pop-up: Check & Solve gives the finish (perfect = no hints). A wrong Check & Solve → wrong (the "keep trying" toast stays). End card Churro is proud + `lively`. Rules in `MiniCrosswordGame` (`solvedSlots`, `newlySolvedSlots`), 6 tests in `MiniCrosswordGameTests.swift`. Also: `CelebrationSounds` falls back to `play()` / `connect` on iOS 26, since the crossword merge set the app's target to 26.0.
+- [ ] 12. Settings: a "Sound effects" switch bound to `@AppStorage("soundEffectsOn")` (Jessica's screen).
 
 **Ideas, not scheduled:** speech-to-text pronunciation practice (Speech framework + microphone permission); server-side XP checks with Cloud Functions.
 
@@ -786,8 +869,8 @@ Defaults for streaks, levels, review intervals and scoring are set in the Claude
 - **Likes and "Best Fill-in" badge.** Store likes per user so nobody can like a post twice. Also decide who awards the badge: the most likes, or a fixed rule.
 - **Achievement posts.** Posts like "Conexiones 4/4" and "250 words mastered" have to be created automatically when the event happens. Define which events create a post.
 - **Moderation.** Users can post free text to friends. At minimum, add a way to report or delete a post.
-- **Language switching.** Progress and daily logs are stored per language, so switching languages preserves each language's activity independently.
-- **Daily reminder.** The opt-in Settings toggle schedules one repeating device-local notification at the selected time (noon by default); it is not stored in Firestore.
+- **Language switching.** XP, word progress and daily logs are stored per language. The current and longest streak carry across languages when switching.
+- **Daily reminder.** The opt-in Settings toggle schedules one repeating device-local notification at the selected time (noon by default). Its message includes the user's configured daily-goal minutes; changing the goal updates the reminder. The notification is not stored in Firestore.
 
 ## Azure Translator plan
 

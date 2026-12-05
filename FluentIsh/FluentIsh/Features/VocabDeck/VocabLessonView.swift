@@ -143,9 +143,7 @@ struct VocabLessonView: View {
             HStack(spacing: 3) {
                 ForEach(Array(words.enumerated()), id: \.element.id) { wordIndex, word in
                     Capsule()
-                        .fill(mode == .list || wordIndex <= index
-                              ? (word.isReview ? Color.aqua : Color.flame)
-                              : Color.segmentTrack)
+                        .fill(mode == .list || wordIndex <= index ? Color.flame : Color.segmentTrack)
                         .frame(height: 7)
                 }
             }
@@ -274,7 +272,12 @@ struct VocabLessonView: View {
                 )
                 Haptics.success()
                 phase = .review(outcome)
-                if outcome.leveledUp { showLevelUp = true }
+                // The review opens with confetti; the level-up sheet waits
+                // for it to finish so the two don't compete.
+                if outcome.leveledUp {
+                    try? await Task.sleep(for: .seconds(Celebrations.finishSeconds + 0.1))
+                    showLevelUp = true
+                }
             } catch {
                 Haptics.error()
                 phase = .failed("Couldn't save today's lesson: \(error.localizedDescription)",
@@ -387,6 +390,13 @@ private struct VocabSessionReviewView: View {
     let minutesSpent: Int
     let onBack: () -> Void
 
+    @Environment(AppState.self) private var appState
+    /// Confetti, dancing Churro and the spoken praise when the review opens.
+    @State private var celebrations = Celebrations()
+
+    /// "¡Lo lograste!" in the learning language (the same as a finished game).
+    private var praise: Praise { Celebration.finish(perfect: false).praise(in: appState.targetLanguage) }
+
     private var scorePoints: Int {
         ProgressRules.vocabScorePoints(score: outcome.log.vocabScore ?? 0)
     }
@@ -396,11 +406,11 @@ private struct VocabSessionReviewView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 18) {
-                MascotView(mood: .proud, size: .lg)
+                MascotView(mood: .proud, size: .lg, lively: true)
                     .padding(.top, 24)
 
                 VStack(spacing: 5) {
-                    Text("¡Increíble!")
+                    Text(praise.text)
                         .textStyle(.serifTitle)
                         .foregroundStyle(Color.ink)
                     Text("Daily Vocab Lesson · \(lessonTitle)")
@@ -492,6 +502,10 @@ private struct VocabSessionReviewView: View {
             .padding(.bottom, 28)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .celebrations(celebrations)
+        // The suggestion sits under the praise in the confetti. It's only a
+        // suggestion: nothing opens, the player picks what to do next.
+        .onAppear { celebrations.finish(perfect: false, detail: "Good job! Play games to practise these words.") }
     }
 
     private func stat(value: String, label: String, color: Color) -> some View {

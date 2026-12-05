@@ -198,6 +198,8 @@ final class ConfettiSimulation {
 ///     .overlay { if showCelebration { CelebrationOverlay { showCelebration = false } } }
 struct CelebrationOverlay: View {
     var message: String? = nil
+    /// An extra line under the cheer (e.g. the vocab lesson's "Play games…").
+    var detail: String? = nil
     var duration: TimeInterval = 2.8
     var onDone: () -> Void
 
@@ -223,6 +225,15 @@ struct CelebrationOverlay: View {
                     .background(Color.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.flame, lineWidth: 2))
                     .shadow(color: Color.flame.opacity(0.35), radius: 16, y: 12)
+
+                if let detail {
+                    Text(detail)
+                        .font(.jakarta(14, 800))
+                        .foregroundStyle(Color.flame)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 16).padding(.vertical, 8)
+                        .background(Color.card, in: Capsule())
+                }
 
                 MascotView(mood: .celebrating, size: .lg, idle: false)
 

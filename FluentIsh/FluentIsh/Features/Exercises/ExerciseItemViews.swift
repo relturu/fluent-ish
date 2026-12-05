@@ -6,11 +6,24 @@
 //  miss, applies a hint when `hintRequest` changes, and calls `onDone`
 //  when the player moves on. A hinted item never counts as a first try.
 //
+//  Each board also reports every answer through `onAnswer` as soon as it
+//  happens (right, wrong, or solved with a hint), with `isFinal` true for
+//  the answer that completes the whole exercise. ExerciseView turns these
+//  into celebrations (docs/plan.md "Celebrations").
+//
 //  Prototype: GamesAndExercises.tsx, Fill in the Blank 1107–1254,
 //  Sentence Builder 1255–1388, Definition Match 1389–1553.
 //
 
 import SwiftUI
+
+/// One answer on an exercise board, for celebrations.
+enum ExerciseAnswer {
+    case right
+    case wrong
+    /// Solved by a hint (or right after a hint): no praise, streak kept.
+    case hinted
+}
 
 // MARK: - Fill in the Blank
 
@@ -20,6 +33,9 @@ struct FillBlankItemView: View {
     let total: Int
     let isLast: Bool
     let hintRequest: Int
+    /// Bumped when the final confetti closes: acts like the Finish button.
+    let finishRequest: Int
+    let onAnswer: (_ answer: ExerciseAnswer, _ isFinal: Bool) -> Void
     let onDone: (_ firstTry: Bool) -> Void
 
     @State private var wrong: Set<String> = []
@@ -59,6 +75,10 @@ struct FillBlankItemView: View {
             guard !solved else { return }
             hinted = true
             solved = true
+            onAnswer(.hinted, isLast)
+        }
+        .onChange(of: finishRequest) {
+            if solved { onDone(wrong.isEmpty && !hinted) }
         }
     }
 
@@ -82,10 +102,12 @@ struct FillBlankItemView: View {
         if option == item.answer {
             Haptics.success()
             withAnimation(.spring(duration: 0.25)) { solved = true }
+            onAnswer(.right, isLast)
         } else {
             Haptics.error()
             wrong.insert(option)
             misses += 1
+            onAnswer(.wrong, false)
         }
     }
 }
@@ -136,6 +158,9 @@ struct SentenceBuilderItemView: View {
     let total: Int
     let isLast: Bool
     let hintRequest: Int
+    /// Bumped when the final confetti closes: acts like the Finish button.
+    let finishRequest: Int
+    let onAnswer: (_ answer: ExerciseAnswer, _ isFinal: Bool) -> Void
     let onDone: (_ firstTry: Bool) -> Void
 
     /// Indices into `tiles`, in the order placed (a word can be on two tiles).
@@ -202,7 +227,13 @@ struct SentenceBuilderItemView: View {
             withAnimation(.spring(duration: 0.25)) {
                 picked = ExerciseRules.hintPlacement(picked: picked, tiles: tiles, answer: item.answer)
             }
-            if ExerciseRules.isCorrectSentence(picked: pickedWords, answer: item.answer) { solved = true }
+            if ExerciseRules.isCorrectSentence(picked: pickedWords, answer: item.answer) {
+                solved = true
+                onAnswer(.hinted, isLast)
+            }
+        }
+        .onChange(of: finishRequest) {
+            if solved { onDone(!missed && !hinted) }
         }
     }
 
@@ -220,10 +251,13 @@ struct SentenceBuilderItemView: View {
         if ExerciseRules.isCorrectSentence(picked: pickedWords, answer: item.answer) {
             Haptics.success()
             withAnimation(.spring(duration: 0.25)) { solved = true }
+            // Finished by hand after a hint placed some words: still neutral.
+            onAnswer(hinted ? .hinted : .right, isLast)
         } else {
             Haptics.error()
             missed = true
             misses += 1
+            onAnswer(.wrong, false)
         }
     }
 }
@@ -233,6 +267,9 @@ struct SentenceBuilderItemView: View {
 struct DefinitionMatchView: View {
     let items: [ExerciseItem]
     let hintRequest: Int
+    /// Bumped when the final confetti closes: acts like the Finish button.
+    let finishRequest: Int
+    let onAnswer: (_ answer: ExerciseAnswer, _ isFinal: Bool) -> Void
     /// First-try result for each pair, in item order.
     let onDone: (_ firstTries: [Bool]) -> Void
 
@@ -288,6 +325,10 @@ struct DefinitionMatchView: View {
             pickedSpanish = nil
             pickedEnglish = nil
             withAnimation(.easeOut(duration: 0.25)) { _ = matched.insert(next) }
+            onAnswer(.hinted, allMatched)
+        }
+        .onChange(of: finishRequest) {
+            if allMatched { onDone(items.indices.map { !notFirstTry.contains($0) }) }
         }
     }
 
@@ -301,10 +342,12 @@ struct DefinitionMatchView: View {
         if spanish == english {
             Haptics.success()
             withAnimation(.easeOut(duration: 0.25)) { _ = matched.insert(spanish) }
+            onAnswer(.right, allMatched)
         } else {
             Haptics.error()
             notFirstTry.insert(spanish)
             misses += 1
+            onAnswer(.wrong, false)
         }
     }
 }
