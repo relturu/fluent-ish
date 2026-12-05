@@ -2,8 +2,8 @@
 //  ProgressTabRulesTests.swift
 //  FluentIshTests
 //
-//  The Progress tab's pure rules: Quest Path shading, day summaries, Player
-//  Stats labels, and the Word Log search, chips and order.
+//  The Progress tab's pure rules: the weekly XP chart, day summaries, Player
+//  Stats labels, and the Word Log search, chips, order and word strength.
 //
 
 import Foundation
@@ -12,10 +12,10 @@ import Testing
 
 // MARK: Helpers
 
-private let today = "2026-11-09"
+private let today = "2026-11-09"   // a Monday
 
 private func log(_ date: String = today, vocab: Bool = false, games: [String: GameStatus] = [:],
-                 exercises: [String] = [], minutes: Int = 0) -> DailyLog {
+                 exercises: [String] = [], minutes: Int = 0, xp: Int = 0) -> DailyLog {
     var log = ProgressRules.emptyLog(date: date, language: "es")
     log.vocabCompleted = vocab
     log.games = games.mapValues {
@@ -24,6 +24,7 @@ private func log(_ date: String = today, vocab: Bool = false, games: [String: Ga
     }
     log.exercisesCompleted = exercises
     log.minutesSpent = minutes
+    log.xpEarned = xp
     return log
 }
 
@@ -43,52 +44,58 @@ private var ademas: WordLogEntry { entry("w_ademas", term: "además", lemma: "ad
 private var cortado: WordLogEntry { entry("w_cortado", term: "el cortado", lemma: "cortado",
                             definition: "espresso cut with warm milk", category: "Café & Dining") }
 
-// MARK: Quest Path
+// MARK: Weekly XP chart
 
-struct QuestPathTests {
-    @Test func emptyDayIsLevelZero() {
-        #expect(ProgressTabRules.activityLevel(nil) == 0)
-        #expect(ProgressTabRules.activityLevel(log()) == 0)
+struct WeeklyChartTests {
+    @Test func weeksStartOnMonday() {
+        #expect(ProgressTabRules.weekStart(of: "2026-11-09") == "2026-11-09")   // Monday
+        #expect(ProgressTabRules.weekStart(of: "2026-11-12") == "2026-11-09")   // Thursday
+        #expect(ProgressTabRules.weekStart(of: "2026-11-15") == "2026-11-09")   // Sunday
+        #expect(ProgressTabRules.weekStart(of: "2026-12-04") == "2026-11-30")   // across a month
+        #expect(ProgressTabRules.weekStart(of: "2027-01-01") == "2026-12-28")   // across a year
     }
 
-    @Test func minutesWithoutFinishingIsLight() {
-        // A game saved halfway: time was spent, nothing finished.
-        #expect(ProgressTabRules.activityLevel(log(games: ["wordCookies": .inProgress], minutes: 3)) == 1)
+    @Test func labelSpansMondayToSunday() {
+        #expect(ProgressTabRules.weekLabel(start: "2026-11-30") == "Nov 30 – Dec 6")
     }
 
-    @Test func eachFinishedActivityDarkensTheSquareUpToThree() {
-        #expect(ProgressTabRules.activityLevel(log(vocab: true)) == 1)
-        #expect(ProgressTabRules.activityLevel(log(vocab: true, games: ["connections": .completed])) == 2)
-        #expect(ProgressTabRules.activityLevel(log(vocab: true, games: ["connections": .completed,
-                                                                       "wordCookies": .completed],
-                                                   exercises: ["e1", "e2"])) == 3)
+    @Test func barsAreMondayToSundayWithXP() {
+        let logs = [log("2026-12-01", xp: 45), log("2026-12-04", vocab: true, xp: 30)]
+        let week = ProgressTabRules.week(start: "2026-11-30", today: "2026-12-04", logs: logs)
+        #expect(week.bars.map(\.weekday) == ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
+        #expect(week.bars.map(\.xp) == [0, 45, 0, 0, 30, 0, 0])
+        #expect(week.totalXP == 75)
+        #expect(week.bars.filter(\.isToday).map(\.weekday) == ["Fri"])
+        #expect(week.bars.filter(\.isFuture).map(\.weekday) == ["Sat", "Sun"])
     }
 
-    @Test func inProgressGamesDontCountAsFinished() {
-        #expect(ProgressTabRules.activityLevel(log(vocab: true, games: ["connections": .inProgress])) == 1)
+    @Test func eightWeeksOldestFirstEndingThisWeek() {
+        let weeks = ProgressTabRules.weeks(today: "2026-12-04", logs: [])
+        #expect(weeks.count == ProgressTabRules.chartWeeks)
+        #expect(weeks.last?.start == "2026-11-30")
+        #expect(weeks.first?.start == "2026-10-12")          // 7 weeks earlier
+        #expect(weeks.allSatisfy { $0.bars.count == 7 && $0.totalXP == 0 })
     }
 
-    @Test func pathIs28DaysEndingToday() {
-        let cells = ProgressTabRules.questCells(today: today, logs: [])
-        #expect(cells.count == 28)
-        #expect(cells.first?.day == 1)
-        #expect(cells.first?.date == "2026-10-13")
-        #expect(cells.last?.date == today)
-        #expect(cells.last?.isToday == true)
-        #expect(cells.filter(\.isToday).count == 1)
+    @Test func loadingEnoughDaysCoversEveryWeek() {
+        // The oldest Monday must be within the logs ProgressModel loads.
+        let oldest = ProgressTabRules.weeks(today: "2026-11-15", logs: []).first!.start   // today is a Sunday
+        let reach = ProgressRules.dayKey(adding: -(ProgressTabRules.chartDays - 1), to: "2026-11-15")!
+        #expect(reach <= oldest)
     }
 
-    @Test func logsLandOnTheirOwnDay() {
-        let logs = [log(today, vocab: true), log("2026-11-01", vocab: true, games: ["connections": .completed])]
-        let cells = ProgressTabRules.questCells(today: today, logs: logs)
-        #expect(cells.last?.level == 1)
-        #expect(cells.first { $0.date == "2026-11-01" }?.level == 2)
-        #expect(cells.first { $0.date == "2026-11-02" }?.level == 0)
+    @Test func logsLandInTheirOwnWeek() {
+        let logs = [log("2026-11-24", xp: 20), log("2026-12-02", xp: 10)]
+        let weeks = ProgressTabRules.weeks(today: "2026-12-04", logs: logs)
+        #expect(weeks[weeks.count - 2].totalXP == 20)
+        #expect(weeks[weeks.count - 1].totalXP == 10)
     }
 
-    @Test func logsOlderThanThePathAreIgnored() {
-        let cells = ProgressTabRules.questCells(today: today, logs: [log("2026-10-01", vocab: true)])
-        #expect(cells.allSatisfy { $0.level == 0 })
+    @Test func quietWeeksKeepAFloorOn50XP() {
+        let quiet = ProgressTabRules.week(start: "2026-11-30", today: "2026-12-04", logs: [log("2026-12-01", xp: 10)])
+        #expect(ProgressTabRules.chartMaxXP(quiet) == 50)
+        let busy = ProgressTabRules.week(start: "2026-11-30", today: "2026-12-04", logs: [log("2026-12-01", xp: 120)])
+        #expect(ProgressTabRules.chartMaxXP(busy) == 120)
     }
 
     @Test func summaryListsWhatWasDone() {
@@ -105,6 +112,13 @@ struct QuestPathTests {
 // MARK: Player Stats
 
 struct PlayerStatsTests {
+    @Test func wordStrengthDots() {
+        #expect(ProgressTabRules.strength(.new) == 0)
+        #expect(ProgressTabRules.strength(.learning) == 1)
+        #expect(ProgressTabRules.strength(.familiar) == 2)
+        #expect(ProgressTabRules.strength(.mastered) == 3)
+    }
+
     @Test func levelLabelShowsWordsAndNextLevel() {
         #expect(ProgressTabRules.levelLabel(ProgressRules.level(forWords: 12)) == "12 / 15 words → Level 3")
         #expect(ProgressTabRules.levelLabel(ProgressRules.level(forWords: 0)) == "0 / 5 words → Level 2")
@@ -112,16 +126,6 @@ struct PlayerStatsTests {
 
     @Test func levelLabelAtTopLevel() {
         #expect(ProgressTabRules.levelLabel(ProgressRules.level(forWords: 80)) == "80 words · Top level")
-    }
-
-    @Test func recallIsADashBeforeAnyReviews() {
-        #expect(ProgressTabRules.recallLabel(reviewsCorrect: 0, reviewsTotal: 0) == "—")
-    }
-
-    @Test func recallIsARoundedPercent() {
-        #expect(ProgressTabRules.recallLabel(reviewsCorrect: 89, reviewsTotal: 100) == "89%")
-        #expect(ProgressTabRules.recallLabel(reviewsCorrect: 2, reviewsTotal: 3) == "67%")
-        #expect(ProgressTabRules.recallLabel(reviewsCorrect: 5, reviewsTotal: 5) == "100%")
     }
 }
 

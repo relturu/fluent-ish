@@ -200,12 +200,12 @@ nonisolated enum DemoData {
     /// the app can't write another user's data, so a demo account shows these
     /// people with made-up XP for the current week instead.
     private struct FakeFriend {
-        let id: String, name: String, initials: String, xp: Int, weeklyBase: Int, streak: Int
+        let id: String, name: String, initials: String, xp: Int, weeklyBase: Int, streak: Int, words: Int
     }
     private static let fakeFriends = [
-        FakeFriend(id: "u_maya", name: "Maya Lin", initials: "ML", xp: 1820, weeklyBase: 385, streak: 21),
-        FakeFriend(id: "u_lucas", name: "Lucas Ferreira", initials: "LF", xp: 640, weeklyBase: 150, streak: 3),
-        FakeFriend(id: "u_elena", name: "Elena Rossi", initials: "ER", xp: 980, weeklyBase: 270, streak: 6),
+        FakeFriend(id: "u_maya", name: "Maya Lin", initials: "ML", xp: 1820, weeklyBase: 385, streak: 21, words: 62),
+        FakeFriend(id: "u_lucas", name: "Lucas Ferreira", initials: "LF", xp: 640, weeklyBase: 150, streak: 3, words: 9),
+        FakeFriend(id: "u_elena", name: "Elena Rossi", initials: "ER", xp: 980, weeklyBase: 270, streak: 6, words: 22),
     ]
 
     /// Weekly XP varies by up to ±30 around each friend's base, from the week
@@ -221,12 +221,13 @@ nonisolated enum DemoData {
         let divisor = language == .spanish ? 1 : 3
         return fakeFriends.map { friend in
             let xp = friend.xp / divisor
+            let words = friend.words / divisor
             return LeaderboardEntry(userId: friend.id, progress: LanguageProgress(
-                language: language.rawValue, level: ProgressRules.level(forWords: xp / 4).name, xp: xp,
+                language: language.rawValue, level: ProgressRules.level(forWords: words).name, xp: xp,
                 weeklyXP: fakeWeeklyXP(base: friend.weeklyBase / divisor, friendId: friend.id, weekId: weekId),
                 weekId: weekId, currentStreak: friend.streak / divisor, longestStreak: friend.streak / divisor,
-                lastActiveDate: "", wordsLearned: xp / 4, reviewsCorrect: 0, reviewsTotal: 0,
-                displayName: friend.name, avatarInitials: friend.initials))
+                lastActiveDate: "", wordsLearned: words, reviewsCorrect: 0, reviewsTotal: 0,
+                displayName: friend.name, avatarInitials: friend.initials, bestWords: words))
         }
     }
 

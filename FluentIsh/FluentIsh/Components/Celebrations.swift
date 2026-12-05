@@ -9,14 +9,14 @@
 //      @State private var celebrations = Celebrations()
 //      …
 //      celebrations.correct()              // a word, a group, a pair…
-//      celebrations.wrong()                // resets the streak, soft "bloop"
+//      celebrations.wrong()                // resets the combo, soft "bloop"
 //      celebrations.finish(perfect: true)  // confetti + dancing Churro
 //      …
 //      .celebrations(celebrations)
 //
 //  Level 1 and 2 show a praise pop-up (learning language big, English small)
 //  with a chime. Level 3 uses CelebrationOverlay (ConfettiView.swift).
-//  The rules (streak of 3, which word) are in Services/CelebrationRules.swift.
+//  The rules (combo of 3, which word) are in Services/CelebrationRules.swift.
 //
 //  Sounds are made in code (short sine tones), so there are no audio files
 //  to license. `CelebrationSounds.isOn` turns all of it off (the "Sound
@@ -37,12 +37,14 @@ final class Celebrations {
         let celebration: Celebration
         /// An extra line under the finish's praise, if any.
         var detail: String? = nil
+        /// Right answers in a row when it was shown ("COMBO ×3" on a combo).
+        var inARow = 0
     }
 
     /// How long the level 1 / 2 pop-ups and the finish stay on screen.
     /// Long enough to read on a slow simulator too.
     static let correctSeconds = 1.5
-    static let streakSeconds = 1.8
+    static let comboSeconds = 1.8
     static let finishSeconds = 3.8
 
     /// The level 1 or 2 pop-up on screen, nil once it has gone. It must be
@@ -56,15 +58,16 @@ final class Celebrations {
 
     /// Starts at a random point in the word lists, so games don't all open
     /// with the same praise.
-    @ObservationIgnored private var streak = CelebrationStreak(start: Int.random(in: 0..<100))
+    @ObservationIgnored private var combo = CelebrationCombo(start: Int.random(in: 0..<100))
     @ObservationIgnored private var nextID = 0
 
     func correct() {
-        popup = Shown(id: newID(), celebration: streak.correct())
+        let celebration = combo.correct()
+        popup = Shown(id: newID(), celebration: celebration, inARow: combo.inARow)
     }
 
     func wrong() {
-        streak.wrong()
+        combo.wrong()
         misses += 1
     }
 
@@ -126,7 +129,7 @@ private struct CelebrationsModifier: ViewModifier {
                 if let popup = celebrations.popup {
                     GeometryReader { proxy in
                         PraisePopup(praise: popup.celebration.praise(in: language),
-                                    isStreak: popup.celebration.isStreak) {
+                                    isCombo: popup.celebration.isCombo, inARow: popup.inARow) {
                             celebrations.popupDone(popup.id)
                         }
                         .id(popup.id)       // a new pop-up starts its animation again
@@ -147,7 +150,7 @@ private struct CelebrationsModifier: ViewModifier {
             }
             .onChange(of: celebrations.popup) { _, shown in
                 guard let shown else { return }
-                CelebrationSounds.play(shown.celebration.isStreak ? .streak : .correct)
+                CelebrationSounds.play(shown.celebration.isCombo ? .combo : .correct)
             }
             .onChange(of: celebrations.finale) { _, shown in
                 guard shown != nil else { return }
@@ -157,27 +160,29 @@ private struct CelebrationsModifier: ViewModifier {
                 CelebrationSounds.play(.miss)
             }
             .task { CelebrationSounds.prepare() }
-            // A stronger tap for a streak (the games already tap on each answer).
+            // A stronger tap for a combo (the games already tap on each answer).
             .sensoryFeedback(.impact(weight: .heavy), trigger: celebrations.popup) { _, shown in
-                shown?.celebration.isStreak ?? false
+                shown?.celebration.isCombo ?? false
             }
     }
 }
 
 private extension Celebration {
-    var isStreak: Bool {
-        if case .streak = self { true } else { false }
+    var isCombo: Bool {
+        if case .combo = self { true } else { false }
     }
 }
 
 // MARK: - Praise pop-up
 
 /// The level 1 / 2 pop-up: the word pops in, holds, then floats up and fades.
-/// A streak is bigger and yellow, with sparkles. With Reduce Motion it only
+/// A combo is bigger and yellow, with sparkles. With Reduce Motion it only
 /// fades. Hidden from VoiceOver: it's brief, and the chime marks the answer.
 struct PraisePopup: View {
     let praise: Praise
-    var isStreak = false
+    var isCombo = false
+    /// Shown as "COMBO ×3" above a combo's word.
+    var inARow = 0
     /// Called once it has faded out.
     var onDone: () -> Void = {}
 
@@ -189,24 +194,30 @@ struct PraisePopup: View {
     var body: some View {
         let shape = Capsule()
         HStack(spacing: 8) {
-            if isStreak { sparkle }
+            if isCombo { sparkle }
             VStack(spacing: 1) {
+                if isCombo && inARow > 0 {
+                    Text("COMBO ×\(inARow)")
+                        .font(.jakarta(11, 800))
+                        .tracking(1)
+                        .foregroundStyle(Color.flame)
+                }
                 Text(praise.text)
-                    .font(.fraunces(isStreak ? 30 : 24, 700))
-                    .foregroundStyle(isStreak ? Color.indigo : Color.ink)
+                    .font(.fraunces(isCombo ? 30 : 24, 700))
+                    .foregroundStyle(isCombo ? Color.indigo : Color.ink)
                 Text(praise.en)
-                    .font(.jakarta(isStreak ? 13 : 12, 700))
-                    .foregroundStyle(isStreak ? Color.indigo.opacity(0.7) : Color.inkMuted)
+                    .font(.jakarta(isCombo ? 13 : 12, 700))
+                    .foregroundStyle(isCombo ? Color.indigo.opacity(0.7) : Color.inkMuted)
             }
-            if isStreak { sparkle }
+            if isCombo { sparkle }
         }
         .lineLimit(1)
         .fixedSize()
-        .padding(.horizontal, isStreak ? 24 : 20)
-        .padding(.vertical, isStreak ? 12 : 9)
-        .background(isStreak ? Color.sunny : Color.card, in: shape)
-        .overlay(shape.strokeBorder(isStreak ? Color.sunnyEdge : Color.flame, lineWidth: 2))
-        .shadow(color: (isStreak ? Color.sunny : Color.flame).opacity(0.35), radius: 14, y: 8)
+        .padding(.horizontal, isCombo ? 24 : 20)
+        .padding(.vertical, isCombo ? 12 : 9)
+        .background(isCombo ? Color.sunny : Color.card, in: shape)
+        .overlay(shape.strokeBorder(isCombo ? Color.sunnyEdge : Color.flame, lineWidth: 2))
+        .shadow(color: (isCombo ? Color.sunny : Color.flame).opacity(0.35), radius: 14, y: 8)
         .scaleEffect(reduceMotion ? 1 : scale)
         .offset(y: reduceMotion ? 0 : offset)
         .opacity(stage == .shown ? 1 : 0)
@@ -215,7 +226,7 @@ struct PraisePopup: View {
             withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.32, dampingFraction: 0.55)) {
                 stage = .shown
             }
-            try? await Task.sleep(for: .seconds(isStreak ? Celebrations.streakSeconds : Celebrations.correctSeconds))
+            try? await Task.sleep(for: .seconds(isCombo ? Celebrations.comboSeconds : Celebrations.correctSeconds))
             // Removed with the screen (e.g. cleared for the next question):
             // nothing left to do.
             guard !Task.isCancelled else { return }
@@ -260,7 +271,7 @@ enum CelebrationSounds {
 
     enum Cue: CaseIterable {
         case correct   // two rising notes
-        case streak    // three quick rising notes
+        case combo    // three quick rising notes
         case finish    // an arpeggio up to a held chord
         case miss      // two soft falling notes
     }
@@ -333,7 +344,7 @@ enum CelebrationSounds {
         switch cue {
         case .correct:
             ([Note(hz: 784, at: 0, length: 0.18), Note(hz: 1046.5, at: 0.08, length: 0.3)], 0.22)
-        case .streak:
+        case .combo:
             ([Note(hz: 1046.5, at: 0, length: 0.2), Note(hz: 1318.5, at: 0.07, length: 0.22),
               Note(hz: 1568, at: 0.14, length: 0.4)], 0.22)
         case .finish:
@@ -407,7 +418,7 @@ struct ChurroPeek: View {
 // MARK: - Previews
 
 /// Tap the buttons to try every level. "Correct" three times in a row
-/// gives a streak; "Wrong" starts the count again.
+/// gives a combo; "Wrong" starts the count again.
 private struct CelebrationsDemo: View {
     @State private var celebrations = Celebrations()
 
@@ -435,9 +446,9 @@ private struct CelebrationsDemo: View {
 #Preview("Pop-ups") {
     VStack(spacing: 40) {
         PraisePopup(praise: Celebration.correct(0).praise(in: .spanish))
-        PraisePopup(praise: Celebration.streak(1).praise(in: .spanish), isStreak: true)
+        PraisePopup(praise: Celebration.combo(1).praise(in: .spanish), isCombo: true, inARow: 3)
         PraisePopup(praise: Celebration.correct(2).praise(in: .french))
-        PraisePopup(praise: Celebration.streak(0).praise(in: .portuguese), isStreak: true)
+        PraisePopup(praise: Celebration.combo(0).praise(in: .portuguese), isCombo: true, inARow: 3)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(Color.canvas)
@@ -453,7 +464,7 @@ private struct ChurroPeekDemo: View {
             Button("Peek") { peeks += 1 }
                 .buttonStyle(.tactile(.primary))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-            ChurroPeek(praise: Celebration.streak(peeks).praise(in: .spanish), trigger: peeks)
+            ChurroPeek(praise: Celebration.combo(peeks).praise(in: .spanish), trigger: peeks)
                 .padding(.trailing, 12)
         }
         .clipped()

@@ -53,10 +53,6 @@ struct LanguageProgress: nonisolated Codable, Identifiable {   // users/{uid}/pr
     /// never drops when a wrong answer demotes a word. Optional so docs
     /// written before Dec 4 still decode (falls back to `wordsLearned`).
     var bestWords: Int? = nil
-
-    var recallRate: Double {          // 89% on Progress
-        reviewsTotal == 0 ? 0 : Double(reviewsCorrect) / Double(reviewsTotal)
-    }
 }
 
 enum WordStatus: String, nonisolated Codable { case new, learning, familiar, mastered }

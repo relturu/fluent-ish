@@ -13,19 +13,19 @@
   },
   "users/u_sofia/progress/es": {
     "language": "es",
-    "level": "6",
+    "level": "4",
     "xp": 1245,
     "weeklyXP": 310,
     "weekId": "2026-W43",
     "currentStreak": 14,
     "longestStreak": 14,
     "lastActiveDate": "2026-10-24",
-    "wordsLearned": 312,
+    "wordsLearned": 40,
     "reviewsCorrect": 1780,
     "reviewsTotal": 2000,
     "displayName": "Sofía Martínez",
     "avatarInitials": "SM",
-    "bestWords": 312
+    "bestWords": 40
   },
   "users/u_sofia/wordProgress/w_sobremesa": {
     "wordId": "w_sobremesa",

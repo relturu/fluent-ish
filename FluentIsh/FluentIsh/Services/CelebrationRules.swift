@@ -7,9 +7,9 @@
 //
 //  Three levels:
 //    1. correct: every right answer gets a short praise word
-//    2. streak:  every 3rd right answer in a row gets a stronger word
+//    2. combo:  every 3rd right answer in a row gets a stronger word
 //    3. finish:  the activity is done; confetti and dancing Churro
-//  A wrong answer resets the streak.
+//  A wrong answer resets the combo.
 //
 //  Praise is in the language being learned, with the English underneath.
 //  The words rotate in order, so the same game always says the same things.
@@ -22,38 +22,38 @@ import Foundation
 /// plus the game's random starting point.
 nonisolated enum Celebration: Equatable {
     case correct(Int)
-    case streak(Int)
+    case combo(Int)
     case finish(perfect: Bool)
 }
 
 /// Counts right answers in a row for one game.
-nonisolated struct CelebrationStreak: Equatable {
-    /// Right answers in a row that make a streak (then 6, 9…).
+nonisolated struct CelebrationCombo: Equatable {
+    /// Right answers in a row that make a combo (then 6, 9…).
     static let length = 3
 
     private(set) var inARow = 0
     private var corrects: Int
-    private var streaks: Int
+    private var combos: Int
 
     /// `start` is where this game begins in the word lists, so every game
     /// doesn't open with the same word. 0 in tests; random in the app.
     init(start: Int = 0) {
         corrects = start
-        streaks = start
+        combos = start
     }
 
-    /// A right answer: a streak on every 3rd in a row, otherwise level 1.
+    /// A right answer: a combo on every 3rd in a row, otherwise level 1.
     mutating func correct() -> Celebration {
         inARow += 1
         if inARow.isMultiple(of: Self.length) {
-            streaks += 1
-            return .streak(streaks - 1)
+            combos += 1
+            return .combo(combos - 1)
         }
         corrects += 1
         return .correct(corrects - 1)
     }
 
-    /// A wrong answer: the streak starts again.
+    /// A wrong answer: the combo starts again.
     mutating func wrong() {
         inARow = 0
     }
@@ -70,7 +70,7 @@ extension Celebration {
     func praise(in language: LearningLanguage) -> Praise {
         switch self {
         case .correct(let n): Self.pick(Self.correctWords(language), n)
-        case .streak(let n): Self.pick(Self.streakWords(language), n)
+        case .combo(let n): Self.pick(Self.comboWords(language), n)
         case .finish(let perfect): perfect ? Self.perfectWord(language) : Self.finishWord(language)
         }
     }
@@ -83,7 +83,7 @@ extension Celebration {
     // neutral between Spain and Latin America; Portuguese is Brazilian (the
     // app's pt voice). Same English for every language, same order.
     // Reworked Dec 1 (Sai): correct words are about the answer (1–3 words, so
-    // they're said before the pop-up fades); "keep it up" moved to streaks.
+    // they're said before the pop-up fades); "keep it up" moved to combos.
 
     private static func correctWords(_ language: LearningLanguage) -> [Praise] {
         let words: [String] = switch language {
@@ -101,19 +101,19 @@ extension Celebration {
         return zip(words, english).map { Praise(text: $0, en: $1) }
     }
 
-    private static func streakWords(_ language: LearningLanguage) -> [Praise] {
+    private static func comboWords(_ language: LearningLanguage) -> [Praise] {
         let words: [String] = switch language {
         case .spanish: ["¡Genial!", "¡Increíble!", "¡Excelente!", "¡Fantástico!",
-                        "¡Sigue así!", "¡Qué racha!"]
+                        "¡Sigue así!", "¡Qué combo!"]
         case .french: ["Génial !", "Incroyable !", "Excellent !", "Fantastique !",
-                       "Continue comme ça !", "Quelle série !"]
+                       "Continue comme ça !", "Quel combo !"]
         case .italian: ["Grande!", "Incredibile!", "Eccellente!", "Fantastico!",
-                        "Continua così!", "Che serie!"]
+                        "Continua così!", "Che combo!"]
         case .portuguese: ["Ótimo!", "Incrível!", "Excelente!", "Fantástico!",
-                           "Continue assim!", "Que sequência!"]
+                           "Continue assim!", "Que combo!"]
         }
         let english = ["Great!", "Amazing!", "Excellent!", "Fantastic!",
-                       "Keep it up!", "What a streak!"]
+                       "Keep it up!", "What a combo!"]
         return zip(words, english).map { Praise(text: $0, en: $1) }
     }
 

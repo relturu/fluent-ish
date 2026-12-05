@@ -62,6 +62,8 @@ struct ConnectionsView: View {
     @State private var showInstructions = false
     @State private var message = ""
     @State private var saveError: String?
+    /// What finishing saved, for the "+30 XP · 2 new words" line.
+    @State private var outcome: ActivityOutcome?
 
     // Encouragement toast (wrong guesses)
     @State private var toast: String?
@@ -631,12 +633,13 @@ struct ConnectionsView: View {
             : []
 
         do {
-            try await appState.record(
+            let saved = try await appState.record(
                 .game(key: "connections", result: result),
                 minutes: model.minutesElapsed,
                 words: words
             )
             if sendWords { wordsSent = true }
+            if status == .completed { outcome = saved }
         } catch {
             saveError = "Couldn't save your progress. Please try again."
         }
@@ -678,6 +681,8 @@ struct ConnectionsView: View {
                         .foregroundStyle(Color.inkMuted)
                 }
             }
+
+            GainLine(outcome: outcome)
 
             Button("Done") {
                 dismiss()

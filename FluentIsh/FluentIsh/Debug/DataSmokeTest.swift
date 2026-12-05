@@ -49,7 +49,7 @@ enum DataSmokeTest {
         }
         await check("LanguageProgress") {
             let progress = try await db.document("users/\(uid)/progress/es").getDocument(as: LanguageProgress.self)
-            return "\(progress.level), \(progress.xp) XP, recall \(Int(progress.recallRate * 100))%"
+            return "Level \(progress.level), \(progress.wordsLearned) words, \(progress.xp) XP"
         }
         await check("WordProgress (due-review query, needs index)") {
             let snap = try await db.collection("users/\(uid)/wordProgress")

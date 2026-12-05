@@ -2,9 +2,9 @@
 //  ProgressTabRules.swift
 //  FluentIsh
 //
-//  The pure logic behind the Progress tab: how dark each Quest Path square
-//  is, the summary line for a day, the Word Log search and category chips,
-//  and the text in Player Stats. No UI and no Firebase, so every rule is
+//  The pure logic behind the Progress tab: the weekly XP chart, the summary
+//  line for a day, the Word Log search, chips and word strength, and the
+//  level text in Player Stats. No UI and no Firebase, so every rule is
 //  unit tested (FluentIshTests/ProgressTabRulesTests.swift).
 //
 //  `nonisolated` for the same reason as ProgressRules: the project defaults
@@ -13,15 +13,26 @@
 
 import Foundation
 
-/// One square on the Quest Path: a calendar day, oldest (day 1) to today (day 28).
-nonisolated struct QuestCell: Identifiable {
-    let day: Int              // 1…28, position on the path
-    let date: String          // "2026-11-09"
-    let level: Int            // 0 none · 1 light · 2 medium · 3 high
+/// One bar on the weekly XP chart: a calendar day and the XP earned on it.
+nonisolated struct DayBar: Identifiable {
+    let date: String          // "2026-12-01"
+    let weekday: String       // "Mon" … "Sun"
+    let xp: Int               // dailyLog.xpEarned, 0 when there's no log
     let isToday: Bool
+    let isFuture: Bool        // later this week: drawn empty
     let log: DailyLog?
 
-    var id: Int { day }
+    var id: String { date }
+}
+
+/// One page of the chart: Monday to Sunday.
+nonisolated struct WeekChart: Identifiable {
+    let start: String         // the Monday, "2026-11-30"
+    let label: String         // "Nov 30 – Dec 6"
+    let bars: [DayBar]        // 7, Monday first
+
+    var id: String { start }
+    var totalXP: Int { bars.reduce(0) { $0 + $1.xp } }
 }
 
 /// One row in the Word Log: the word's content plus how well the user knows it.
@@ -34,31 +45,61 @@ nonisolated struct WordLogEntry: Identifiable {
 
 nonisolated enum ProgressTabRules {
 
-    // MARK: Quest Path
+    // MARK: Weekly XP chart
 
-    static let questLength = 28
+    /// How many weeks you can swipe back through (this week included).
+    static let chartWeeks = 8
+    /// Days of logs to load so every chart week is complete.
+    static let chartDays = chartWeeks * 7
 
-    /// How dark a day's square is, from what that day's dailyLog says was
-    /// finished: the vocab lesson, each completed game and each exercise
-    /// count as one activity. 0 → empty, 1 → light, 2 → medium, 3+ → full.
-    /// A day with only time logged (a game saved halfway) still shows light.
-    static func activityLevel(_ log: DailyLog?) -> Int {
-        guard let log else { return 0 }
-        let finished = (log.vocabCompleted ? 1 : 0) + gamesCompleted(log) + log.exercisesCompleted.count
-        if finished == 0 { return log.minutesSpent > 0 ? 1 : 0 }
-        return min(finished, 3)
+    static let weekdayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+    /// The Monday of the week `day` is in (ISO weeks start on Monday, like `weekId`).
+    static func weekStart(of day: String, calendar: Calendar = .current) -> String {
+        guard let date = ProgressRules.date(fromKey: day, calendar: calendar) else { return day }
+        let weekday = calendar.component(.weekday, from: date)     // 1 Sun … 7 Sat
+        let sinceMonday = (weekday + 5) % 7
+        return ProgressRules.dayKey(adding: -sinceMonday, to: day, calendar: calendar) ?? day
     }
 
-    /// The last `length` days, oldest first, so today is always the last
-    /// square (★ 28). `logs` is what `service.recentLogs` returns.
-    static func questCells(today: String, logs: [DailyLog], length: Int = questLength) -> [QuestCell] {
+    /// "Nov 30 – Dec 6". English month names, so tests don't depend on the device language.
+    static func weekLabel(start: String, calendar: Calendar = .current) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.dateFormat = "MMM d"
+        guard let first = ProgressRules.date(fromKey: start, calendar: calendar),
+              let last = calendar.date(byAdding: .day, value: 6, to: first) else { return start }
+        return "\(formatter.string(from: first)) – \(formatter.string(from: last))"
+    }
+
+    /// One week's bars. Days after today have no XP yet and are marked future.
+    static func week(start: String, today: String, logs: [DailyLog], calendar: Calendar = .current) -> WeekChart {
         let byDate = Dictionary(logs.map { ($0.date, $0) }, uniquingKeysWith: { first, _ in first })
-        return (0..<length).map { index in
-            let date = ProgressRules.dayKey(adding: index - (length - 1), to: today) ?? today
+        let bars = (0..<7).map { index -> DayBar in
+            let date = ProgressRules.dayKey(adding: index, to: start, calendar: calendar) ?? start
             let log = byDate[date]
-            return QuestCell(day: index + 1, date: date, level: activityLevel(log),
-                             isToday: index == length - 1, log: log)
+            return DayBar(date: date, weekday: weekdayNames[index], xp: max(0, log?.xpEarned ?? 0),
+                          isToday: date == today, isFuture: date > today, log: log)
         }
+        return WeekChart(start: start, label: weekLabel(start: start, calendar: calendar), bars: bars)
+    }
+
+    /// The last `count` weeks, oldest first, so the current week is the last page.
+    static func weeks(today: String, logs: [DailyLog], count: Int = chartWeeks,
+                      calendar: Calendar = .current) -> [WeekChart] {
+        let thisMonday = weekStart(of: today, calendar: calendar)
+        return (0..<count).reversed().map { back in
+            let start = ProgressRules.dayKey(adding: -7 * back, to: thisMonday, calendar: calendar) ?? thisMonday
+            return week(start: start, today: today, logs: logs, calendar: calendar)
+        }
+    }
+
+    /// Top of the chart's y axis: the week's best day, but at least 50 XP so
+    /// an empty or quiet week doesn't stretch tiny bars to full height.
+    static func chartMaxXP(_ week: WeekChart) -> Int {
+        max(50, week.bars.map(\.xp).max() ?? 0)
     }
 
     /// Same count as `DailyLog.gamesCompleted`, written out here because that
@@ -90,13 +131,11 @@ nonisolated enum ProgressTabRules {
         return "\(level.words) / \(nextFloor) words → Level \(nextName)"
     }
 
-    /// "89%", or "—" before any word has been reviewed (plan.md: recall only
-    /// counts words seen before, so a new user has nothing to show yet).
-    static func recallLabel(reviewsCorrect: Int, reviewsTotal: Int) -> String {
-        guard reviewsTotal > 0 else { return "—" }
-        let percent = (Double(reviewsCorrect) / Double(reviewsTotal) * 100).rounded()
-        return "\(Int(percent))%"
-    }
+    // MARK: Word strength
+
+    /// How many of the three Word Log dots are filled: learning 1,
+    /// familiar 2, mastered 3 (a word that is only "new" shows 0).
+    static func strength(_ status: WordStatus) -> Int { ProgressRules.rank(status) }
 
     // MARK: Word Log
 

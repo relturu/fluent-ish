@@ -91,7 +91,7 @@ The UI is rebuilt in SwiftUI from the Google AI Studio prototype (React/Vite, ke
 | Word Cookies (replaced Word Guess, Nov 28) | Sai | Done. See "Word Cookies" and "Word Guess removal" below |
 | Mini Crossword | Jessica (V2, by Nov 20) | Today shows the grid with a "Soon" pill. `GameRules.blackSquares` exists; `filledCells` format not decided |
 | Exercises (easy mode) | Arielle (Sprint 2 content) | Done (step 11). Medium/hard content: Sai in V2 |
-| Progress tab | Sai | Built (`Features/Progress/`): Player Stats from live `progress`, Quest Path from the last 28 `dailyLog`s (shade = activities finished that day, capped at 3) + `quests/es_28day`, Word Log from `allWordProgress` + `words` with search and category chips. Rules in `ProgressTabRules`, tested |
+| Progress tab | Sai | Built (`Features/Progress/`): Player Stats from live `progress`, Quest Path from the last 28 `dailyLog`s (shade = activities finished that day, capped at 3) + `quests/es_28day` _(Dec 4: replaced by a weekly XP chart, see "Progress simplification")_, Word Log from `allWordProgress` + `words` with search and category chips. Rules in `ProgressTabRules`, tested |
 | Friends tab | Sean | V1 leaderboard, daily prompt responses, friend feed and likes are implemented; friend discovery/management remains V2. |
 | Settings tab | Jessica | Must not call `createProfile` for "replay onboarding" |
 | Polish (dark mode Churro outline, minutes tracking, date change at midnight) | V2 (see below) | |
@@ -274,14 +274,14 @@ Sounds, praise and confetti for every game and exercise, branch `animations`. Pr
 | Level | When | What happens | Confetti | Churro |
 |---|---|---|---|---|
 | 1. Correct | Every right answer | Pop-up praise word (e.g. **¡Bien!** / Good!), two-note chime | No | No |
-| 2. Streak | Every 3rd right answer in a row (3, 6, 9…) | Bigger yellow pop-up (**¡Genial!**, **¡Increíble!**…), three-note chime, heavy haptic | No | No (peek only if approved, see below) |
+| 2. Combo _(was "Streak" until Dec 4)_ | Every 3rd right answer in a row (3, 6, 9…) | Bigger yellow pop-up with **COMBO ×3** above the word (**¡Genial!**, **¡Increíble!**…), three-note chime, heavy haptic | No | No (peek only if approved, see below) |
 | 3. Finish | The activity is done | `CelebrationOverlay`: confetti, dancing Churro, **¡Lo lograste!** (or **¡Perfecto!** for a perfect run), arpeggio | Yes | Dancing |
 
-- **Wrong answer:** soft two-note "bloop", and the streak starts again. The game keeps its own shake. Nothing negative is said.
+- **Wrong answer:** soft two-note "bloop", and the combo starts again. The game keeps its own shake. Nothing negative is said.
 - **What counts as one answer:** a word (Word Cookies, Mini Crossword across/down word), a group (Connections), a pair (Definition Match), an item (Fill in the Blank, Sentence Builder). The last answer of an activity gets level 3 instead of level 1/2.
-- **Hints are neutral:** an answer solved with a hint gets no praise and doesn't reset the streak (Word Cookies: a word with a hint letter; Connections: a group whose hint was opened, or auto-solved; Exercises: a hinted item or pair). If it's the last answer, the activity still finishes, just not as perfect.
+- **Hints are neutral:** an answer solved with a hint gets no praise and doesn't reset the combo (Word Cookies: a word with a hint letter; Connections: a group whose hint was opened, or auto-solved; Exercises: a hinted item or pair). If it's the last answer, the activity still finishes, just not as perfect.
 - **Perfect:** Word Cookies = no hints. Mini Crossword = no hints. Connections = no mistakes and no hints. Exercises = every answer right first try, no hints. Losing Connections gets no confetti.
-- **How often:** confetti and the dancing Churro once per activity; streaks 0–2 times.
+- **How often:** confetti and the dancing Churro once per activity; combos 0–2 times.
 
 | Activity | Level 1 | Level 2 max | Level 3 |
 |---|---|---|---|
@@ -292,21 +292,21 @@ Sounds, praise and confetti for every game and exercise, branch `animations`. Pr
 | Fill in the Blank / Sentence Builder | 3 / 4 / 5 items | 0–1 | 1 |
 | Daily Vocab | none (a lesson, not a quiz) | none | 1 |
 
-**Praise words** (`Services/CelebrationRules.swift`). They rotate in order, starting at a random point each game so games don't all open with the same word. Reworked Dec 1: correct words are short (1–3 words) and about the answer, so they're said before the pop-up fades; "keep it up" belongs to streaks; "you've got this"-style lines were dropped because after a right answer they sound like doubt.
+**Praise words** (`Services/CelebrationRules.swift`). They rotate in order, starting at a random point each game so games don't all open with the same word. Reworked Dec 1: correct words are short (1–3 words) and about the answer, so they're said before the pop-up fades; "keep it up" belongs to combos; "you've got this"-style lines were dropped because after a right answer they sound like doubt.
 
-| | Correct (7) | Streak (6) | Finish | Perfect |
+| | Correct (7) | Combo (6) | Finish | Perfect |
 |---|---|---|---|---|
-| en | Good! · Very good! · Correct! · Exactly! · That's it! · Well done! · That's the way! | Great! · Amazing! · Excellent! · Fantastic! · Keep it up! · What a streak! | You did it! | Perfect! |
-| es | ¡Bien! · ¡Muy bien! · ¡Correcto! · ¡Exacto! · ¡Eso es! · ¡Bien hecho! · ¡Así se hace! | ¡Genial! · ¡Increíble! · ¡Excelente! · ¡Fantástico! · ¡Sigue así! · ¡Qué racha! | ¡Lo lograste! | ¡Perfecto! |
-| fr | Bien ! · Très bien ! · C'est juste ! · Exactement ! · C'est ça ! · Bien joué ! · Voilà ! | Génial ! · Incroyable ! · Excellent ! · Fantastique ! · Continue comme ça ! · Quelle série ! | Tu as réussi ! | Parfait ! |
-| it | Bene! · Molto bene! · Giusto! · Esatto! · Proprio così! · Ben fatto! · Così si fa! | Grande! · Incredibile! · Eccellente! · Fantastico! · Continua così! · Che serie! | Ce l'hai fatta! | Perfetto! |
-| pt | Boa! · Muito bem! · Correto! · Exato! · Isso mesmo! · Mandou bem! · É isso aí! | Ótimo! · Incrível! · Excelente! · Fantástico! · Continue assim! · Que sequência! | Você conseguiu! | Perfeito! |
+| en | Good! · Very good! · Correct! · Exactly! · That's it! · Well done! · That's the way! | Great! · Amazing! · Excellent! · Fantastic! · Keep it up! · What a combo! | You did it! | Perfect! |
+| es | ¡Bien! · ¡Muy bien! · ¡Correcto! · ¡Exacto! · ¡Eso es! · ¡Bien hecho! · ¡Así se hace! | ¡Genial! · ¡Increíble! · ¡Excelente! · ¡Fantástico! · ¡Sigue así! · ¡Qué combo! | ¡Lo lograste! | ¡Perfecto! |
+| fr | Bien ! · Très bien ! · C'est juste ! · Exactement ! · C'est ça ! · Bien joué ! · Voilà ! | Génial ! · Incroyable ! · Excellent ! · Fantastique ! · Continue comme ça ! · Quel combo ! | Tu as réussi ! | Parfait ! |
+| it | Bene! · Molto bene! · Giusto! · Esatto! · Proprio così! · Ben fatto! · Così si fa! | Grande! · Incredibile! · Eccellente! · Fantastico! · Continua così! · Che combo! | Ce l'hai fatta! | Perfetto! |
+| pt | Boa! · Muito bem! · Correto! · Exato! · Isso mesmo! · Mandou bem! · É isso aí! | Ótimo! · Incrível! · Excelente! · Fantástico! · Continue assim! · Que combo! | Você conseguiu! | Perfeito! |
 
 **Exercises, end:** the confetti plays on the final answer. When it closes (Continue, a tap, or after 3.8s), the exercise saves and the recap opens, the same as tapping Finish (`finishRequest`).
 
 **Sound:** tones are made in code (no audio files, nothing to license). Chimes only: the praise word used to be read aloud, but that was removed Dec 4 (the pop-up stays hidden from VoiceOver; the chime marks the answer). The audio session is set to `.ambient` only if nobody has chosen a category yet, so it mixes with the user's music; the "Sound in silent mode" item can still set `.playback`. **Mute:** everything checks `UserDefaults` `soundEffectsOn` (missing = on), set by the "Sound Effects" switch in Settings › Preferences. DEBUG: `-soundEffectsOn NO`.
 
-**How long:** level 1 pop-ups stay 1.5s, streaks 1.8s, the finish 3.8s (`Celebrations.correctSeconds` etc.; lengthened Dec 1 because they were easy to miss on a slow simulator). The audio engine and tones are prepared when a screen opens, so the first sound doesn't freeze the screen. A pop-up only belongs to its own answer: it's cleared once it fades, and moving to the next exercise question clears it straight away, so it never comes back on the next question.
+**How long:** level 1 pop-ups stay 1.5s, combos 1.8s, the finish 3.8s (`Celebrations.correctSeconds` etc.; lengthened Dec 1 because they were easy to miss on a slow simulator). The audio engine and tones are prepared when a screen opens, so the first sound doesn't freeze the screen. A pop-up only belongs to its own answer: it's cleared once it fades, and moving to the next exercise question clears it straight away, so it never comes back on the next question.
 
 **End screens:** Churro is the proud pose with `MascotView(lively: true)`: his head shakes side to side and his eyes glance left and right, on a loop. With Reduce Motion on he stays still. Used on the exercise recap, the Word Cookies end card and the vocab Session Review.
 
@@ -323,7 +323,7 @@ celebrations.finish(perfect: …)      // the activity is done
 
 **Steps:**
 - [x] 1. This section.
-- [x] 2. Rules: `CelebrationStreak`, `Celebration.praise(in:)`. 7 tests in `CelebrationRulesTests.swift` (279/279 pass, Dec 1).
+- [x] 2. Rules: `CelebrationStreak` (renamed `CelebrationCombo` Dec 4), `Celebration.praise(in:)`. 7 tests in `CelebrationRulesTests.swift` (279/279 pass, Dec 1).
 - [x] 3. Sounds: `CelebrationSounds` with the `soundEffectsOn` flag.
 - [x] 4. Level 1/2 pop-up (`PraisePopup`), previews "Try it" and "Pop-ups".
 - [x] 5. Churro peek: `ChurroPeek`, **preview only** ("Churro peek"). Not used in any game until Sai approves it.
@@ -345,19 +345,19 @@ Users saw too many numbers (XP, CEFR level, weekly XP, streak, words, recall %, 
 - **Levels are numbers based on words you know** (familiar + mastered): Level 1 0 · 2 5 · 3 15 · 4 30 · 5 50 · 6 75 (`ProgressRules.levelFloors`, sized for the 83 Spanish words). XP no longer changes the level; it fills the daily chart and the weekly leaderboard.
 - **A level never drops.** New optional field `progress.bestWords` = the highest `wordsLearned` reached; the level uses `max(bestWords, wordsLearned)`. `progress.level` now stores the number as text (`"3"`).
 - **Onboarding has no level question** (6 steps). Everyone starts at Level 1, 0 XP.
-- **Quest Path → weekly XP bar chart** (Mon–Sun, swipe between weeks). `quests/es_28day` stays in Firestore but the app stops reading it.
+- **Quest Path → weekly XP line chart** (Mon–Sun, swipe between weeks; one dot per day joined by a line that stops at today). `quests/es_28day` stays in Firestore but the app stops reading it.
 - **In-game streak → "combo".**
 - **Word Log shows familiarity with colours. Recaps say what went up** (never what went down). **Rules sheet is 3 lines.**
 
 **Progress:**
 - [x] 1–3. Word-based levels: `ProgressRules.level(forWords:)`, `level(for:)`, `settlingLevel` (run in the `record` transaction after words change); `bestWords` on `LanguageProgress`; level text on the pill, level sheet, Progress bar, Session Review and game/exercise end screens; onboarding level step and `StartingLevel` removed. Tests: `LevelTests` (floors, never drops, old docs, XP alone doesn't level up).
-- [ ] 4. Progress stats: Streak + Words only, `recallLabel` removed
-- [ ] 5. Weekly XP chart replaces the Quest Path
-- [ ] 6. Word Log familiarity colours
-- [ ] 7. Combo rename
-- [ ] 8. "What went up" line after activities
-- [ ] 9. 3-line rules sheet
-- [x] 10. Seed: `progress.json` levels from words + `bestWords` (all four seeded users know 94–312 words, so they are Level 6), `schemas.js` has `bestWords: "int?"`, `check-seed.js` checks levels from words (`LEVEL_FLOORS` matches `ProgressRules.levelFloors`). `docs/sample-data.json` regenerated.
+- [x] 4. Progress stats: two cards, 🔥 Day streak (tap: streak cheer) and 📚 Words known (tap: level sheet). `recallLabel` and `LanguageProgress.recallRate` removed.
+- [x] 5. "This Week" XP chart replaces the Quest Path: `ProgressTabRules.weeks(today:logs:)` → 8 `WeekChart`s (Mon–Sun `DayBar`s from `dailyLog.xpEarned`, future days empty), Swift Charts line in a paged `TabView` (swipe or ‹ ›), tap a day for "Tue · 45 XP · Vocab lesson · 1 game". `ProgressModel` loads `chartDays` (56) of logs and no longer reads `quests` (`FirestoreService.quest` removed; the `Quest` model stays for the DEBUG data check). Tests: `WeeklyChartTests`.
+- [x] 6. Word Log: each row has a status-coloured bar and ●●○ strength dots (`ProgressTabRules.strength` = `ProgressRules.rank`), with a legend above the list.
+- [x] 7. Combo: `CelebrationCombo`, `Celebration.combo`, `isCombo`, `Celebrations.comboSeconds`; the pop-up shows "COMBO ×3" (`Shown.inARow`). Last combo word: ¡Qué combo! / Quel combo ! / Che combo! / Que combo! / What a combo!
+- [x] 8. Gains: `ActivityOutcome.newWords` / `strongerWords` / `streakExtended` (counted in the `record` transaction), `ProgressRules.gainSummary` → `Components/GainLine.swift` on the vocab Session Review, exercise recap and the Word Cookies, Mini Crossword and Connections end screens. Only gains; nothing on a replay. Tests: `GainSummaryTests`.
+- [x] 9. Rules sheet: three lines (🔥 streak, 📚 words → level, ⭐ XP → leaderboard).
+- [x] 10. Seed: `progress.json` levels from words + `bestWords` (Sofía 40 words → Level 4, Maya 62 → 5, Elena 22 → 3, Lucas 9 → 2; demo fake friends match), `schemas.js` has `bestWords: "int?"`, `check-seed.js` checks levels from words (`LEVEL_FLOORS` matches `ProgressRules.levelFloors`). `docs/sample-data.json` regenerated.
 
 ---
 
@@ -445,14 +445,14 @@ The design has a `users` collection with 4 subcollections, plus 8 top-level cont
 |---|---|---|
 | `users` | auth uid | Greeting, Settings profile, Preferences, Daily Goal target |
 | `users/{uid}/progress` | language code (`es`) | Level, total XP, weekly XP, streak, Player Stats, leaderboard rank |
-| `users/{uid}/wordProgress` | word ID | All-time word bank: review chips, words learned, recall %, Word Log mastery, least-familiar exercises |
-| `users/{uid}/dailyLog` | `es_2026-10-24` | Daily Goal minutes ring, Today's Games 0/2 status, Recent Activity, Quest Path days |
+| `users/{uid}/wordProgress` | word ID | All-time word bank: review chips, words known (→ level), Word Log strength, least-familiar exercises |
+| `users/{uid}/dailyLog` | `es_2026-10-24` | Daily Goal minutes ring, Today's Games 0/2 status, Recent Activity, Progress "This Week" XP chart |
 | `users/{uid}/friends` | friend's uid | Friends leaderboard, Friend Highlights feed |
 | `words` | slug, e.g. `w_sobremesa` | Word Log, vocab lesson cards, Definition Match |
 | `vocabLessons` | `es_2026-10-24` | Daily Vocab card |
 | `dailyPuzzles` | `es_2026-10-24` | Connections, Word Cookies, Mini Crossword |
 | `exercises` | auto ID | Skill Exercises list (Easy/Medium/Hard) |
-| `quests` | `es_28day` | Quest Path map, mascot quest message |
+| `quests` | `es_28day` | Unused by the app since Dec 4 (the Quest Path became the weekly XP chart); kept in the seed |
 | `dailyPrompts` | `es_2026-10-24` | Daily Spanish Prompt |
 | `posts` (+ `likes` sub) | auto ID | Friend Highlights, prompt answers, likes |
 | `leaderboardPeriods` | `2026-W43` | Weekly Cup label and dates |
@@ -690,9 +690,6 @@ struct LanguageProgress: Codable, Identifiable {   // users/{uid}/progress/{lang
     var avatarInitials: String
     var bestWords: Int? = nil         // highest wordsLearned ever; the level uses it (added Dec 4)
 
-    var recallRate: Double {          // 89% on Progress
-        reviewsTotal == 0 ? 0 : Double(reviewsCorrect) / Double(reviewsTotal)
-    }
 }
 
 enum WordStatus: String, Codable { case new, learning, familiar, mastered }
@@ -1163,7 +1160,7 @@ These are reasonable starting values so building isn't blocked. The team can cha
 | Level floors (words known) | Level 1 0 · 2 5 · 3 15 · 4 30 · 5 50 · 6 75. Uses the best word count ever, so it never drops (changed Dec 4, was CEFR by XP) |
 | Word status | Seen once → learning; 3 correct → familiar; 6 correct → mastered; a wrong answer drops one status |
 | Review interval | learning 1 day · familiar 3 days · mastered 7 days |
-| Words learned | Count of words that are familiar or mastered |
+| Words learned | Count of words that are familiar or mastered ("Words known" on Progress; drives the level) |
 | Daily deck | The day's 10 themed `newWordIds`, the same for everyone; no review mix (changed Nov 22, was 70/30). Words seen before show as review |
 | XP | Vocab lesson 30 · each game 30 × score · each exercise 10 · each hint −5 |
 | Connections score | `max(0, 1 − mistakes ÷ 4)` |

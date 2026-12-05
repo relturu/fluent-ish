@@ -92,11 +92,11 @@ Read state from `AppState` in any view:
 @Environment(AppState.self) private var appState
 
 appState.user          // AppUser?: displayName, settings.dailyGoalMinutes, ...
-appState.progress      // LanguageProgress?: xp, weeklyXP, wordsLearned, recallRate, ...
+appState.progress      // LanguageProgress?: xp, weeklyXP, wordsLearned, bestWords, ...
 appState.language      // selected target-language code: es, fr, it or pt
 appState.targetLanguage // selected language name, flag, and speech locale
 appState.todayLog      // DailyLog?: what was done today (games, vocab, exercises, minutes)
-appState.level         // CEFR level info: name "B1", nextName "B2", xpToNext, fraction
+appState.level         // level from words known: name "3", nextName "4", wordsToNext, fraction
 appState.streak        // the streak to show (0 if a day was missed)
 appState.today         // "2026-11-04"
 appState.service       // FirestoreService: every other read and write

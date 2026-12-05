@@ -3,8 +3,8 @@
 //  FluentIsh
 //
 //  Loads what the Progress tab needs beyond appState.progress (which is
-//  live already): the last 28 dailyLogs for the Quest Path, every word the
-//  user has seen for the Word Log, and the quest definitions.
+//  live already): the last 8 weeks of dailyLogs for the weekly XP chart and
+//  every word the user has seen for the Word Log.
 //
 //  These reads are one-off (not listeners), so ProgressTabView reloads them
 //  whenever XP, words learned or today's minutes change. Same pattern as
@@ -21,9 +21,6 @@ final class ProgressModel {
     private(set) var phase: Phase = .loading
     private(set) var logs: [DailyLog] = []
     private(set) var words: [WordLogEntry] = []
-    /// Optional: if it can't be read, the Quest Path still shows activity.
-    private(set) var quest: Quest?
-    private var questLanguage: String?
 
     func load(uid: String, language: String, today: String, service: FirestoreService) async {
         // Keep showing the old data while refreshing; only the first load shows a spinner.
@@ -31,7 +28,8 @@ final class ProgressModel {
         do {
             // Both reads start at once; `try await` below waits for each.
             async let progressDocs = service.allWordProgress(uid: uid, language: language)
-            async let recent = service.recentLogs(uid: uid, language: language, today: today)
+            async let recent = service.recentLogs(uid: uid, language: language, today: today,
+                                                    days: ProgressTabRules.chartDays)
 
             let seen = try await progressDocs
             // wordProgress only holds IDs and status; the term, definition and
@@ -47,17 +45,9 @@ final class ProgressModel {
             }
             self.words = ProgressTabRules.sorted(entries)
             self.logs = try await recent
-            if questLanguage != language {
-                quest = try? await service.quest(language: language)
-                questLanguage = language
-            }
             phase = .loaded
         } catch {
             phase = .failed("Couldn't load your progress: \(error.localizedDescription)")
         }
-    }
-
-    func questDay(_ day: Int) -> QuestDay? {
-        quest?.days.first { $0.day == day }
     }
 }
