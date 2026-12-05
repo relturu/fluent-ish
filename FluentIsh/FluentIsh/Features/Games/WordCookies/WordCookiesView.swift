@@ -68,6 +68,9 @@ struct WordCookiesView: View {
     @State private var flashes: [String: Int] = [:]
     /// Which "i" / "?" popup is open, if any.
     @State private var assist: AssistMode?
+    /// Set once the how-to-play popup has opened by itself, so it only does
+    /// that the first time Word Cookies is opened on this device.
+    @AppStorage("seenWordCookiesHowToPlay") private var seenHowToPlay = false
     /// Praise for each found word, a streak every 3 in a row, and confetti
     /// when the last word is found (Components/Celebrations.swift).
     @State private var celebrations = Celebrations()
@@ -163,6 +166,12 @@ struct WordCookiesView: View {
         .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $assist) { mode in
             AssistSheet(mode: mode, game: game, onRevealLetter: revealLetter)
+        }
+        .onAppear {
+            // First visit: open the rules without waiting for a tap on "i".
+            guard !seenHowToPlay else { return }
+            seenHowToPlay = true
+            assist = .howToPlay
         }
         .celebrations(celebrations)
     }
