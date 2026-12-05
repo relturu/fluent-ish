@@ -33,6 +33,10 @@ enum AppTab: String, CaseIterable, Identifiable {
 
 struct MainTabView: View {
     @State private var selection: AppTab = MainTabView.initialTab
+    /// True while the keyboard is up. The bar sits below the pages, so the
+    /// keyboard would push it up above the keys; it's hidden instead, and the
+    /// page takes the space.
+    @State private var keyboardVisible = false
 
     var body: some View {
         // The bar sits below the pages rather than in a safeAreaInset: an
@@ -49,9 +53,21 @@ struct MainTabView: View {
                     .accessibilityHidden(selection != tab)
                 }
             }
-            TabBar(selection: $selection)
+            if !keyboardVisible {
+                TabBar(selection: $selection)
+            }
         }
         .background(Color.canvas)
+        .task {
+            for await _ in NotificationCenter.default.notifications(named: UIResponder.keyboardWillShowNotification) {
+                keyboardVisible = true
+            }
+        }
+        .task {
+            for await _ in NotificationCenter.default.notifications(named: UIResponder.keyboardWillHideNotification) {
+                keyboardVisible = false
+            }
+        }
     }
 
     @ViewBuilder
