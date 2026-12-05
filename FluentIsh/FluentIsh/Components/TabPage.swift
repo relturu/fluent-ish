@@ -26,8 +26,16 @@ struct TabPage<Trailing: View, Content: View>: View {
             .padding(.top, 20)
             .padding(.bottom, 32)
             .frame(maxWidth: .infinity, alignment: .leading)
+            // Tapping empty space puts the keyboard away. Buttons and text
+            // fields take their own taps first.
+            .contentShape(Rectangle())
+            .onTapGesture {
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder),
+                                                to: nil, from: nil, for: nil)
+            }
         }
         .scrollIndicators(.hidden)
+        .scrollDismissesKeyboard(.interactively)        // swipe down to dismiss
         .defaultScrollAnchor(Self.startAtBottom ? .bottom : .top)
         .background(Color.canvas)
         .safeAreaInset(edge: .top, spacing: 0) {
