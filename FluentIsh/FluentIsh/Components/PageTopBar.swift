@@ -123,7 +123,7 @@ struct LevelPill: View {
         Button { action?() } label: {
             HStack(spacing: 5) {
                 Text(flag).font(.system(size: 14))
-                Text(level).font(.jakarta(15, 800))
+                Text("Lv \(level)").font(.jakarta(15, 800))
             }
             .foregroundStyle(Color.connPurple)
             .padding(.vertical, 6)
@@ -158,7 +158,7 @@ struct PillButton: View {
     VStack(spacing: 0) {
         PageTopBar(title: "Today") {
             HStack(spacing: 14) {
-                LevelPill(flag: "🇪🇸", level: "B1")
+                LevelPill(flag: "🇪🇸", level: "3")
                 StreakIndicator(count: 14, countedToday: false)
             }
         }

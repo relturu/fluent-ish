@@ -71,7 +71,7 @@ final class AppState {
         return ProgressRules.countedToday(lastActiveDate: progress.lastActiveDate, today: today)
     }
 
-    var level: ProgressRules.LevelInfo { ProgressRules.level(forXP: progress?.xp ?? 0) }
+    var level: ProgressRules.LevelInfo { progress.map(ProgressRules.level(for:)) ?? ProgressRules.level(forWords: 0) }
 
     /// First name for greetings ("¡Hola, Sofía!").
     var firstName: String {

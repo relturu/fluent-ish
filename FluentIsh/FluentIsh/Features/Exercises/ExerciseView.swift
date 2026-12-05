@@ -284,7 +284,7 @@ struct ExerciseRecap: View {
                 }
 
                 if outcome.leveledUp {
-                    Label("You reached \(appState.level.name)!", systemImage: "sparkles")
+                    Label("You reached Level \(outcome.level.name)!", systemImage: "sparkles")
                         .font(.jakarta(14, 800)).foregroundStyle(Color.flame)
                 } else if outcome.xpAwarded == 0 {
                     Text("Already done today, so no extra XP. Your minutes still count.")

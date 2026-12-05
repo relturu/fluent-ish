@@ -28,7 +28,7 @@ struct CloseButton: View {
 
 // MARK: - Level progress
 
-/// Tapping the 🇪🇸 B1 pill: how far to the next CEFR level.
+/// Tapping the 🇪🇸 Lv 3 pill: how many more words to the next level.
 struct LevelProgressSheet: View {
     let flag: String
     let level: ProgressRules.LevelInfo
@@ -46,7 +46,7 @@ struct LevelProgressSheet: View {
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                Text(level.nextName.map { "\(level.xpToNext.formatted()) XP to \($0)" } ?? "Top level reached. ¡Felicidades!")
+                Text(level.nextName.map { "\(level.wordsToNext) more \(level.wordsToNext == 1 ? "word" : "words") to Level \($0)" } ?? "Top level reached. ¡Felicidades!")
                     .font(.jakarta(14, 800))
                     .foregroundStyle(Color.flame)
                 GeometryReader { geo in
@@ -59,20 +59,25 @@ struct LevelProgressSheet: View {
                 }
                 .frame(height: 9)
                 HStack {
-                    Text("\(level.xp.formatted()) XP")
+                    Text("\(level.words) words")
                     Spacer()
-                    if let next = level.nextFloor { Text("\(next.formatted()) XP") }
+                    if let next = level.nextFloor { Text("\(next) words") }
                 }
                 .font(.jakarta(11, 600))
                 .foregroundStyle(Color.inkMuted)
             }
             .accessibilityElement(children: .combine)
 
+            Text("A word counts once you get it right 3 times. Your level never goes down.")
+                .font(.jakarta(13, 500))
+                .foregroundStyle(Color.ink.opacity(0.75))
+                .fixedSize(horizontal: false, vertical: true)
+
             Button("Got it") { dismiss() }
                 .buttonStyle(.tactile(.secondary, fullWidth: true))
         }
         .padding(24)
-        .presentationDetents([.height(250)])
+        .presentationDetents([.height(290)])
         .presentationDragIndicator(.visible)
         .presentationBackground(Color.modal)
         .presentationCornerRadius(28)

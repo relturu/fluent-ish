@@ -2,8 +2,10 @@
 //  OnboardingView.swift
 //  FluentIsh
 //
-//  First launch: 7 steps from the AI Studio prototype (src/pages/PageOnboarding.tsx).
-//  0 Welcome · 1 Language · 2 Why · 3 How often · 4 Games · 5 Level · 6 Plan ready
+//  First launch: 6 steps from the AI Studio prototype (src/pages/PageOnboarding.tsx).
+//  0 Welcome · 1 Language · 2 Why · 3 How often · 4 Games · 5 Plan ready
+//  (The prototype's "How much do you know?" step was removed Dec 4: levels
+//  now come from words you know, so everyone starts at Level 1.)
 //
 //  Changes from the prototype:
 //  - The mascot is Churro (the prototype says "Hi, I'm Lumi!").
@@ -45,7 +47,7 @@ struct OnboardingView: View {
     @State private var showDemoChoice = false
     @FocusState private var nameFocused: Bool
 
-    private static let lastStep = 6
+    private static let lastStep = 5
 
     var body: some View {
         VStack(spacing: 0) {
@@ -239,7 +241,6 @@ struct OnboardingView: View {
         case 2: motivationStep
         case 3: paceStep
         case 4: gamesStep
-        case 5: levelStep
         default: planReady
         }
     }
@@ -385,19 +386,6 @@ struct OnboardingView: View {
         }
     }
 
-    private var levelStep: some View {
-        StepLayout(mood: .proud, speech: "No stress, we'll start where you're comfortable!",
-                   title: "How much \(languageName) do you know?") {
-            ForEach(OnboardingOptions.levels, id: \.level) { item in
-                OptionCard(title: item.title, isSelected: choices.startingLevel == item.level) {
-                    Text(item.emoji).font(.system(size: 22))
-                } action: {
-                    choices.startingLevel = item.level
-                }
-            }
-        }
-    }
-
     private var planReady: some View {
         VStack(spacing: 18) {
             VStack(spacing: 10) {
@@ -441,8 +429,6 @@ struct OnboardingView: View {
                 summaryRow("Weekly Frequency",
                            value: choices.weeklyFrequency == "daily" ? "Every day" : "3–4 days / week",
                            color: .aqua, icon: "flame")
-                Divider().overlay(Color.hairline)
-                summaryRow("Starting Level", value: choices.startingLevel.cefr, color: .connPurple)
                 Divider().overlay(Color.hairline)
                 summaryRow("Favorite Games", value: "\(choices.preferredGames.count) selected", color: .sunnyEdge)
             }
@@ -534,7 +520,6 @@ private enum OnboardingOptions {
     struct Language { let code, name, flag: String; let available: Bool }
     struct Motivation { let id, label, icon: String; let color: Color }
     struct Game { let id, name, tag, icon: String; let color: Color }
-    struct Level { let level: OnboardingChoices.StartingLevel; let title, emoji: String }
 
     static let languages = [
         Language(code: LearningLanguage.spanish.rawValue, name: LearningLanguage.spanish.name,
@@ -561,12 +546,5 @@ private enum OnboardingOptions {
         Game(id: "crossword", name: "Mini Crossword", tag: "Bite-sized crossword with hints", icon: "questionmark.circle", color: .aqua),
         Game(id: "fillBlank", name: "Rapid Fill-In", tag: "Context & recall drills", icon: "doc.text", color: .flame),
         Game(id: "sentenceBuilder", name: "Sentence Builder", tag: "Piece together natural phrasing", icon: "speaker.wave.2", color: .success),
-    ]
-
-    static let levels = [
-        Level(level: .beginner, title: "Just starting fresh from zero", emoji: "🌱"),
-        Level(level: .elementary, title: "I know some common words", emoji: "☕"),
-        Level(level: .intermediate, title: "I can have basic conversations", emoji: "💬"),
-        Level(level: .advanced, title: "Intermediate or higher", emoji: "⚡"),
     ]
 }

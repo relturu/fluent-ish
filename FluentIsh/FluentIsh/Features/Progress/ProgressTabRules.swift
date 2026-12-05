@@ -82,12 +82,12 @@ nonisolated enum ProgressTabRules {
 
     // MARK: Player Stats
 
-    /// "1,245 / 1,500 XP → B2" (plan.md: levels are CEFR, not "Level 1").
-    static func xpLabel(_ level: ProgressRules.LevelInfo) -> String {
+    /// "12 / 15 words → Level 4" (plan.md: levels count words you know).
+    static func levelLabel(_ level: ProgressRules.LevelInfo) -> String {
         guard let nextFloor = level.nextFloor, let nextName = level.nextName else {
-            return "\(level.xp.formatted()) XP · Top level"
+            return "\(level.words) words · Top level"
         }
-        return "\(level.xp.formatted()) / \(nextFloor.formatted()) XP → \(nextName)"
+        return "\(level.words) / \(nextFloor) words → Level \(nextName)"
     }
 
     /// "89%", or "—" before any word has been reviewed (plan.md: recall only

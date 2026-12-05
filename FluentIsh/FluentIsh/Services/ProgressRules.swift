@@ -41,36 +41,56 @@ nonisolated enum ProgressRules {
         return dayKey(for: previous, calendar: calendar)
     }
 
-    // MARK: Levels (CEFR)
+    // MARK: Levels (words)
 
-    /// XP floors from plan.md: A1 0 · A2 300 · B1 800 · B2 1500 · C1 2500 · C2 4000.
-    static let levels: [(name: String, floor: Int)] = [
-        ("A1", 0), ("A2", 300), ("B1", 800), ("B2", 1500), ("C1", 2500), ("C2", 4000),
-    ]
+    /// Words-known floors (familiar + mastered) from plan.md:
+    /// Level 1 0 · 2 5 · 3 15 · 4 30 · 5 50 · 6 75. Sized for the 83 Spanish
+    /// words we have; add levels when there's more content.
+    static let levelFloors = [0, 5, 15, 30, 50, 75]
 
     struct LevelInfo: Equatable {
-        let name: String          // "B1"
-        let floor: Int            // XP where this level starts
-        let nextName: String?     // "B2", nil at C2
-        let nextFloor: Int?       // 1500
-        let xp: Int
+        let number: Int           // 3
+        let floor: Int            // words where this level starts
+        let nextFloor: Int?       // nil at the top level
+        let words: Int            // words counted (best ever)
 
-        /// 0…1 progress from this level's floor to the next one (1 at C2).
+        /// "3": what's stored in `progress.level` and shown after "Level".
+        var name: String { "\(number)" }
+        /// "4", nil at the top level.
+        var nextName: String? { nextFloor == nil ? nil : "\(number + 1)" }
+
+        /// 0…1 progress from this level's floor to the next one (1 at the top).
         var fraction: Double {
             guard let nextFloor else { return 1 }
-            return Double(xp - floor) / Double(nextFloor - floor)
+            return Double(words - floor) / Double(nextFloor - floor)
         }
 
-        /// XP still needed for the next level (0 at C2).
-        var xpToNext: Int { max(0, (nextFloor ?? xp) - xp) }
+        /// Words still needed for the next level (0 at the top).
+        var wordsToNext: Int { max(0, (nextFloor ?? words) - words) }
     }
 
-    static func level(forXP xp: Int) -> LevelInfo {
-        let xp = max(0, xp)
-        let index = levels.lastIndex { xp >= $0.floor } ?? 0
-        let next = index + 1 < levels.count ? levels[index + 1] : nil
-        return LevelInfo(name: levels[index].name, floor: levels[index].floor,
-                         nextName: next?.name, nextFloor: next?.floor, xp: xp)
+    static func level(forWords words: Int) -> LevelInfo {
+        let words = max(0, words)
+        let index = levelFloors.lastIndex { words >= $0 } ?? 0
+        let next = index + 1 < levelFloors.count ? levelFloors[index + 1] : nil
+        return LevelInfo(number: index + 1, floor: levelFloors[index], nextFloor: next, words: words)
+    }
+
+    /// The words a level counts: the best ever, so it never goes down.
+    static func levelWords(_ progress: LanguageProgress) -> Int {
+        max(progress.bestWords ?? 0, progress.wordsLearned)
+    }
+
+    static func level(for progress: LanguageProgress) -> LevelInfo {
+        level(forWords: levelWords(progress))
+    }
+
+    /// After words change: remember the best count and store the level.
+    static func settlingLevel(_ progress: LanguageProgress) -> LanguageProgress {
+        var p = progress
+        p.bestWords = levelWords(p)
+        p.level = level(for: p).name
+        return p
     }
 
     // MARK: Streak (display)
@@ -359,7 +379,7 @@ nonisolated enum ProgressRules {
     }
 
     /// Progress after earning `xp` today: lifetime XP, weekly XP (reset when
-    /// the week changed), streak, longest streak and CEFR level. Earning 0 XP
+    /// the week changed), streak and longest streak. Earning 0 XP
     /// changes nothing, so it doesn't count as an active day.
     static func applying(xp: Int, to progress: LanguageProgress, today: String, weekId: String) -> LanguageProgress {
         guard xp > 0 else { return progress }
@@ -370,7 +390,6 @@ nonisolated enum ProgressRules {
         p.currentStreak = nextStreak(current: p.currentStreak, lastActiveDate: p.lastActiveDate, today: today)
         p.longestStreak = max(p.longestStreak, p.currentStreak)
         p.lastActiveDate = today
-        p.level = level(forXP: p.xp).name
         return p
     }
 }

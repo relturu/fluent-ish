@@ -442,12 +442,12 @@ private struct VocabSessionReviewView: View {
                             .foregroundStyle(activeToday ? Color.success : Color.inkMuted)
                     }
                     HStack {
-                        Text("Level \(ProgressRules.level(forXP: outcome.progress.xp).name)")
+                        Text("Level \(outcome.level.name)")
                             .font(.jakarta(13, 800))
                             .foregroundStyle(Color.connPurple)
                         Spacer()
-                        let level = ProgressRules.level(forXP: outcome.progress.xp)
-                        Text(level.nextName.map { "\(level.xpToNext) XP to \($0)" } ?? "Top level")
+                        let level = outcome.level
+                        Text(level.nextName.map { "\(level.wordsToNext) words to Level \($0)" } ?? "Top level")
                             .font(.jakarta(12, 700))
                             .foregroundStyle(Color.inkMuted)
                     }
@@ -537,7 +537,7 @@ private struct VocabLevelUpSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     private var level: ProgressRules.LevelInfo {
-        ProgressRules.level(forXP: outcome.progress.xp)
+        outcome.level
     }
 
     var body: some View {
@@ -548,7 +548,7 @@ private struct VocabLevelUpSheet: View {
             Text("Level Up!")
                 .font(.fraunces(24, 700))
                 .foregroundStyle(Color.ink)
-            Text("You reached \(level.name) with \(outcome.progress.xp.formatted()) XP.")
+            Text("You reached Level \(level.name). You know \(level.words) words!")
                 .font(.jakarta(14, 600))
                 .foregroundStyle(Color.inkMuted)
                 .multilineTextAlignment(.center)

@@ -55,7 +55,7 @@ The UI is rebuilt in SwiftUI from the Google AI Studio prototype (React/Vite, ke
 
 **Decisions (Nov 4):**
 - **Same Firestore schema as above.** The AI Studio handoff proposed `users/{uid}/stats/current`, `game_sessions` and `user_vocab`. We are **not** adopting those. The UI maps onto `progress/{lang}`, `dailyLog`, `wordProgress` and the content collections.
-- **Levels are CEFR**, using the floors in "Defaults to implement". Where the mockup says "Lv.1" or "1,470 / 1,500", the app shows e.g. "B1" and "1,245 / 1,500 XP → B2".
+- ~~**Levels are CEFR**~~ _(changed Dec 4: levels are numbers based on words you know, see "Progress simplification")_. The pill shows "🇪🇸 Lv 3" and Progress shows "12 / 15 words → Level 4".
 - **XP, scoring and streak follow "Defaults to implement"**, not the prototype's numbers (it used +30/+40 XP and a level every 1,500 XP).
 - **Content date fallback.** If `{lang}_{today}` doesn't exist, the app uses the seeded day with the same weekday, so a 7-day seed loops weekly (changed Nov 22, see "Word bank restructure"). If no seeded day has today's weekday, it rotates through the seeded days by day number, so Today always has content.
 - **Today game cards match the mockup**, including the (i) info buttons and mini preview grids. The grids show real progress.
@@ -337,6 +337,28 @@ celebrations.finish(perfect: …)      // the activity is done
 
 **Ideas, not scheduled:** speech-to-text pronunciation practice (Speech framework + microphone permission); server-side XP checks with Cloud Functions.
 
+### Progress simplification (started Dec 4, 2026, Arielle)
+Users saw too many numbers (XP, CEFR level, weekly XP, streak, words, recall %, word status, quest day/tier), the quest wasn't real ("Day 28" was always today, `rewardXp` was never paid) and "streak" meant two things. Branch `feature/simplify-progress`. The Progress tab is Sai's screen: tell him before merging.
+
+**Decisions (Dec 4):**
+- **Two headline numbers: 🔥 Streak and 📚 Words.** Recall % is removed from the app (`reviewsCorrect`/`reviewsTotal` stay in the data so nothing breaks).
+- **Levels are numbers based on words you know** (familiar + mastered): Level 1 0 · 2 5 · 3 15 · 4 30 · 5 50 · 6 75 (`ProgressRules.levelFloors`, sized for the 83 Spanish words). XP no longer changes the level; it fills the daily chart and the weekly leaderboard.
+- **A level never drops.** New optional field `progress.bestWords` = the highest `wordsLearned` reached; the level uses `max(bestWords, wordsLearned)`. `progress.level` now stores the number as text (`"3"`).
+- **Onboarding has no level question** (6 steps). Everyone starts at Level 1, 0 XP.
+- **Quest Path → weekly XP bar chart** (Mon–Sun, swipe between weeks). `quests/es_28day` stays in Firestore but the app stops reading it.
+- **In-game streak → "combo".**
+- **Word Log shows familiarity with colours. Recaps say what went up** (never what went down). **Rules sheet is 3 lines.**
+
+**Progress:**
+- [x] 1–3. Word-based levels: `ProgressRules.level(forWords:)`, `level(for:)`, `settlingLevel` (run in the `record` transaction after words change); `bestWords` on `LanguageProgress`; level text on the pill, level sheet, Progress bar, Session Review and game/exercise end screens; onboarding level step and `StartingLevel` removed. Tests: `LevelTests` (floors, never drops, old docs, XP alone doesn't level up).
+- [ ] 4. Progress stats: Streak + Words only, `recallLabel` removed
+- [ ] 5. Weekly XP chart replaces the Quest Path
+- [ ] 6. Word Log familiarity colours
+- [ ] 7. Combo rename
+- [ ] 8. "What went up" line after activities
+- [ ] 9. 3-line rules sheet
+- [x] 10. Seed: `progress.json` levels from words + `bestWords` (all four seeded users know 94–312 words, so they are Level 6), `schemas.js` has `bestWords: "int?"`, `check-seed.js` checks levels from words (`LEVEL_FLOORS` matches `ProgressRules.levelFloors`). `docs/sample-data.json` regenerated.
+
 ---
 
 ## Overview
@@ -455,7 +477,7 @@ The design has a `users` collection with 4 subcollections, plus 8 top-level cont
 // users/u_sofia/progress/es
 {
   "language": "es",
-  "level": "B1",
+  "level": "6",                  // Level 1–6 from words known (was CEFR "B1" until Dec 4)
   "xp": 1245,
   "weeklyXP": 1245,
   "weekId": "2026-W43",
@@ -466,7 +488,8 @@ The design has a `users` collection with 4 subcollections, plus 8 top-level cont
   "reviewsCorrect": 1780,
   "reviewsTotal": 2000,
   "displayName": "Sofía Martínez",
-  "avatarInitials": "SM"
+  "avatarInitials": "SM",
+  "bestWords": 312               // highest wordsLearned ever (added Dec 4)
 }
 
 // users/u_sofia/wordProgress/w_sobremesa
@@ -665,6 +688,7 @@ struct LanguageProgress: Codable, Identifiable {   // users/{uid}/progress/{lang
     var reviewsTotal: Int
     var displayName: String
     var avatarInitials: String
+    var bestWords: Int? = nil         // highest wordsLearned ever; the level uses it (added Dec 4)
 
     var recallRate: Double {          // 89% on Progress
         reviewsTotal == 0 ? 0 : Double(reviewsCorrect) / Double(reviewsTotal)
@@ -1136,7 +1160,7 @@ These are reasonable starting values so building isn't blocked. The team can cha
 | "Today" | Device local date, formatted `yyyy-MM-dd` |
 | Week ID | ISO week, e.g. `2026-W43`, starting Monday |
 | Streak | A day counts if any XP is earned. If `lastActiveDate` is yesterday, +1; if today, no change; otherwise reset to 1 |
-| Level floors (XP) | A1 0 · A2 300 · B1 800 · B2 1500 · C1 2500 · C2 4000 |
+| Level floors (words known) | Level 1 0 · 2 5 · 3 15 · 4 30 · 5 50 · 6 75. Uses the best word count ever, so it never drops (changed Dec 4, was CEFR by XP) |
 | Word status | Seen once → learning; 3 correct → familiar; 6 correct → mastered; a wrong answer drops one status |
 | Review interval | learning 1 day · familiar 3 days · mastered 7 days |
 | Words learned | Count of words that are familiar or mastered |

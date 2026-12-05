@@ -30,7 +30,7 @@ const SCHEMAS = {
   progress: {
     language: "string", level: "string", xp: "int", weeklyXP: "int", weekId: "string", currentStreak: "int",
     longestStreak: "int", lastActiveDate: "day", wordsLearned: "int", reviewsCorrect: "int", reviewsTotal: "int",
-    displayName: "string", avatarInitials: "string",
+    displayName: "string", avatarInitials: "string", bestWords: "int?",
   },
   wordProgress: {
     wordId: "string", language: "string", status: "enum:new|learning|familiar|mastered", timesSeen: "int",

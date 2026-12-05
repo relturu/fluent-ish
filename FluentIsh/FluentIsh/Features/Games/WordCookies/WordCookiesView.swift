@@ -1016,7 +1016,7 @@ private struct EndCard: View {
             }
 
             if let outcome, outcome.leveledUp {
-                Text("Level up! You're now \(outcome.level.name)")
+                Text("Level up! You're now Level \(outcome.level.name)")
                     .font(.jakarta(12, 800))
                     .foregroundStyle(Color.connPurple)
                     .padding(.horizontal, 10).padding(.vertical, 4)
