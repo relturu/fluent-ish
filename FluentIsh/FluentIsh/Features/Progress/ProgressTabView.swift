@@ -15,7 +15,7 @@
 //  What changed from the mockup (plan.md wins):
 //  - Levels count words you know: "12 / 15 words → Level 4" (changed Dec 4)
 //  - Two stats only, Streak and Words (recall % removed Dec 4)
-//  - The Quest Path heatmap became a weekly XP bar chart you swipe through (Dec 4)
+//  - The Quest Path heatmap became a weekly XP line chart you swipe through (Dec 4)
 //  - The Word Log lists the user's own words, not a fixed vocab list
 //
 
@@ -182,7 +182,7 @@ struct ProgressTabView: View {
 
                     TabView(selection: $weekPage) {
                         ForEach(Array(weeks.enumerated()), id: \.element.id) { index, week in
-                            WeekBars(week: week, selectedWeekday: $selectedWeekday)
+                            WeekLine(week: week, selectedWeekday: $selectedWeekday)
                                 .tag(index)
                         }
                     }
@@ -205,7 +205,7 @@ struct ProgressTabView: View {
     /// "Tap a day" on older weeks until a bar is tapped.
     private func dayDetail(_ week: WeekChart) -> String {
         let bar = week.bars.first { $0.weekday == selectedWeekday } ?? week.bars.first(where: \.isToday)
-        guard let bar else { return "Swipe for other weeks · tap a bar for that day" }
+        guard let bar else { return "Swipe for other weeks · tap a day for details" }
         if bar.isFuture { return "\(bar.weekday) · not yet" }
         let name = bar.isToday ? "Today" : bar.weekday
         return "\(name) · \(bar.xp) XP · \(ProgressTabRules.activitySummary(bar.log))"
@@ -356,25 +356,42 @@ private struct StatCard: View {
     }
 }
 
-/// One week of bars, Monday to Sunday. Today is solid orange, other days
-/// lighter; tapping a bar picks that day for the line under the chart.
-private struct WeekBars: View {
+/// One week as a line, Monday to Sunday: one dot per day, joined so it goes
+/// up and down with each day's XP. It stops at today (later days stay empty on
+/// the axis). Today's dot is solid orange; tapping a day picks it (purple) for
+/// the line of text under the chart.
+private struct WeekLine: View {
     let week: WeekChart
     @Binding var selectedWeekday: String?
 
+    /// Days that have happened. A line through the future would claim 0 XP.
+    private var visible: [DayBar] { week.bars.filter { !$0.isFuture } }
+
     var body: some View {
-        Chart(week.bars) { bar in
-            BarMark(x: .value("Day", bar.weekday), y: .value("XP", bar.xp))
-                .foregroundStyle(color(bar))
-                .cornerRadius(5)
-                .annotation(position: .top, spacing: 2) {
-                    if bar.xp > 0 {
-                        Text("\(bar.xp)")
-                            .font(.jakarta(9, 700))
-                            .foregroundStyle(Color.ink.opacity(0.6))
+        Chart {
+            ForEach(visible) { bar in
+                AreaMark(x: .value("Day", bar.weekday), y: .value("XP", bar.xp))
+                    .interpolationMethod(.monotone)
+                    .foregroundStyle(LinearGradient(colors: [Color.flame.opacity(0.22), Color.flame.opacity(0)],
+                                                    startPoint: .top, endPoint: .bottom))
+                LineMark(x: .value("Day", bar.weekday), y: .value("XP", bar.xp))
+                    .interpolationMethod(.monotone)
+                    .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                    .foregroundStyle(Color.flame)
+                PointMark(x: .value("Day", bar.weekday), y: .value("XP", bar.xp))
+                    .symbolSize(bar.isToday || bar.weekday == selectedWeekday ? 90 : 45)
+                    .foregroundStyle(color(bar))
+                    .annotation(position: .top, spacing: 4) {
+                        if bar.xp > 0 {
+                            Text("\(bar.xp)")
+                                .font(.jakarta(9, 700))
+                                .foregroundStyle(Color.ink.opacity(0.6))
+                        }
                     }
-                }
+            }
         }
+        // All seven days on the axis, even though the line only covers the past ones.
+        .chartXScale(domain: week.bars.map(\.weekday))
         .chartYScale(domain: 0...Double(ProgressTabRules.chartMaxXP(week)) * 1.15)
         .chartYAxis(.hidden)
         .chartXAxis {
@@ -392,7 +409,7 @@ private struct WeekBars: View {
         .padding(.horizontal, 4)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(week.label): \(week.totalXP) XP. " +
-            week.bars.filter { !$0.isFuture }.map { "\($0.weekday) \($0.xp)" }.joined(separator: ", "))
+            visible.map { "\($0.weekday) \($0.xp)" }.joined(separator: ", "))
     }
 
     private func isToday(_ weekday: String) -> Bool {
@@ -401,7 +418,7 @@ private struct WeekBars: View {
 
     private func color(_ bar: DayBar) -> Color {
         if bar.weekday == selectedWeekday { return Color.connPurple }
-        return bar.isToday ? Color.flame : Color.flame.opacity(0.45)
+        return bar.isToday ? Color.flame : Color.flame.opacity(0.7)
     }
 }
 
