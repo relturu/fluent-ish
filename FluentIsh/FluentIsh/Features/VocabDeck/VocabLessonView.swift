@@ -425,6 +425,8 @@ private struct VocabSessionReviewView: View {
                     stat(value: "\(scorePoints) Pts", label: "Score", color: .aqua)
                 }
 
+                GainLine(outcome: outcome)
+
                 HStack(spacing: 0) {
                     stat(value: "\(ProgressRules.vocabScorePoints(score: outcome.log.vocabScore ?? 0))%",
                          label: "Accuracy", color: .success)

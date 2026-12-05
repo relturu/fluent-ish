@@ -283,6 +283,8 @@ struct ExerciseRecap: View {
                     stat(value: "\(hintsUsed)", label: hintsUsed == 1 ? "Hint" : "Hints", color: .connPurple)
                 }
 
+                GainLine(outcome: outcome)
+
                 if outcome.leveledUp {
                     Label("You reached Level \(outcome.level.name)!", systemImage: "sparkles")
                         .font(.jakarta(14, 800)).foregroundStyle(Color.flame)

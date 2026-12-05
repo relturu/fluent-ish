@@ -595,6 +595,8 @@ private struct MiniCrosswordEndCard: View {
                     .foregroundStyle(Color.inkMuted)
             }
 
+            GainLine(outcome: outcome)
+
             if let outcome, outcome.leveledUp {
                 Text("Level up! You're now Level \(outcome.level.name)")
                     .font(.jakarta(12, 800))

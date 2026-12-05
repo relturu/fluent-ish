@@ -525,3 +525,42 @@ struct ActivityTests {
         #expect(replay.minutesSpent == 6)        // time still counts
     }
 }
+
+// MARK: Gains (end-of-activity line)
+
+struct GainSummaryTests {
+    @Test func listsEveryGainInOrder() {
+        #expect(ProgressRules.gainSummary(xp: 30, newWords: 3, strongerWords: 2, streak: 15)
+                == "+30 XP · 3 new words · 2 words stronger · 🔥 15 days")
+    }
+
+    @Test func leavesOutPartsThatAreZero() {
+        #expect(ProgressRules.gainSummary(xp: 10, newWords: 0, strongerWords: 1, streak: nil)
+                == "+10 XP · 1 word stronger")
+        #expect(ProgressRules.gainSummary(xp: 0, newWords: 1, strongerWords: 0, streak: 1)
+                == "1 new word · 🔥 1 day")
+    }
+
+    @Test func nothingWentUpMeansNoLine() {
+        // A replay: 0 XP, no words moved, streak already counted today.
+        #expect(ProgressRules.gainSummary(xp: 0, newWords: 0, strongerWords: 0, streak: nil) == nil)
+    }
+
+    @Test func neverShowsLosses() {
+        // A hint-heavy game can't go below 0 XP, but guard anyway.
+        #expect(ProgressRules.gainSummary(xp: -5, newWords: 0, strongerWords: 0, streak: nil) == nil)
+    }
+
+    @Test func statusRanksGoUp() {
+        let order: [WordStatus] = [.new, .learning, .familiar, .mastered]
+        #expect(order.map(ProgressRules.rank) == [0, 1, 2, 3])
+    }
+
+    @Test func aWordGettingStrongerIsAGain() {
+        // learning with 2 right → a 3rd right answer makes it familiar.
+        let before = WordProgress(wordId: "w_x", language: "es", status: .learning, timesSeen: 2,
+                                  timesCorrect: 2, lastReviewed: nil, nextReview: "2026-12-04")
+        let after = ProgressRules.reviewed(before, wordId: "w_x", language: "es", correct: true, today: "2026-12-04")
+        #expect(ProgressRules.rank(after.status) > ProgressRules.rank(before.status))
+    }
+}

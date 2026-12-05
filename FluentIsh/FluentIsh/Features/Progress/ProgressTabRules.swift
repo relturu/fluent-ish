@@ -135,14 +135,7 @@ nonisolated enum ProgressTabRules {
 
     /// How many of the three Word Log dots are filled: learning 1,
     /// familiar 2, mastered 3 (a word that is only "new" shows 0).
-    static func strength(_ status: WordStatus) -> Int {
-        switch status {
-        case .new: 0
-        case .learning: 1
-        case .familiar: 2
-        case .mastered: 3
-        }
-    }
+    static func strength(_ status: WordStatus) -> Int { ProgressRules.rank(status) }
 
     // MARK: Word Log
 

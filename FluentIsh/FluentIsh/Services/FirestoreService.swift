@@ -24,9 +24,21 @@ struct ActivityOutcome {
     let previousLevel: String
     let progress: LanguageProgress
     let log: DailyLog
+    /// Words seen for the first time in this activity.
+    var newWords = 0
+    /// Words already in the bank whose status went up (e.g. learning → familiar).
+    var strongerWords = 0
+    /// This activity was the first to count today toward the streak.
+    var streakExtended = false
 
     var level: ProgressRules.LevelInfo { ProgressRules.level(for: progress) }
     var leveledUp: Bool { level.name != previousLevel }
+
+    /// "+30 XP · 3 new words · 🔥 15 days": only what went up, nil if nothing.
+    var gainSummary: String? {
+        ProgressRules.gainSummary(xp: xpAwarded, newWords: newWords, strongerWords: strongerWords,
+                                  streak: streakExtended ? progress.currentStreak : nil)
+    }
 }
 
 /// The word IDs in today's vocab lesson.
@@ -422,10 +434,17 @@ final class FirestoreService {
                 let newLog = ProgressRules.applying(activity, xp: xp, minutes: minutes, to: log)
                 var newProgress = ProgressRules.applying(xp: xp, to: progress, today: today, weekId: weekId)
 
+                var newWords = 0
+                var strongerWords = 0
                 for (index, answer) in answers.enumerated() {
                     let old = words[index]
                     let updated = ProgressRules.reviewed(old, wordId: answer.wordId, language: language,
                                                          correct: answer.correct, today: today)
+                    if let old {
+                        if ProgressRules.rank(updated.status) > ProgressRules.rank(old.status) { strongerWords += 1 }
+                    } else {
+                        newWords += 1
+                    }
                     // Recall % only counts words being *recalled*, not first sightings.
                     if let old, old.status != .new {
                         newProgress.reviewsTotal += 1
@@ -444,7 +463,10 @@ final class FirestoreService {
                 try transaction.setData(from: newProgress, forDocument: progressRef)
                 return ActivityOutcome(xpAwarded: xp,
                                        previousLevel: ProgressRules.level(for: progress).name,
-                                       progress: newProgress, log: newLog)
+                                       progress: newProgress, log: newLog,
+                                       newWords: newWords, strongerWords: strongerWords,
+                                       streakExtended: progress.lastActiveDate != today
+                                           && newProgress.lastActiveDate == today)
             } catch {
                 errorPointer?.pointee = error as NSError
                 return nil

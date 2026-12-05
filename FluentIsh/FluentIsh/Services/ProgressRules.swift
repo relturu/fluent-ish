@@ -93,6 +93,33 @@ nonisolated enum ProgressRules {
         return p
     }
 
+    // MARK: Gains (end-of-activity line)
+
+    /// Order of word statuses: new 0 · learning 1 · familiar 2 · mastered 3.
+    /// Used for "did this word get stronger?", least-familiar ordering and
+    /// the Word Log's strength dots.
+    static func rank(_ status: WordStatus) -> Int {
+        switch status {
+        case .new: 0
+        case .learning: 1
+        case .familiar: 2
+        case .mastered: 3
+        }
+    }
+
+    /// The one line under a recap: "+30 XP · 3 new words · 2 words stronger
+    /// · 🔥 15 days". Only gains, never losses (plan.md, Dec 4); a part that
+    /// is zero is left out, and nil means nothing went up (e.g. a replay).
+    /// `streak` is the new streak when this activity extended it, else nil.
+    static func gainSummary(xp: Int, newWords: Int, strongerWords: Int, streak: Int?) -> String? {
+        var parts: [String] = []
+        if xp > 0 { parts.append("+\(xp) XP") }
+        if newWords > 0 { parts.append(newWords == 1 ? "1 new word" : "\(newWords) new words") }
+        if strongerWords > 0 { parts.append(strongerWords == 1 ? "1 word stronger" : "\(strongerWords) words stronger") }
+        if let streak, streak > 0 { parts.append(streak == 1 ? "🔥 1 day" : "🔥 \(streak) days") }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
     // MARK: Streak (display)
 
     /// The streak to show right now. The stored `currentStreak` only changes
@@ -285,9 +312,6 @@ nonisolated enum ProgressRules {
         word.timesSeen == 0 ? 0 : Double(word.timesCorrect) / Double(word.timesSeen)
     }
 
-    private static func rank(_ s: WordStatus) -> Int {
-        switch s { case .new: 0; case .learning: 1; case .familiar: 2; case .mastered: 3 }
-    }
     private static func higher(_ a: WordStatus, _ b: WordStatus) -> WordStatus { rank(a) >= rank(b) ? a : b }
 
     static func dayKey(adding days: Int, to key: String, calendar: Calendar = .current) -> String? {
