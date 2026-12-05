@@ -106,6 +106,8 @@ appState.service       // FirestoreService: every other read and write
 
 The selected language is stored on `users/{uid}.targetLanguage`. `appState.switchLanguage(to:)` updates that field, creates an A1 progress document only if that language has never been used, and reattaches the progress and daily-log listeners. XP and word progress stay separate per language; the latest current streak and longest streak carry across languages. French, Italian and Portuguese currently have one curated day each in `firebase/seed/`; seed it to the Firebase project before testing those languages against live Firestore.
 
+**Demo mode.** Settings → Demo Mode (Load / Reset) and the first onboarding page ("Use demo instead": with data or empty) replace or erase the signed-in user's data for demos. Details, what the demo contains and the fake friend XP are in `docs/plan.md` → "Demo mode".
+
 Daily reminders are device-local. The Settings toggle requests notification permission, and the time picker schedules one repeating reminder per day (noon by default). Its message includes the configured daily-goal minutes and is refreshed when the goal changes. Turning the toggle off removes the pending reminder.
 
 **Finishing an activity: always use `record`.** One Firestore transaction updates today's log, XP, weekly XP, streak and level. It also stops replays from earning XP twice.
@@ -194,3 +196,4 @@ Add these in Xcode › Product › Scheme › Edit Scheme › Run › Arguments,
 | `-screen onboarding` | Previews onboarding. Don't finish it: that overwrites your progress |
 | `-freshStart YES` | Signs out, so you get a brand-new user and onboarding. Your old uid's data stays in Firestore, but this simulator can't get back to it |
 | `-smokeWrite YES` | The smoke test (always on in DEBUG, results in the console with 🧪) also tests a write |
+| `-demo reset` (`full`, `es`, `fr`, `it`, `pt`) | Demo mode without the UI: `reset` deletes this user's data (the app returns to onboarding); `full` or a language code loads the demo with data, active in that language. Prints with 🎭. **Writes to Firebase**, and runs on every launch until you remove it |

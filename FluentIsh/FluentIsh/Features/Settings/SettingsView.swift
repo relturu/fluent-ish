@@ -26,6 +26,9 @@ struct SettingsView: View {
     @State private var savedNotice: String?
     @State private var savedNoticeIsError = false
     @State private var showOnboarding = false
+    @State private var confirmDemo = false
+    @State private var confirmReset = false
+    @State private var demoBusy = false
 
     // MARK: - Data
 
@@ -68,9 +71,22 @@ struct SettingsView: View {
             dailyGoalCard
             languageCard
             preferencesCard
+            demoModeCard
         }
         .fullScreenCover(isPresented: $showOnboarding) {
             OnboardingView(isReplay: true, onClose: { showOnboarding = false })
+        }
+        .alert("Load demo data?", isPresented: $confirmDemo) {
+            Button("Cancel", role: .cancel) {}
+            Button("Load Demo", role: .destructive) { runDemo(reset: false) }
+        } message: {
+            Text("This erases your progress and replaces it with a pre-filled demo account (Sofía), in every language.")
+        }
+        .alert("Reset to square one?", isPresented: $confirmReset) {
+            Button("Cancel", role: .cancel) {}
+            Button("Reset Everything", role: .destructive) { runDemo(reset: true) }
+        } message: {
+            Text("This erases your progress, Word Log and friends, and takes you back to the start of onboarding. It can't be undone.")
         }
         .alert(
             "Switch to \(pendingLanguage?.name ?? "")?",
@@ -140,6 +156,77 @@ struct SettingsView: View {
                 .overlay(Capsule().strokeBorder(Color.connPurple.opacity(0.3)))
         }
         .settingsCard()
+    }
+
+    // MARK: - Demo mode
+
+    private var demoModeCard: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Demo Mode")
+                .font(.jakarta(22, 800))
+                .foregroundStyle(Color.ink)
+                .padding(.bottom, 8)
+
+            preferenceRow(
+                title: "Demo Account",
+                subtitle: "Fill in a streak, Word Log and friends"
+            ) {
+                demoButton("Load") { confirmDemo = true }
+            }
+
+            Divider().overlay(Color.hairline)
+
+            preferenceRow(
+                title: "Start From Scratch",
+                subtitle: "Erase everything and replay onboarding"
+            ) {
+                demoButton("Reset") { confirmReset = true }
+            }
+        }
+        .settingsCard()
+    }
+
+    private func demoButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Group {
+                if demoBusy {
+                    ProgressView()
+                } else {
+                    Text(title)
+                        .font(.jakarta(14, 800))
+                        .foregroundStyle(Color.ink)
+                }
+            }
+            .padding(.horizontal, 18)
+            .frame(height: 38)
+        }
+        .buttonStyle(
+            ChunkyButtonStyle(
+                face: Color.card,
+                edge: neutralEdge,
+                border: Color.hairline,
+                cornerRadius: 14,
+                depth: 3
+            )
+        )
+        .disabled(demoBusy)
+    }
+
+    /// Resets the account (back to onboarding) or loads the demo (the tabs
+    /// update by themselves). Only a failure needs a message here.
+    private func runDemo(reset: Bool) {
+        demoBusy = true
+        Task {
+            do {
+                if reset { try await appState.resetAccount() } else { try await appState.loadDemo() }
+                Haptics.success()
+                if !reset { showNotice("Demo account loaded.") }
+            } catch {
+                Haptics.error()
+                showNotice("Couldn't \(reset ? "reset" : "load the demo"): \(error.localizedDescription)", isError: true)
+            }
+            demoBusy = false
+        }
     }
 
     // MARK: - Daily Goal

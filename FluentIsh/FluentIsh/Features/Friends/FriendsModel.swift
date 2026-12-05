@@ -32,8 +32,12 @@ final class FriendsModel {
 
     private var loadedKey: String?
 
-    func load(uid: String, language: String, today: String, service: FirestoreService, force: Bool = false) async {
-        let key = "\(uid)|\(language)|\(today)"
+    /// `demo` (the user's `demo` flag) swaps the three seeded friends' stale
+    /// October XP for believable XP this week (DemoData.fakeFriendEntries).
+    /// `contentVersion` goes up when demo mode replaces the user's data.
+    func load(uid: String, language: String, today: String, service: FirestoreService, force: Bool = false,
+              demo: Bool = false, contentVersion: Int = 0) async {
+        let key = "\(uid)|\(language)|\(today)|\(demo)|\(contentVersion)"
         guard force || loadedKey != key else { return }
         phase = .loading
         errorMessage = nil
@@ -55,7 +59,13 @@ final class FriendsModel {
             let contentDay = try await contentDayRequest
 
             self.friendIds = Set(ids)
-            self.leaderboard = leaderboard
+            if demo, let learning = LearningLanguage.supported(language) {
+                let week = ProgressRules.weekId(forKey: today) ?? ProgressRules.weekId()
+                self.leaderboard = DemoData.mergedLeaderboard(
+                    real: leaderboard, fake: DemoData.fakeFriendEntries(language: learning, weekId: week))
+            } else {
+                self.leaderboard = leaderboard
+            }
             self.posts = fetchedPosts.filter { $0.language == language }
             if let contentDay {
                 self.prompt = try await service.dailyPrompt(language: language, day: contentDay)

@@ -61,7 +61,7 @@ struct ProgressTabView: View {
     }
 
     private var reloadKey: String {
-        "\(appState.uid ?? "")|\(appState.language)|\(appState.today)|\(appState.progress?.xp ?? -1)|\(appState.progress?.wordsLearned ?? -1)|\(appState.todayLog?.minutesSpent ?? 0)"
+        "\(appState.uid ?? "")|\(appState.language)|\(appState.today)|\(appState.progress?.xp ?? -1)|\(appState.progress?.wordsLearned ?? -1)|\(appState.todayLog?.minutesSpent ?? 0)|\(appState.contentVersion)"
     }
 
     private func load() async {

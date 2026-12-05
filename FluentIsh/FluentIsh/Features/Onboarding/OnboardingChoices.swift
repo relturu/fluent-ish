@@ -24,6 +24,8 @@ nonisolated struct OnboardingChoices {
     var weeklyFrequency = "daily"          // "daily" | "casual-week"
     var preferredGames: Set<String> = ["connections", "wordCookies", "crossword"]
     var startingLevel: StartingLevel = .beginner
+    /// True for the empty demo account (DemoData.emptyChoices).
+    var isDemo = false
 
     /// "How much Spanish do you know?" Each answer starts the user at a CEFR
     /// level by giving them that level's XP floor.
@@ -94,7 +96,8 @@ nonisolated struct OnboardingChoices {
                 nativeLanguage: "en",
                 targetLanguage: language,
                 settings: UserSettings(dailyGoalMinutes: dailyMinutes),
-                createdAt: now)
+                createdAt: now,
+                demo: isDemo ? true : nil)
     }
 
     /// Fresh progress: the chosen level's XP, no streak yet. `lastActiveDate`
