@@ -99,20 +99,22 @@ nonisolated enum DemoData {
                            createdAt: calendar.date(byAdding: .day, value: -90, to: now) ?? now,
                            demo: true)
 
+        let wordsLearned = wordProgress.filter { ProgressRules.isLearned($0.status) }.count
         let progress = LanguageProgress(
             language: language.rawValue,
-            level: ProgressRules.level(forXP: scale.xp).name,
+            level: ProgressRules.level(forWords: wordsLearned).name,
             xp: scale.xp,
             weeklyXP: scale.weeklyXP,
             weekId: ProgressRules.weekId(forKey: today, calendar: calendar) ?? ProgressRules.weekId(),
             currentStreak: scale.streak,
             longestStreak: scale.streak,
             lastActiveDate: ProgressRules.dayKey(before: today, calendar: calendar) ?? today,
-            wordsLearned: wordProgress.filter { ProgressRules.isLearned($0.status) }.count,
+            wordsLearned: wordsLearned,
             reviewsCorrect: wordProgress.reduce(0) { $0 + $1.timesCorrect },
             reviewsTotal: wordProgress.reduce(0) { $0 + $1.timesSeen },
             displayName: displayName,
-            avatarInitials: avatarInitials)
+            avatarInitials: avatarInitials,
+            bestWords: wordsLearned)
 
         return Bundle(user: user, progress: progress, wordProgress: wordProgress, dailyLogs: logs, friendIds: friendIds)
     }
@@ -220,7 +222,7 @@ nonisolated enum DemoData {
         return fakeFriends.map { friend in
             let xp = friend.xp / divisor
             return LeaderboardEntry(userId: friend.id, progress: LanguageProgress(
-                language: language.rawValue, level: ProgressRules.level(forXP: xp).name, xp: xp,
+                language: language.rawValue, level: ProgressRules.level(forWords: xp / 4).name, xp: xp,
                 weeklyXP: fakeWeeklyXP(base: friend.weeklyBase / divisor, friendId: friend.id, weekId: weekId),
                 weekId: weekId, currentStreak: friend.streak / divisor, longestStreak: friend.streak / divisor,
                 lastActiveDate: "", wordsLearned: xp / 4, reviewsCorrect: 0, reviewsTotal: 0,

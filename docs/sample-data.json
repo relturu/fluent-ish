@@ -13,7 +13,7 @@
   },
   "users/u_sofia/progress/es": {
     "language": "es",
-    "level": "B1",
+    "level": "6",
     "xp": 1245,
     "weeklyXP": 310,
     "weekId": "2026-W43",
@@ -24,7 +24,8 @@
     "reviewsCorrect": 1780,
     "reviewsTotal": 2000,
     "displayName": "Sofía Martínez",
-    "avatarInitials": "SM"
+    "avatarInitials": "SM",
+    "bestWords": 312
   },
   "users/u_sofia/wordProgress/w_sobremesa": {
     "wordId": "w_sobremesa",
@@ -84,28 +85,33 @@
     "gender": "f",
     "partOfSpeech": "noun",
     "definitionEn": "relaxed conversation at the table after a meal",
-    "category": "Culture & Idioms",
+    "category": "Café & Dining",
     "level": "B1",
     "example": "La sobremesa duró dos horas.",
-    "exampleEn": "The after-dinner chat lasted two hours."
+    "exampleEn": "The after-dinner chat lasted two hours.",
+    "azure": {
+      "translations": [
+        "tablecloth"
+      ],
+      "fetchedAt": "2026-10-25T20:41:01.687Z"
+    }
   },
   "vocabLessons/es_2026-10-24": {
     "language": "es",
     "date": "2026-10-24",
     "title": "La Sobremesa",
     "wordCount": 10,
-    "reviewRatio": 0.7,
     "newWordIds": [
       "w_sobremesa",
+      "w_charla",
       "w_cortado",
       "w_merienda",
-      "w_charlar",
-      "w_compartir",
-      "w_invitar",
-      "w_taza",
+      "w_postre",
+      "w_servilleta",
+      "w_mantel",
       "w_cuenta",
       "w_propina",
-      "w_brindis"
+      "w_invitar"
     ]
   },
   "dailyPuzzles/es_2026-10-24": {
@@ -215,6 +221,37 @@
           "answer": "ENERO"
         }
       ]
+    },
+    "wordCookies": {
+      "baseWordId": "w_sobremesa",
+      "letters": "SOBREMESA",
+      "words": [
+        {
+          "word": "mar",
+          "en": "sea"
+        },
+        {
+          "word": "amor",
+          "en": "love"
+        },
+        {
+          "word": "beso",
+          "en": "kiss"
+        },
+        {
+          "word": "mesa",
+          "en": "table"
+        },
+        {
+          "word": "sabor",
+          "en": "flavor"
+        },
+        {
+          "word": "sobremesa",
+          "en": "after-meal chat at the table",
+          "wordId": "w_sobremesa"
+        }
+      ]
     }
   },
   "exercises/ex_fill_001": {
@@ -231,7 +268,8 @@
           "charlar",
           "correr",
           "dormir"
-        ]
+        ],
+        "promptEn": "After dinner, we like to chat."
       },
       {
         "prompt": "Llovía; ___, salimos a pasear.",
@@ -240,7 +278,8 @@
           "sin embargo",
           "porque",
           "además"
-        ]
+        ],
+        "promptEn": "It was raining; however, we went out for a walk."
       },
       {
         "prompt": "¿Nos trae la ___, por favor?",
@@ -249,7 +288,8 @@
           "cuenta",
           "propina",
           "taza"
-        ]
+        ],
+        "promptEn": "Could you bring us the bill, please?"
       },
       {
         "prompt": "Mis vecinos se ___ el mes pasado.",
@@ -258,7 +298,8 @@
           "mudan",
           "mudaron",
           "mudarán"
-        ]
+        ],
+        "promptEn": "My neighbours moved last month."
       }
     ]
   },

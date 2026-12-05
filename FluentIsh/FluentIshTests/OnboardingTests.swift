@@ -29,13 +29,6 @@ struct OnboardingTests {
         #expect(OnboardingChoices.avatarColors.contains(a))
     }
 
-    @Test(arguments: OnboardingChoices.StartingLevel.allCases)
-    func startingLevelMatchesItsXP(level: OnboardingChoices.StartingLevel) {
-        // Starting XP must land exactly on that CEFR level, or the top bar
-        // would show a different level than the one picked.
-        #expect(ProgressRules.level(forXP: level.startingXP).name == level.cefr)
-    }
-
     @Test func nameIsRequiredAndTrimmed() {
         var choices = OnboardingChoices()
         #expect(!choices.canFinish)
@@ -50,7 +43,6 @@ struct OnboardingTests {
         var choices = OnboardingChoices()
         choices.name = "Arielle Turullols"
         choices.dailyMinutes = 15
-        choices.startingLevel = .intermediate
 
         let user = choices.makeUser(uid: "6oty37dOmP")
         #expect(user.displayName == "Arielle Turullols")
@@ -60,8 +52,10 @@ struct OnboardingTests {
         #expect(user.settings.dailyGoalMinutes == 15)
 
         let progress = choices.makeProgress(weekId: "2026-W45")
-        #expect(progress.level == "B1")
-        #expect(progress.xp == 800)
+        // Everyone starts at Level 1 with 0 XP (levels come from words).
+        #expect(progress.level == "1")
+        #expect(progress.xp == 0)
+        #expect(progress.bestWords == 0)
         #expect(progress.weeklyXP == 0)
         #expect(progress.currentStreak == 0)
         #expect(progress.lastActiveDate == "")

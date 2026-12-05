@@ -49,6 +49,10 @@ struct LanguageProgress: nonisolated Codable, Identifiable {   // users/{uid}/pr
     var reviewsTotal: Int
     var displayName: String
     var avatarInitials: String
+    /// Highest `wordsLearned` ever reached. The level uses it, so a level
+    /// never drops when a wrong answer demotes a word. Optional so docs
+    /// written before Dec 4 still decode (falls back to `wordsLearned`).
+    var bestWords: Int? = nil
 
     var recallRate: Double {          // 89% on Progress
         reviewsTotal == 0 ? 0 : Double(reviewsCorrect) / Double(reviewsTotal)

@@ -120,9 +120,9 @@ struct ProgressTabView: View {
         let level = appState.level
         return VStack(spacing: 6) {
             HStack {
-                Text("XP").font(.jakarta(11, 700)).foregroundStyle(Color.ink.opacity(0.75))
+                Text("LEVEL").font(.jakarta(11, 700)).foregroundStyle(Color.ink.opacity(0.75))
                 Spacer()
-                Text(ProgressTabRules.xpLabel(level))
+                Text(ProgressTabRules.levelLabel(level))
                     .font(.jakarta(11, 800))
                     .monospacedDigit()
                     .foregroundStyle(Color.connPurple)
@@ -138,11 +138,11 @@ struct ProgressTabView: View {
                 }
             }
             .frame(height: 10)
-            .animation(.easeOut(duration: 0.3), value: level.xp)
+            .animation(.easeOut(duration: 0.3), value: level.words)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Experience: \(ProgressTabRules.xpLabel(level))")
+        .accessibilityLabel("Level progress: \(ProgressTabRules.levelLabel(level))")
         .accessibilityHint("Shows level progress")
     }
 
@@ -591,7 +591,7 @@ struct ProgressRulesSheet: View {
                     "Replays are for practice and earn 0 XP",
                 ])
 
-                rule("Levels", lines: ProgressRules.levels.map { "\($0.name): from \($0.floor.formatted()) XP" })
+                rule("Levels", lines: ProgressRules.levelFloors.enumerated().map { "Level \($0.offset + 1): from \($0.element) words" })
 
                 rule("Streak", lines: [
                     "Finish any game, lesson or exercise to count the day",

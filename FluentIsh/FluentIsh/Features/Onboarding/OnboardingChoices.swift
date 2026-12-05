@@ -7,7 +7,7 @@
 //  rules are unit tested in FluentIshTests/OnboardingTests.swift.
 //
 //  Where each answer goes:
-//  - name, language, starting level, daily minutes → Firestore
+//  - name, language, daily minutes → Firestore
 //    (`users/{uid}` and `users/{uid}/progress/{lang}`), per plan.md.
 //  - motivation, weekly frequency, favourite games → @AppStorage on the
 //    device. plan.md has no fields for them, and nothing in V1 reads them
@@ -23,28 +23,8 @@ nonisolated struct OnboardingChoices {
     var dailyMinutes = 10
     var weeklyFrequency = "daily"          // "daily" | "casual-week"
     var preferredGames: Set<String> = ["connections", "wordCookies", "crossword"]
-    var startingLevel: StartingLevel = .beginner
     /// True for the empty demo account (DemoData.emptyChoices).
     var isDemo = false
-
-    /// "How much Spanish do you know?" Each answer starts the user at a CEFR
-    /// level by giving them that level's XP floor.
-    enum StartingLevel: String, CaseIterable {
-        case beginner, elementary, intermediate, advanced
-
-        var cefr: String {
-            switch self {
-            case .beginner: "A1"
-            case .elementary: "A2"
-            case .intermediate: "B1"
-            case .advanced: "B2"
-            }
-        }
-
-        var startingXP: Int {
-            ProgressRules.levels.first { $0.name == cefr }?.floor ?? 0
-        }
-    }
 
     /// The seeded demo friends, so a brand-new user's leaderboard and feed
     /// aren't empty. Real friend requests are V2.
@@ -100,12 +80,13 @@ nonisolated struct OnboardingChoices {
                 demo: isDemo ? true : nil)
     }
 
-    /// Fresh progress: the chosen level's XP, no streak yet. `lastActiveDate`
-    /// is empty until the first XP, so the flame shows 0.
+    /// Fresh progress: Level 1, 0 XP, no streak yet. Levels come from words
+    /// you know, so everyone starts at the bottom (the level question was
+    /// removed Dec 4). `lastActiveDate` is empty until the first XP.
     func makeProgress(weekId: String) -> LanguageProgress {
         LanguageProgress(language: language,
-                         level: startingLevel.cefr,
-                         xp: startingLevel.startingXP,
+                         level: ProgressRules.level(forWords: 0).name,
+                         xp: 0,
                          weeklyXP: 0,
                          weekId: weekId,
                          currentStreak: 0,
@@ -115,6 +96,7 @@ nonisolated struct OnboardingChoices {
                          reviewsCorrect: 0,
                          reviewsTotal: 0,
                          displayName: trimmedName,
-                         avatarInitials: Self.initials(trimmedName))
+                         avatarInitials: Self.initials(trimmedName),
+                         bestWords: 0)
     }
 }

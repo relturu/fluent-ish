@@ -25,7 +25,7 @@ struct ActivityOutcome {
     let progress: LanguageProgress
     let log: DailyLog
 
-    var level: ProgressRules.LevelInfo { ProgressRules.level(forXP: progress.xp) }
+    var level: ProgressRules.LevelInfo { ProgressRules.level(for: progress) }
     var leveledUp: Bool { level.name != previousLevel }
 }
 
@@ -339,7 +339,7 @@ final class FirestoreService {
                 } else {
                     targetProgress = LanguageProgress(
                         language: language,
-                        level: "A1",
+                        level: "1",
                         xp: 0,
                         weeklyXP: 0,
                         weekId: weekId,
@@ -350,7 +350,8 @@ final class FirestoreService {
                         reviewsCorrect: 0,
                         reviewsTotal: 0,
                         displayName: displayName,
-                        avatarInitials: avatarInitials
+                        avatarInitials: avatarInitials,
+                        bestWords: 0
                     )
                 }
 
@@ -442,11 +443,13 @@ final class FirestoreService {
                     try transaction.setData(from: updated, forDocument: wordRefs[index])
                 }
 
+                newProgress = ProgressRules.settlingLevel(newProgress)
+
                 // 3. Write.
                 try transaction.setData(from: newLog, forDocument: logRef)
                 try transaction.setData(from: newProgress, forDocument: progressRef)
                 return ActivityOutcome(xpAwarded: xp,
-                                       previousLevel: ProgressRules.level(forXP: progress.xp).name,
+                                       previousLevel: ProgressRules.level(for: progress).name,
                                        progress: newProgress, log: newLog)
             } catch {
                 errorPointer?.pointee = error as NSError

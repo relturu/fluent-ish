@@ -105,13 +105,13 @@ struct QuestPathTests {
 // MARK: Player Stats
 
 struct PlayerStatsTests {
-    @Test func xpLabelShowsTotalAndNextCEFRLevel() {
-        #expect(ProgressTabRules.xpLabel(ProgressRules.level(forXP: 445)) == "445 / 800 XP → B1")
-        #expect(ProgressTabRules.xpLabel(ProgressRules.level(forXP: 0)) == "0 / 300 XP → A2")
+    @Test func levelLabelShowsWordsAndNextLevel() {
+        #expect(ProgressTabRules.levelLabel(ProgressRules.level(forWords: 12)) == "12 / 15 words → Level 3")
+        #expect(ProgressTabRules.levelLabel(ProgressRules.level(forWords: 0)) == "0 / 5 words → Level 2")
     }
 
-    @Test func xpLabelAtTopLevel() {
-        #expect(ProgressTabRules.xpLabel(ProgressRules.level(forXP: 4000)).hasSuffix("XP · Top level"))
+    @Test func levelLabelAtTopLevel() {
+        #expect(ProgressTabRules.levelLabel(ProgressRules.level(forWords: 80)) == "80 words · Top level")
     }
 
     @Test func recallIsADashBeforeAnyReviews() {

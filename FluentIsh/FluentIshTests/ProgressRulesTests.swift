@@ -35,31 +35,62 @@ struct DayKeyTests {
 
 struct LevelTests {
     @Test(arguments: [
-        (0, "A1"), (299, "A1"), (300, "A2"), (799, "A2"), (800, "B1"),
-        (1245, "B1"), (1500, "B2"), (2500, "C1"), (4000, "C2"), (99_999, "C2"),
+        (0, "1"), (4, "1"), (5, "2"), (14, "2"), (15, "3"),
+        (30, "4"), (50, "5"), (75, "6"), (999, "6"),
     ])
-    func cefrFloors(xp: Int, expected: String) {
-        #expect(ProgressRules.level(forXP: xp).name == expected)
+    func wordFloors(words: Int, expected: String) {
+        #expect(ProgressRules.level(forWords: words).name == expected)
     }
 
-    @Test func sofiaIsB1HeadingToB2() {
-        // Seeded u_sofia: 1245 XP → "1,245 / 1,500 XP → B2".
-        let level = ProgressRules.level(forXP: 1245)
-        #expect(level.nextName == "B2")
-        #expect(level.nextFloor == 1500)
-        #expect(level.xpToNext == 255)
-        #expect(abs(level.fraction - (445.0 / 700.0)) < 0.0001)   // 1245−800 of 1500−800
+    @Test func midLevelProgress() {
+        // 20 words: Level 3 (15), heading to Level 4 (30).
+        let level = ProgressRules.level(forWords: 20)
+        #expect(level.number == 3)
+        #expect(level.nextName == "4")
+        #expect(level.nextFloor == 30)
+        #expect(level.wordsToNext == 10)
+        #expect(abs(level.fraction - (5.0 / 15.0)) < 0.0001)
     }
 
     @Test func topLevelIsFull() {
-        let level = ProgressRules.level(forXP: 5000)
+        let level = ProgressRules.level(forWords: 200)
         #expect(level.nextName == nil)
         #expect(level.fraction == 1)
-        #expect(level.xpToNext == 0)
+        #expect(level.wordsToNext == 0)
     }
 
-    @Test func negativeXPIsTreatedAsZero() {
-        #expect(ProgressRules.level(forXP: -40).name == "A1")
+    @Test func negativeWordsAreTreatedAsZero() {
+        #expect(ProgressRules.level(forWords: -3).name == "1")
+    }
+
+    private func progress(words: Int, best: Int?) -> LanguageProgress {
+        LanguageProgress(language: "es", level: "1", xp: 0, weeklyXP: 0, weekId: "2026-W49",
+                         currentStreak: 0, longestStreak: 0, lastActiveDate: "",
+                         wordsLearned: words, reviewsCorrect: 0, reviewsTotal: 0,
+                         displayName: "Alex", avatarInitials: "AL", bestWords: best)
+    }
+
+    @Test func levelNeverDrops() {
+        // Had 16 words (Level 3), then a wrong answer dropped one: still Level 3.
+        let settled = ProgressRules.settlingLevel(progress(words: 14, best: 16))
+        #expect(settled.bestWords == 16)
+        #expect(settled.level == "3")
+    }
+
+    @Test func settlingRaisesBestAndLevel() {
+        let settled = ProgressRules.settlingLevel(progress(words: 5, best: 4))
+        #expect(settled.bestWords == 5)
+        #expect(settled.level == "2")
+    }
+
+    @Test func oldDocsWithoutBestWordsUseWordsLearned() {
+        #expect(ProgressRules.level(for: progress(words: 15, best: nil)).name == "3")
+    }
+
+    @Test func xpAloneDoesNotLevelUp() {
+        let p = ProgressRules.applying(xp: 5000, to: progress(words: 0, best: 0),
+                                       today: "2026-12-04", weekId: "2026-W49")
+        #expect(ProgressRules.level(for: p).name == "1")
     }
 }
 
@@ -430,7 +461,6 @@ struct ActivityTests {
     @Test func earningXPUpdatesEverything() {
         let p = ProgressRules.applying(xp: 20, to: progress, today: today, weekId: "2026-W45")
         #expect(p.xp == 1510)
-        #expect(p.level == "B2")                 // crossed 1,500 → level-up
         #expect(p.weeklyXP == 20)                // new week: reset, then add
         #expect(p.weekId == "2026-W45")
         #expect(p.currentStreak == 15)
@@ -463,7 +493,7 @@ struct ActivityTests {
         #expect(ProgressRules.xp(for: .vocab(score: 1), log: vocab) == 0)
     }
 
-    @Test func vocabCompletionActivatesStreakAndCanLevelUp() {
+    @Test func vocabCompletionActivatesStreak() {
         var starting = progress
         starting.xp = 1470
         starting.weekId = "2026-W45"
@@ -471,7 +501,6 @@ struct ActivityTests {
         let updated = ProgressRules.applying(xp: xp, to: starting, today: today, weekId: "2026-W45")
 
         #expect(updated.xp == 1500)
-        #expect(updated.level == "B2")
         #expect(updated.currentStreak == starting.currentStreak + 1)
         #expect(updated.lastActiveDate == today)
     }

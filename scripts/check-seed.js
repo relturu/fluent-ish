@@ -18,7 +18,9 @@ const SEED_DIR = argIndex > -1 ? path.resolve(process.argv[argIndex + 1]) : path
 
 const { TOP_LEVEL, SUBCOLLECTIONS, GAME_RESULT, SCHEMAS } = require("./schemas");
 
-const LEVEL_FLOORS = [["A1", 0], ["A2", 300], ["B1", 800], ["B2", 1500], ["C1", 2500], ["C2", 4000]];
+// Progress levels count words known (familiar + mastered), best ever, so they never drop.
+// Same floors as ProgressRules.levelFloors (plan.md, changed Dec 4 from CEFR by XP).
+const LEVEL_FLOORS = [0, 5, 15, 30, 50, 75];
 const REVIEW_DAYS = { learning: 1, familiar: 3, mastered: 7 };
 const SUPPORTED_LANGUAGES = ["es", "fr", "it", "pt"];
 
@@ -367,8 +369,10 @@ for (const p of data.progress) {
   if (user) {
     check(p.displayName === user.displayName && p.avatarInitials === user.avatarInitials, `${where}: displayName/avatarInitials must match the user (leaderboard copy)`);
   }
-  const expectedLevel = LEVEL_FLOORS.filter(([, floor]) => p.xp >= floor).pop()?.[0];
-  check(p.level === expectedLevel, `${where}: ${p.xp} XP is level ${expectedLevel}, not ${p.level}`);
+  const words = Math.max(p.bestWords ?? 0, p.wordsLearned);
+  const expectedLevel = String(LEVEL_FLOORS.filter((floor) => words >= floor).length);
+  check(p.level === expectedLevel, `${where}: ${words} words known is level ${expectedLevel}, not ${p.level}`);
+  check(p.bestWords === undefined || p.bestWords >= p.wordsLearned, `${where}: bestWords is lower than wordsLearned`);
   check(p.currentStreak <= p.longestStreak, `${where}: currentStreak is greater than longestStreak`);
   check(p.reviewsCorrect <= p.reviewsTotal, `${where}: reviewsCorrect is greater than reviewsTotal`);
   check(p.weeklyXP <= p.xp, `${where}: weeklyXP is greater than lifetime xp`);

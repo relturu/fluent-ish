@@ -42,10 +42,10 @@ struct DemoProfileTests {
         #expect(streakDays.allSatisfy(logDays.contains))
     }
 
-    @Test func levelMatchesTheXP() {
+    @Test func levelMatchesTheWords() {
         let bundle = demo()
-        #expect(bundle.progress.level == ProgressRules.level(forXP: bundle.progress.xp).name)
-        #expect(bundle.progress.level == "B1")
+        #expect(bundle.progress.level == ProgressRules.level(for: bundle.progress).name)
+        #expect(bundle.progress.bestWords == bundle.progress.wordsLearned)
     }
 
     @Test func theWeekIsTheCurrentWeek() {
@@ -64,7 +64,8 @@ struct DemoProfileTests {
 
     @Test func otherLanguagesStartLowerThanSpanish() {
         #expect(demo(.italian, wordCount: 14).progress.xp < demo().progress.xp)
-        #expect(demo(.italian, wordCount: 14).progress.level == "A2")
+        // Fewer seeded words → fewer known words → a lower level.
+        #expect(Int(demo(.italian, wordCount: 14).progress.level)! < Int(demo().progress.level)!)
     }
 }
 
@@ -213,9 +214,9 @@ struct EmptyDemoTests {
         #expect(DemoData.emptyChoices.language == "es")
     }
 
-    @Test func startsAtA1WithNothingDone() {
+    @Test func startsAtLevel1WithNothingDone() {
         let progress = DemoData.emptyChoices.makeProgress(weekId: "2026-W49")
-        #expect(progress.level == "A1")
+        #expect(progress.level == "1")
         #expect(progress.xp == 0 && progress.weeklyXP == 0)
         #expect(progress.currentStreak == 0 && progress.lastActiveDate.isEmpty)
         #expect(progress.wordsLearned == 0 && progress.reviewsTotal == 0)
