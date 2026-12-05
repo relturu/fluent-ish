@@ -7,7 +7,9 @@
 //
 //  Changes from the prototype:
 //  - The mascot is Churro (the prototype says "Hi, I'm Lumi!").
-//  - Only Spanish is selectable in V1; the other languages say "SOON".
+//  - The four languages we have content for (Spanish, French, Italian,
+//    Portuguese) are selectable; the prototype's German and Japanese rows
+//    ("SOON") are removed.
 //  - Plan ready asks for a name. plan.md needs one (greeting, leaderboard,
 //    feed) and the prototype never asked.
 //  - SKIP jumps to Plan ready (so the name still gets asked), not straight in.
@@ -506,8 +508,6 @@ private enum OnboardingOptions {
                  flag: LearningLanguage.french.flag, available: true),
         Language(code: LearningLanguage.italian.rawValue, name: LearningLanguage.italian.name,
                  flag: LearningLanguage.italian.flag, available: true),
-        Language(code: "de", name: "German", flag: "🇩🇪", available: false),
-        Language(code: "ja", name: "Japanese", flag: "🇯🇵", available: false),
         Language(code: LearningLanguage.portuguese.rawValue, name: LearningLanguage.portuguese.name,
                  flag: LearningLanguage.portuguese.flag, available: true),
     ]
