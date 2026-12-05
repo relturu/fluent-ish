@@ -203,6 +203,12 @@ final class AppState {
         contentVersion += 1
     }
 
+    /// The empty demo: a ready-made account at A1 with no progress, so the
+    /// first-launch questions are skipped. Same write as finishing onboarding.
+    func startEmptyDemo() async throws {
+        try await completeOnboarding(DemoData.emptyChoices)
+    }
+
     private func clearDeviceSettings() {
         Self.deviceAnswerKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
         UserDefaults.standard.set(false, forKey: "dailyReminder")

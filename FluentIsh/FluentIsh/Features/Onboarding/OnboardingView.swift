@@ -42,6 +42,7 @@ struct OnboardingView: View {
     @State private var choices = OnboardingChoices()
     @State private var saving = false
     @State private var saveError: String?
+    @State private var showDemoChoice = false
     @FocusState private var nameFocused: Bool
 
     private static let lastStep = 6
@@ -136,6 +137,22 @@ struct OnboardingView: View {
             }
             .buttonStyle(.tactile(.primary, fullWidth: true))
             .disabled(saving || (step == Self.lastStep && !choices.canFinish))
+
+            // First page only: skip the questions with a demo account instead.
+            if step == 0 && !isReplay {
+                Button("Use demo instead") { showDemoChoice = true }
+                    .font(.jakarta(14, 700))
+                    .foregroundStyle(Color.inkMuted)
+                    .frame(height: 32)
+                    .disabled(saving)
+                    .confirmationDialog("Use a demo instead?", isPresented: $showDemoChoice, titleVisibility: .visible) {
+                        Button("Demo with data") { startDemo(filled: true) }
+                        Button("Empty demo") { startDemo(filled: false) }
+                        Button("Cancel", role: .cancel) {}
+                    } message: {
+                        Text("Demo with data has a streak, a Word Log and friends. An empty demo starts from zero.")
+                    }
+            }
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
@@ -188,6 +205,24 @@ struct OnboardingView: View {
                 // profile listener sees the new documents.
             } catch {
                 saveError = "Couldn't save your plan: \(error.localizedDescription)"
+                Haptics.error()
+                saving = false
+            }
+        }
+    }
+
+    /// Skips onboarding. RootView switches to the tabs once the profile
+    /// listener sees the new documents, so there's no navigation here.
+    private func startDemo(filled: Bool) {
+        guard !saving else { return }
+        saving = true
+        saveError = nil
+        Task {
+            do {
+                if filled { try await appState.loadDemo() } else { try await appState.startEmptyDemo() }
+                Haptics.success()
+            } catch {
+                saveError = "Couldn't start the demo: \(error.localizedDescription)"
                 Haptics.error()
                 saving = false
             }

@@ -204,3 +204,27 @@ struct FullDemoTests {
         #expect(writes < 500)
     }
 }
+
+// MARK: The empty demo
+
+struct EmptyDemoTests {
+    @Test func skipsTheQuestionsAndIsReadyToFinish() {
+        #expect(DemoData.emptyChoices.canFinish)
+        #expect(DemoData.emptyChoices.language == "es")
+    }
+
+    @Test func startsAtA1WithNothingDone() {
+        let progress = DemoData.emptyChoices.makeProgress(weekId: "2026-W49")
+        #expect(progress.level == "A1")
+        #expect(progress.xp == 0 && progress.weeklyXP == 0)
+        #expect(progress.currentStreak == 0 && progress.lastActiveDate.isEmpty)
+        #expect(progress.wordsLearned == 0 && progress.reviewsTotal == 0)
+    }
+
+    @Test func hasANameAndAvatar() {
+        let user = DemoData.emptyChoices.makeUser(uid: "abcd1234")
+        #expect(user.displayName == "Demo")
+        #expect(user.avatarInitials == "D")
+        #expect(user.targetLanguage == "es")
+    }
+}

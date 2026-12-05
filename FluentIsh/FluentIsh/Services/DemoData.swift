@@ -37,6 +37,13 @@ nonisolated enum DemoData {
     static let avatarColor = "#E8743B"
     static let friendIds = ["u_maya", "u_lucas", "u_elena"]
 
+    /// The empty demo: onboarding answered with defaults (Spanish, A1, no XP),
+    /// so the app starts from zero without asking the questions.
+    static var emptyChoices: OnboardingChoices {
+        OnboardingChoices(name: emptyDemoName)
+    }
+    static let emptyDemoName = "Demo"
+
     /// Most words put in the Word Log (Spanish has more than this seeded).
     static let maxWords = 75
     /// The Quest Path looks at the last 28 daily logs.
