@@ -27,6 +27,7 @@ struct AppUser: nonisolated Codable, Identifiable {             // users/{uid}
     var targetLanguage: String
     var settings: UserSettings
     var createdAt: Date
+    var demo: Bool? = nil             // true for a demo account (Settings / onboarding "Use demo"); shows fake friend XP
 }
 
 struct UserSettings: nonisolated Codable {

@@ -40,7 +40,7 @@ nonisolated enum DemoData {
     /// The empty demo: onboarding answered with defaults (Spanish, A1, no XP),
     /// so the app starts from zero without asking the questions.
     static var emptyChoices: OnboardingChoices {
-        OnboardingChoices(name: emptyDemoName)
+        OnboardingChoices(name: emptyDemoName, isDemo: true)
     }
     static let emptyDemoName = "Demo"
 
@@ -96,7 +96,8 @@ nonisolated enum DemoData {
         let user = AppUser(displayName: displayName, username: username, avatarInitials: avatarInitials,
                            avatarColor: avatarColor, nativeLanguage: "en", targetLanguage: language.rawValue,
                            settings: UserSettings(dailyGoalMinutes: 10),
-                           createdAt: calendar.date(byAdding: .day, value: -90, to: now) ?? now)
+                           createdAt: calendar.date(byAdding: .day, value: -90, to: now) ?? now,
+                           demo: true)
 
         let progress = LanguageProgress(
             language: language.rawValue,
@@ -189,5 +190,51 @@ nonisolated enum DemoData {
                         vocabScore: 0.8 + Double(variant % 3) * 0.05, games: games,
                         exercisesCompleted: exercises, xpEarned: 40 + (variant % 4) * 15,
                         minutesSpent: 8 + variant % 5)
+    }
+
+    // MARK: Fake friend XP (Friends tab, demo accounts only)
+
+    /// The seeded friends' progress docs are stuck in last October's week, and
+    /// the app can't write another user's data, so a demo account shows these
+    /// people with made-up XP for the current week instead.
+    private struct FakeFriend {
+        let id: String, name: String, initials: String, xp: Int, weeklyBase: Int, streak: Int
+    }
+    private static let fakeFriends = [
+        FakeFriend(id: "u_maya", name: "Maya Lin", initials: "ML", xp: 1820, weeklyBase: 385, streak: 21),
+        FakeFriend(id: "u_lucas", name: "Lucas Ferreira", initials: "LF", xp: 640, weeklyBase: 150, streak: 3),
+        FakeFriend(id: "u_elena", name: "Elena Rossi", initials: "ER", xp: 980, weeklyBase: 270, streak: 6),
+    ]
+
+    /// Weekly XP varies by up to ±30 around each friend's base, from the week
+    /// and friend alone: stable all week, different next week, no randomness.
+    static func fakeWeeklyXP(base: Int, friendId: String, weekId: String) -> Int {
+        var rng = SeededGenerator(seed: "\(weekId)|\(friendId)")
+        return max(0, base + Int(rng.next() % 61) - 30)
+    }
+
+    /// Leaderboard rows for the three friends, for `weekId`. Other languages
+    /// have less content, so their friends sit at a third of the XP.
+    static func fakeFriendEntries(language: LearningLanguage, weekId: String) -> [LeaderboardEntry] {
+        let divisor = language == .spanish ? 1 : 3
+        return fakeFriends.map { friend in
+            let xp = friend.xp / divisor
+            return LeaderboardEntry(userId: friend.id, progress: LanguageProgress(
+                language: language.rawValue, level: ProgressRules.level(forXP: xp).name, xp: xp,
+                weeklyXP: fakeWeeklyXP(base: friend.weeklyBase / divisor, friendId: friend.id, weekId: weekId),
+                weekId: weekId, currentStreak: friend.streak / divisor, longestStreak: friend.streak / divisor,
+                lastActiveDate: "", wordsLearned: xp / 4, reviewsCorrect: 0, reviewsTotal: 0,
+                displayName: friend.name, avatarInitials: friend.initials))
+        }
+    }
+
+    /// The real leaderboard with the fake friends in place of any real rows
+    /// for the same people, best first (ties keep the real order).
+    static func mergedLeaderboard(real: [LeaderboardEntry], fake: [LeaderboardEntry]) -> [LeaderboardEntry] {
+        let fakeIds = Set(fake.map(\.userId))
+        let combined = real.filter { !fakeIds.contains($0.userId) } + fake
+        return combined.enumerated()
+            .sorted { ($0.element.progress.weeklyXP, $1.offset) > ($1.element.progress.weeklyXP, $0.offset) }
+            .map(\.element)
     }
 }

@@ -84,7 +84,8 @@ struct FriendsView: View {
     private func load(force: Bool = false) async {
         guard let uid = appState.uid else { return }
         await model.load(uid: uid, language: appState.language, today: appState.today,
-                         service: appState.service, force: force)
+                         service: appState.service, force: force,
+                         demo: appState.user?.demo == true, contentVersion: appState.contentVersion)
     }
 
     private func submitResponse() {

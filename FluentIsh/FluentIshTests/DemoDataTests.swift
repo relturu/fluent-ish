@@ -228,3 +228,73 @@ struct EmptyDemoTests {
         #expect(user.targetLanguage == "es")
     }
 }
+
+// MARK: Fake friend XP
+
+struct FakeFriendTests {
+    private func real(_ id: String, _ weeklyXP: Int, name: String = "x", week: String = "2026-W49") -> LeaderboardEntry {
+        LeaderboardEntry(userId: id, progress: LanguageProgress(
+            language: "es", level: "A1", xp: 0, weeklyXP: weeklyXP, weekId: week, currentStreak: 0, longestStreak: 0,
+            lastActiveDate: "", wordsLearned: 0, reviewsCorrect: 0, reviewsTotal: 0, displayName: name, avatarInitials: "X"))
+    }
+
+    @Test func threeFriendsAreMadeUpForTheWeek() {
+        let entries = DemoData.fakeFriendEntries(language: .spanish, weekId: "2026-W49")
+        #expect(entries.map(\.userId) == ["u_maya", "u_lucas", "u_elena"])
+        #expect(entries.allSatisfy { $0.progress.weekId == "2026-W49" && $0.progress.weeklyXP > 0 })
+        #expect(entries.map(\.progress.displayName) == ["Maya Lin", "Lucas Ferreira", "Elena Rossi"])
+    }
+
+    @Test func theSameWeekGivesTheSameXPAndANewWeekChangesIt() {
+        let a = DemoData.fakeFriendEntries(language: .spanish, weekId: "2026-W49").map(\.progress.weeklyXP)
+        let b = DemoData.fakeFriendEntries(language: .spanish, weekId: "2026-W49").map(\.progress.weeklyXP)
+        let next = DemoData.fakeFriendEntries(language: .spanish, weekId: "2026-W50").map(\.progress.weeklyXP)
+        #expect(a == b)
+        #expect(a != next)
+    }
+
+    @Test func xpStaysNearEachFriendsBase() {
+        for week in ["2026-W49", "2026-W50", "2027-W01", "2027-W02"] {
+            let xp = DemoData.fakeFriendEntries(language: .spanish, weekId: week).map(\.progress.weeklyXP)
+            #expect((355...415).contains(xp[0]), "Maya \(week): \(xp[0])")
+            #expect((120...180).contains(xp[1]), "Lucas \(week): \(xp[1])")
+            #expect((240...300).contains(xp[2]), "Elena \(week): \(xp[2])")
+        }
+    }
+
+    @Test func otherLanguagesHaveLowerXP() {
+        let spanish = DemoData.fakeFriendEntries(language: .spanish, weekId: "2026-W49")
+        let french = DemoData.fakeFriendEntries(language: .french, weekId: "2026-W49")
+        #expect(french[0].progress.xp < spanish[0].progress.xp)
+        #expect(french[0].progress.language == "fr")
+    }
+
+    @Test func mergingReplacesStaleRowsAndSortsByXP() {
+        let stale = [real("u_maya", 385, week: "2026-W43"), real("me", 310, name: "Me"), real("someoneElse", 500)]
+        let fake = DemoData.fakeFriendEntries(language: .spanish, weekId: "2026-W49")
+        let merged = DemoData.mergedLeaderboard(real: stale, fake: fake)
+        #expect(merged.count == 5)                                            // Maya once, not twice
+        #expect(merged.filter { $0.userId == "u_maya" }.first?.progress.weekId == "2026-W49")
+        #expect(merged.map(\.progress.weeklyXP) == merged.map(\.progress.weeklyXP).sorted(by: >))
+        #expect(merged.contains { $0.userId == "me" } && merged.contains { $0.userId == "someoneElse" })
+    }
+
+    @Test func theDemoUserRanksInTheMiddleOfTheFriends() {
+        // Sofía has 310 weekly XP: behind Maya (~385), ahead of Lucas (~150).
+        let me = real("me", 310)
+        let merged = DemoData.mergedLeaderboard(real: [me], fake: DemoData.fakeFriendEntries(language: .spanish, weekId: "2026-W49"))
+        let rank = merged.firstIndex { $0.userId == "me" }
+        #expect(rank != nil && rank! >= 1 && rank! <= 2)
+    }
+}
+
+struct DemoFlagTests {
+    @Test func bothDemosMarkTheAccount() {
+        #expect(DemoData.emptyChoices.makeUser(uid: "abcd1234").demo == true)
+        #expect(demo().user.demo == true)
+    }
+
+    @Test func aNormalAccountHasNoFlag() {
+        #expect(OnboardingChoices(name: "Rel").makeUser(uid: "abcd1234").demo == nil)
+    }
+}

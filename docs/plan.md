@@ -177,6 +177,35 @@ Touches teammates' screens (vocab lesson: Sean, Connections: Jessica, Word Guess
 - **Test seam:** `TodayModel`'s content properties (`deck`, `puzzle`, `exercises`, `built`, `personalGroup`, `bankAndStarters`, `lesson`) are `internal(set)` instead of `private(set)`, so `TodayModelTests` can fill a model without Firestore. `load` is still the only writer in the app. `load` and `FirestoreService.lessonDeck` / `starterWords` / `record(..., words:)` need Firestore, so they are only covered by the DEBUG `-smokeWrite YES` run.
 - **No logic changed.** Writing these tests found no bugs; all 341 tests pass.
 
+### Demo mode (Dec 4, 2026, Arielle)
+For demos and testing: reset an account to square one, or fill it with a ready-made account. Everything runs in the app on the signed-in user's own documents (the rules already allow that), so there is no backend change.
+
+**Where it is**
+- **Onboarding, first page:** a quiet "Use demo instead" under GET STARTED asks for **Demo with data** or **Empty demo**. Hidden during Settings' "Replay".
+- **Settings → Demo Mode:** **Load** (demo with data) and **Reset** (back to onboarding), each behind a confirm alert. Both erase the current progress.
+
+**What each one does** (`Services/DemoService.swift`, `AppState.resetAccount / loadDemo / startEmptyDemo`)
+| Action | Result |
+|---|---|
+| Reset | Deletes `users/{uid}` and its `progress`, `wordProgress`, `dailyLog` and `friends`. The profile listener sees no user, so `RootView` shows onboarding. Also forgets the onboarding answers kept on the device and turns the daily reminder off |
+| Demo with data | Clears the Word Log, logs and friends, then writes the demo in **one batch** (all or nothing). The profile and progress documents are overwritten, never deleted, so the app doesn't flash onboarding |
+| Empty demo | The normal "finish onboarding" write with default answers: name "Demo", Spanish, A1, 0 XP, the starter friends |
+
+**The demo with data** (`Services/DemoData.swift`, pure and tested in `DemoDataTests`)
+- **Sofía's profile in all four languages**, so switching language in Settings still shows demo data. Spanish is B1, 1,245 XP, 14-day streak; fr / it / pt are A2, 420 XP, 6-day streak.
+- **Word Log:** up to 75 words per language, id-sorted, with a repeating mix of 2 mastered / 3 familiar / 4 learning / 1 barely seen per 10. Each word's counts earn exactly its status (`ProgressRules.status(forCorrect:)`), it was last reviewed 1–12 days ago and comes back after its interval, so some are due. French, Italian and Portuguese only have 14 seeded words each, so their logs are short. More words need more seed content.
+- **Daily logs:** one per day for the streak, ending **yesterday**, then every other day back to 28 days. Today is left free to play.
+- **Dates are relative to today**, not copied from the October seed, so the demo is always current.
+- **Friends:** Maya, Lucas and Elena (accepted).
+
+**Fake friend XP.** The seeded friends' progress documents are stuck in last October's week and the app can't write another user's data, so the leaderboard would only show you. Accounts with `users/{uid}.demo == true` (both demo kinds set it; a normal account never has it) show those three friends with made-up XP for the current week: each has a base (Maya ≈385, Elena ≈270, Lucas ≈150) ±30 from a seeded generator keyed on the week, so it's stable all week and changes the next. Reset deletes the user doc, so the flag goes with it. Normal accounts still see the stale seeded XP; refresh it by editing the friends' `progress` docs in the console if you need real data.
+
+**Reloading.** `AppState.contentVersion` goes up after a reset or demo load. Today, Progress and Friends include it in their load key, so they reload instead of showing old data.
+
+**DEBUG:** `-demo reset | full | es | fr | it | pt` runs the same code from the launch arguments (results print with 🎭). Remove the argument afterwards or it fires on every launch.
+
+**Not covered:** the Firestore writes themselves (they need a live project); try them with the buttons or `-demo`. Posts and likes the account created are outside the user document and stay after a reset.
+
 ### Word Cookies (started Nov 24, 2026, Sai)
 A new daily game on branch `add-word-cookie`. It replaced Word Guess (see "Word Guess removal").
 
@@ -614,6 +643,7 @@ struct AppUser: Codable, Identifiable {
     var targetLanguage: String
     var settings: UserSettings
     var createdAt: Date
+    var demo: Bool? = nil              // true for a demo account (see "Demo mode"); absent otherwise
 }
 
 struct UserSettings: Codable {
