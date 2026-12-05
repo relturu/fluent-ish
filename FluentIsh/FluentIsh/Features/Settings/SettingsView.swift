@@ -16,6 +16,7 @@ struct SettingsView: View {
     @AppStorage("dailyGoalMinutes") private var dailyGoalMinutes = 10
     @AppStorage("darkMode") private var darkMode = false
     @AppStorage("spanishAudio") private var spanishAudio = true
+    @AppStorage(CelebrationSounds.enabledKey) private var soundEffects = true
     @AppStorage("dailyReminder") private var dailyReminder = false
     @AppStorage("dailyReminderMinuteOfDay") private var reminderMinuteOfDay = DailyReminderService.defaultMinuteOfDay
 
@@ -253,6 +254,12 @@ struct SettingsView: View {
 
             preferenceRow(title: "Word Audio") {
                 toggleButton(isOn: $spanishAudio, onColor: Color.aqua, onEdge: aquaEdge)
+            }
+
+            Divider().overlay(Color.hairline)
+
+            preferenceRow(title: "Sound Effects", subtitle: "Chimes in games and exercises") {
+                toggleButton(isOn: $soundEffects, onColor: Color.aqua, onEdge: aquaEdge)
             }
 
             Divider().overlay(Color.hairline)
