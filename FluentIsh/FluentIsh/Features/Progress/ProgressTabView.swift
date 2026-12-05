@@ -431,6 +431,7 @@ private struct QuestDayDetail: View {
 /// The "Search words..." box.
 private struct SearchField: View {
     @Binding var text: String
+    @FocusState private var focused: Bool
 
     var body: some View {
         HStack(spacing: 8) {
@@ -443,6 +444,8 @@ private struct SearchField: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
+                .focused($focused)
+                .onSubmit { focused = false }           // Search / Return closes the keyboard
             if !text.isEmpty {
                 Button { text = "" } label: {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(Color.ink.opacity(0.35))
