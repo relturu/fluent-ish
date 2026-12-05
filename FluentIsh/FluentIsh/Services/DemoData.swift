@@ -1,0 +1,168 @@
+//
+//  DemoData.swift
+//  FluentIsh
+//
+//  The pre-filled "demo account" (docs/plan.md "Demo mode"): Sofía's profile
+//  with a few weeks of activity, so Progress, the Word Log and the Quest Path
+//  have something to show. Pure data, no Firebase: DemoService writes it, and
+//  FluentIshTests/DemoDataTests.swift checks it.
+//
+//  Everything is worked out from `today`, not copied from the seed (whose
+//  dates are stuck in October), so the streak always ends yesterday and the
+//  logs always cover the last weeks, whenever the demo is loaded. There is no
+//  randomness: the same inputs give the same demo.
+//
+//  Works for every language. The Word Log is built from the language's own
+//  `words`, so a language with few words (French, Italian and Portuguese have
+//  14 each in the seed) gets a shorter log than Spanish.
+//
+
+import Foundation
+
+nonisolated enum DemoData {
+    /// Everything the demo writes for one language.
+    struct Bundle {
+        let user: AppUser
+        let progress: LanguageProgress
+        let wordProgress: [WordProgress]
+        let dailyLogs: [DailyLog]
+        /// Sofía's accepted friends from the seed (users/u_*), as Friend links.
+        let friendIds: [String]
+    }
+
+    /// The demo persona. The uid stays the signed-in user's own.
+    static let displayName = "Sofía Martínez"
+    static let username = "sofia"
+    static let avatarInitials = "SM"
+    static let avatarColor = "#E8743B"
+    static let friendIds = ["u_maya", "u_lucas", "u_elena"]
+
+    /// Most words put in the Word Log (Spanish has more than this seeded).
+    static let maxWords = 75
+    /// The Quest Path looks at the last 28 daily logs.
+    static let logWindowDays = 28
+
+    // MARK: Per-language size
+
+    /// Spanish is the full demo (B1); the other languages start lower
+    /// because they have far less content.
+    struct Scale {
+        let xp: Int
+        let weeklyXP: Int
+        let streak: Int
+    }
+
+    static func scale(for language: LearningLanguage) -> Scale {
+        switch language {
+        case .spanish: Scale(xp: 1245, weeklyXP: 310, streak: 14)
+        case .french, .italian, .portuguese: Scale(xp: 420, weeklyXP: 180, streak: 6)
+        }
+    }
+
+    // MARK: Build
+
+    /// `words` is every word of `language` (the Word Log is made from them).
+    static func bundle(language: LearningLanguage, words: [Word], today: String,
+                       now: Date = Date(), calendar: Calendar = .current) -> Bundle {
+        let scale = scale(for: language)
+        let wordProgress = wordProgress(language: language, words: words, today: today, now: now, calendar: calendar)
+        let logs = dailyLogs(language: language, streak: scale.streak, today: today, calendar: calendar)
+
+        let user = AppUser(displayName: displayName, username: username, avatarInitials: avatarInitials,
+                           avatarColor: avatarColor, nativeLanguage: "en", targetLanguage: language.rawValue,
+                           settings: UserSettings(dailyGoalMinutes: 10),
+                           createdAt: calendar.date(byAdding: .day, value: -90, to: now) ?? now)
+
+        let progress = LanguageProgress(
+            language: language.rawValue,
+            level: ProgressRules.level(forXP: scale.xp).name,
+            xp: scale.xp,
+            weeklyXP: scale.weeklyXP,
+            weekId: ProgressRules.weekId(forKey: today, calendar: calendar) ?? ProgressRules.weekId(),
+            currentStreak: scale.streak,
+            longestStreak: scale.streak,
+            lastActiveDate: ProgressRules.dayKey(before: today, calendar: calendar) ?? today,
+            wordsLearned: wordProgress.filter { ProgressRules.isLearned($0.status) }.count,
+            reviewsCorrect: wordProgress.reduce(0) { $0 + $1.timesCorrect },
+            reviewsTotal: wordProgress.reduce(0) { $0 + $1.timesSeen },
+            displayName: displayName,
+            avatarInitials: avatarInitials)
+
+        return Bundle(user: user, progress: progress, wordProgress: wordProgress, dailyLogs: logs, friendIds: friendIds)
+    }
+
+    // MARK: Word log
+
+    /// A spread of familiarity, by position in the (id-sorted) word list:
+    /// 2 in 10 mastered, 3 familiar, 4 learning and 1 barely seen. Each word's
+    /// counts earn exactly its status (`ProgressRules.status(forCorrect:)`),
+    /// it was last reviewed 1-12 days ago, and comes back after its interval
+    /// (`reviewInterval`), so some are due today or overdue.
+    static func wordProgress(language: LearningLanguage, words: [Word], today: String,
+                             now: Date = Date(), calendar: Calendar = .current) -> [WordProgress] {
+        let chosen = words.filter { $0.id != nil }.sorted { ($0.id ?? "") < ($1.id ?? "") }.prefix(maxWords)
+        return chosen.enumerated().map { index, word in
+            let status: WordStatus
+            let correct: Int
+            switch index % 10 {
+            case 0, 1:
+                status = .mastered; correct = 6 + index % 4
+            case 2, 3, 4:
+                status = .familiar; correct = 3 + index % 3
+            case 5, 6, 7, 8:
+                status = .learning; correct = index % 3
+            default:
+                status = .learning; correct = 0
+            }
+            let seen = status == .learning ? correct + 1 + index % 3 : correct + index % 3
+            let daysAgo = 1 + index % 12
+            let lastKey = ProgressRules.dayKey(adding: -daysAgo, to: today, calendar: calendar) ?? today
+            return WordProgress(
+                wordId: word.id ?? "", language: language.rawValue, status: status,
+                timesSeen: seen, timesCorrect: correct,
+                lastReviewed: calendar.date(byAdding: .day, value: -daysAgo, to: now),
+                nextReview: ProgressRules.dayKey(adding: ProgressRules.reviewInterval(for: status),
+                                                 to: lastKey, calendar: calendar) ?? today)
+        }
+    }
+
+    // MARK: Daily logs
+
+    /// One log per day for the `streak` days ending yesterday (so the streak
+    /// is real), then every other day further back up to 28 days. Today has
+    /// no log, so the demo can play it. Activity varies by day so the Quest
+    /// Path shows different shades.
+    static func dailyLogs(language: LearningLanguage, streak: Int, today: String,
+                          calendar: Calendar = .current) -> [DailyLog] {
+        var logs: [DailyLog] = []
+        for daysAgo in 1...logWindowDays {
+            // Inside the streak every day counts; before it, every other day.
+            let active = daysAgo <= streak || daysAgo % 2 == 0
+            guard active, let day = ProgressRules.dayKey(adding: -daysAgo, to: today, calendar: calendar) else { continue }
+            logs.append(log(language: language, day: day, variant: daysAgo))
+        }
+        return logs
+    }
+
+    private static func log(language: LearningLanguage, day: String, variant: Int) -> DailyLog {
+        func done(_ score: Double, mistakes: Int? = nil, hints: Int? = nil, solved: [Int]? = nil) -> GameResult {
+            GameResult(status: .completed, score: score, mistakes: mistakes, solvedGroups: solved, guesses: nil,
+                       filledCells: nil, hintsUsed: hints)
+        }
+        var games: [String: GameResult] = [:]
+        // Cycle through 1-3 finished games, so the shade varies.
+        let gameCount = 1 + variant % 3
+        if gameCount >= 1 { games["connections"] = done([1, 0.75, 0.5][variant % 3], mistakes: variant % 3, solved: [0, 1, 2, 3]) }
+        if gameCount >= 2 { games["wordCookies"] = done(1, hints: variant % 2) }
+        if gameCount >= 3 { games["crossword"] = done(1, hints: 0) }
+
+        let exercises = variant % 2 == 0
+            ? ["gen_fillBlank_easy", "gen_definitionMatch_easy"]
+            : ["gen_sentenceBuilder_easy"]
+
+        return DailyLog(date: day, language: language.rawValue, vocabCompleted: true,
+                        vocabScore: 0.8 + Double(variant % 3) * 0.05, games: games,
+                        exercisesCompleted: exercises, xpEarned: 40 + (variant % 4) * 15,
+                        minutesSpent: 8 + variant % 5)
+    }
+}
