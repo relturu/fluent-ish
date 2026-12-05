@@ -2,24 +2,25 @@
 //  ProgressTabView.swift
 //  FluentIsh
 //
-//  Progress tab: Player Stats, Quest Path and Word Log.
+//  Progress tab: Player Stats, This Week (XP chart) and Word Log.
 //  Ported from design/ai-studio/src/pages/Page01Progress.tsx (whole file);
 //  design: docs/design_screenshots/progress-1.png, progress-2.png.
 //  (Named ProgressTabView so it doesn't clash with SwiftUI's ProgressView.)
 //
 //  Where the data comes from:
 //  - Player Stats: appState.progress (live), appState.level, appState.streak
-//  - Quest Path:   service.recentLogs (last 28 dailyLogs) + quests/es_28day
+//  - This Week:    service.recentLogs (last 8 weeks of dailyLogs), xpEarned per day
 //  - Word Log:     service.allWordProgress + service.words
 //
 //  What changed from the mockup (plan.md wins):
-//  - "Level 1 · 1,470 / 1,500" → CEFR: "B1", "1,245 / 1,500 XP → B2"
-//  - 312 / 89% / 14 are real: wordsLearned, reviewsCorrect ÷ reviewsTotal, streak
-//  - The heatmap's hard-coded levels come from each day's dailyLog
+//  - Levels count words you know: "12 / 15 words → Level 4" (changed Dec 4)
+//  - Two stats only, Streak and Words (recall % removed Dec 4)
+//  - The Quest Path heatmap became a weekly XP bar chart you swipe through (Dec 4)
 //  - The Word Log lists the user's own words, not a fixed vocab list
 //
 
 import SwiftUI
+import Charts
 
 struct ProgressTabView: View {
     @Environment(AppState.self) private var appState
@@ -28,7 +29,8 @@ struct ProgressTabView: View {
     @State private var showRules = false
     @State private var showLevel = false
     @State private var celebration: String?
-    @State private var selectedDay = ProgressTabRules.questLength   // today
+    @State private var weekPage = ProgressTabRules.chartWeeks - 1   // this week
+    @State private var selectedWeekday: String?
     @State private var category = ProgressTabRules.allCategory
     @State private var search = ""
 
@@ -43,7 +45,7 @@ struct ProgressTabView: View {
                 Text(error).textStyle(.body).foregroundStyle(Color.coral)
             }
             playerStats
-            questPath
+            weeklyChart
             wordLog
         }
         .sheet(isPresented: $showRules) { ProgressRulesSheet() }
@@ -102,13 +104,15 @@ struct ProgressTabView: View {
             Button { showLevel = true } label: { xpBar }
                 .buttonStyle(.plain)
 
+            // Two numbers: am I showing up (streak), am I learning (words).
             HStack(spacing: 10) {
-                StatCard(value: "\(appState.progress?.wordsLearned ?? 0)", label: "Words", color: .flame)
-                StatCard(value: ProgressTabRules.recallLabel(reviewsCorrect: appState.progress?.reviewsCorrect ?? 0,
-                                                             reviewsTotal: appState.progress?.reviewsTotal ?? 0),
-                         label: "Recall", color: .aqua)
                 Button { celebrateStreak() } label: {
-                    StatCard(value: "\(appState.streak)", label: "Streak", color: .flame, icon: "flame.fill")
+                    StatCard(value: "\(appState.streak)", label: "Day streak", color: .flame, icon: "flame.fill")
+                }
+                .buttonStyle(.plain)
+                Button { showLevel = true } label: {
+                    StatCard(value: "\(appState.progress?.wordsLearned ?? 0)", label: "Words known",
+                             color: .aqua, icon: "book.fill")
                 }
                 .buttonStyle(.plain)
             }
@@ -146,12 +150,14 @@ struct ProgressTabView: View {
         .accessibilityHint("Shows level progress")
     }
 
-    // MARK: 2. Quest Path  (lines 215–285)
+    // MARK: 2. This Week (replaced the Quest Path, Dec 4)
 
-    private var questPath: some View {
-        let cells = ProgressTabRules.questCells(today: appState.today, logs: model.logs)
+    private var weeklyChart: some View {
+        let weeks = ProgressTabRules.weeks(today: appState.today, logs: model.logs)
+        let page = min(max(0, weekPage), weeks.count - 1)
+        let week = weeks[page]
         return VStack(alignment: .leading, spacing: 12) {
-            Text("Quest Path").textStyle(.h2).foregroundStyle(Color.ink)
+            Text("This Week").textStyle(.h2).foregroundStyle(Color.ink)
 
             SectionCard {
                 switch model.phase {
@@ -160,45 +166,65 @@ struct ProgressTabView: View {
                 case .failed(let message):
                     failedRow(message)
                 case .loaded:
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 7), spacing: 6) {
-                        ForEach(cells) { cell in
-                            QuestSquare(cell: cell, selected: cell.day == selectedDay) {
-                                Haptics.tap()
-                                selectedDay = cell.day
-                            }
+                    HStack {
+                        weekArrow("chevron.left", label: "Previous week", enabled: page > 0) { weekPage = page - 1 }
+                        Spacer()
+                        VStack(spacing: 2) {
+                            Text(page == weeks.count - 1 ? "This week" : week.label)
+                                .font(.jakarta(13, 800)).foregroundStyle(Color.ink)
+                            Text("\(week.totalXP) XP")
+                                .font(.jakarta(11, 700)).foregroundStyle(Color.flame)
+                                .monospacedDigit()
+                        }
+                        Spacer()
+                        weekArrow("chevron.right", label: "Next week", enabled: page < weeks.count - 1) { weekPage = page + 1 }
+                    }
+
+                    TabView(selection: $weekPage) {
+                        ForEach(Array(weeks.enumerated()), id: \.element.id) { index, week in
+                            WeekBars(week: week, selectedWeekday: $selectedWeekday)
+                                .tag(index)
                         }
                     }
-                    .padding(.vertical, 2)   // room for today's ring
+                    .tabViewStyle(.page(indexDisplayMode: .never))
+                    .frame(height: 170)
+                    .onChange(of: weekPage) { selectedWeekday = nil }
 
-                    if let cell = cells.first(where: { $0.day == selectedDay }) {
-                        QuestDayDetail(cell: cell, questDay: model.questDay(cell.day))
-                    }
-
-                    activityLegend
+                    Text(dayDetail(week))
+                        .font(.jakarta(12, 600))
+                        .foregroundStyle(Color.inkMuted)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, 8)
+                        .overlay(alignment: .top) { Rectangle().fill(Color.hairline).frame(height: 1) }
                 }
             }
         }
     }
 
-    private var activityLegend: some View {
-        HStack {
-            Text("Activity")
-            Spacer()
-            HStack(spacing: 6) {
-                Text("Less").font(.jakarta(10, 600))
-                ForEach(0..<4) { level in
-                    RoundedRectangle(cornerRadius: 3, style: .continuous)
-                        .fill(QuestSquare.fill(level))
-                        .frame(width: 12, height: 12)
-                }
-                Text("More").font(.jakarta(10, 600))
-            }
+    /// "Tue · 45 XP · Vocab lesson · 1 game". Today by default on this week;
+    /// "Tap a day" on older weeks until a bar is tapped.
+    private func dayDetail(_ week: WeekChart) -> String {
+        let bar = week.bars.first { $0.weekday == selectedWeekday } ?? week.bars.first(where: \.isToday)
+        guard let bar else { return "Swipe for other weeks · tap a bar for that day" }
+        if bar.isFuture { return "\(bar.weekday) · not yet" }
+        let name = bar.isToday ? "Today" : bar.weekday
+        return "\(name) · \(bar.xp) XP · \(ProgressTabRules.activitySummary(bar.log))"
+    }
+
+    private func weekArrow(_ icon: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            Haptics.tap()
+            withAnimation { action() }
+        } label: {
+            Image(systemName: icon)
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(enabled ? Color.ink.opacity(0.7) : Color.ink.opacity(0.2))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
-        .font(.jakarta(11, 600))
-        .foregroundStyle(Color.ink.opacity(0.7))
-        .padding(.top, 10)
-        .overlay(alignment: .top) { Rectangle().fill(Color.hairline).frame(height: 1) }
-        .accessibilityHidden(true)
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .accessibilityLabel(label)
     }
 
     // MARK: 3. Word Log  (lines 287–364)
@@ -231,6 +257,7 @@ struct ProgressTabView: View {
                 case .loaded:
                     SearchField(text: $search)
                     CategoryChips(categories: ProgressTabRules.categories(in: model.words), selection: $category)
+                    StrengthLegend()
 
                     VStack(spacing: 0) {
                         if shown.isEmpty {
@@ -276,7 +303,7 @@ struct ProgressTabView: View {
 
 // MARK: - Pieces
 
-/// White rounded card used by Quest Path and Word Log (rounded-[22px] border).
+/// White rounded card used by This Week and Word Log (rounded-[22px] border).
 private struct SectionCard<Content: View>: View {
     var spacing: CGFloat = 12
     @ViewBuilder var content: Content
@@ -329,102 +356,52 @@ private struct StatCard: View {
     }
 }
 
-/// One day on the Quest Path. Darker orange = more done that day.
-private struct QuestSquare: View {
-    let cell: QuestCell
-    let selected: Bool
-    let action: () -> Void
-
-    /// The four shades from the mockup: /10, /30, /65, solid.
-    static func fill(_ level: Int) -> Color {
-        switch level {
-        case 3: Color.flame
-        case 2: Color.flame.opacity(0.65)
-        case 1: Color.flame.opacity(0.3)
-        default: Color.flame.opacity(0.1)
-        }
-    }
+/// One week of bars, Monday to Sunday. Today is solid orange, other days
+/// lighter; tapping a bar picks that day for the line under the chart.
+private struct WeekBars: View {
+    let week: WeekChart
+    @Binding var selectedWeekday: String?
 
     var body: some View {
-        Button(action: action) {
-            Text(cell.isToday ? "★ \(cell.day)" : "\(cell.day)")
-                .font(.jakarta(10, cell.level >= 2 ? 800 : 600))
-                .foregroundStyle(cell.level >= 2 ? Color.white : Color.ink.opacity(cell.level == 1 ? 0.9 : 0.4))
-                .frame(maxWidth: .infinity)
-                .frame(height: 28)
-                .background(Self.fill(cell.level), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                .overlay {
-                    // Today: an orange ring with a gap (ring-2 ring-offset-2).
-                    if cell.isToday {
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .strokeBorder(Color.flame, lineWidth: 2)
-                            .padding(-3)
-                    } else if selected {
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .strokeBorder(Color.ink.opacity(0.6), lineWidth: 1.5)
+        Chart(week.bars) { bar in
+            BarMark(x: .value("Day", bar.weekday), y: .value("XP", bar.xp))
+                .foregroundStyle(color(bar))
+                .cornerRadius(5)
+                .annotation(position: .top, spacing: 2) {
+                    if bar.xp > 0 {
+                        Text("\(bar.xp)")
+                            .font(.jakarta(9, 700))
+                            .foregroundStyle(Color.ink.opacity(0.6))
                     }
                 }
-                .scaleEffect(cell.isToday ? 1.05 : 1)
-                .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Day \(cell.day)\(cell.isToday ? ", today" : ""): \(ProgressTabRules.activitySummary(cell.log))")
-        .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-}
-
-/// Under the grid: the tapped day's quest title, tier, Churro's line and
-/// what was done that day. Defaults to today.
-private struct QuestDayDetail: View {
-    let cell: QuestCell
-    let questDay: QuestDay?
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            MascotView(mood: .quest, size: .sm, idle: false)
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 6) {
-                    Text(cell.isToday ? "Today · Day \(cell.day)" : "Day \(cell.day)")
-                        .font(.jakarta(11, 800))
-                        .foregroundStyle(Color.flame)
-                    if let tier = questDay?.tier {
-                        Text(tier)
-                            .font(.jakarta(10, 800))
-                            .foregroundStyle(tierColor(tier))
-                            .padding(.horizontal, 6).padding(.vertical, 1)
-                            .background(tierColor(tier).opacity(0.15), in: Capsule())
+        .chartYScale(domain: 0...Double(ProgressTabRules.chartMaxXP(week)) * 1.15)
+        .chartYAxis(.hidden)
+        .chartXAxis {
+            AxisMarks { value in
+                AxisValueLabel {
+                    if let day = value.as(String.self) {
+                        Text(day)
+                            .font(.jakarta(10, isToday(day) ? 800 : 600))
+                            .foregroundStyle(isToday(day) ? Color.flame : Color.inkMuted)
                     }
-                    Spacer()
-                    Text(dateLabel).font(.jakarta(11, 600)).foregroundStyle(Color.inkMuted)
                 }
-                if let questDay {
-                    Text(questDay.title).textStyle(.h3).foregroundStyle(Color.ink)
-                    Text("“\(questDay.mascotMessage)”")
-                        .font(.jakarta(12, 600))
-                        .italic()
-                        .foregroundStyle(Color.ink.opacity(0.75))
-                }
-                Text(ProgressTabRules.activitySummary(cell.log))
-                    .font(.jakarta(12, 500))
-                    .foregroundStyle(Color.inkMuted)
             }
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.canvas, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .accessibilityElement(children: .combine)
+        .chartXSelection(value: $selectedWeekday)
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(week.label): \(week.totalXP) XP. " +
+            week.bars.filter { !$0.isFuture }.map { "\($0.weekday) \($0.xp)" }.joined(separator: ", "))
     }
 
-    private var dateLabel: String {
-        ProgressRules.date(fromKey: cell.date)?.formatted(.dateTime.month(.abbreviated).day()) ?? cell.date
+    private func isToday(_ weekday: String) -> Bool {
+        week.bars.first { $0.weekday == weekday }?.isToday ?? false
     }
 
-    private func tierColor(_ tier: String) -> Color {
-        switch tier {
-        case "L3": .flame
-        case "L2": .connPurple
-        default: .aqua
-        }
+    private func color(_ bar: DayBar) -> Color {
+        if bar.weekday == selectedWeekday { return Color.connPurple }
+        return bar.isToday ? Color.flame : Color.flame.opacity(0.45)
     }
 }
 
@@ -500,13 +477,18 @@ private struct WordLogRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
+            // How well you know it, at a glance: the colour of this bar.
+            Capsule()
+                .fill(StrengthDots.color(entry.status))
+                .frame(width: 4)
+                .padding(.vertical, 2)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(entry.word.term)
                         .font(.jakarta(14, 800))
                         .foregroundStyle(Color.flame)
                         .lineLimit(1)
-                    StatusTag(status: entry.status)
+                    StrengthDots(status: entry.status)
                     Spacer(minLength: 4)
                     Text(entry.word.category)
                         .font(.jakarta(10, 700))
@@ -521,29 +503,54 @@ private struct WordLogRow: View {
             AudioButton(text: entry.word.term)
         }
         .padding(.vertical, 6)
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .contain)
     }
 }
 
-/// Learning / Familiar / Mastered, from wordProgress.status.
-private struct StatusTag: View {
+/// ●○○ learning · ●●○ familiar · ●●● mastered, in that status's colour.
+private struct StrengthDots: View {
     let status: WordStatus
 
-    var body: some View {
-        Text(status.rawValue.capitalized)
-            .font(.jakarta(9, 800))
-            .foregroundStyle(color)
-            .padding(.horizontal, 6).padding(.vertical, 2)
-            .background(color.opacity(0.15), in: Capsule())
-    }
-
-    private var color: Color {
+    static func color(_ status: WordStatus) -> Color {
         switch status {
         case .mastered: .success
         case .familiar: .aqua
         case .learning: .sunny
         case .new: .inkMuted
         }
+    }
+
+    var body: some View {
+        let filled = ProgressTabRules.strength(status)
+        HStack(spacing: 3) {
+            ForEach(0..<3, id: \.self) { index in
+                Circle()
+                    .fill(index < filled ? Self.color(status) : Color.ink.opacity(0.12))
+                    .frame(width: 7, height: 7)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(status.rawValue.capitalized)
+    }
+}
+
+/// The key above the Word Log: what the colours and dots mean.
+private struct StrengthLegend: View {
+    var body: some View {
+        HStack(spacing: 12) {
+            ForEach([WordStatus.learning, .familiar, .mastered], id: \.self) { status in
+                HStack(spacing: 5) {
+                    StrengthDots(status: status)
+                    Text(status.rawValue.capitalized)
+                        .font(.jakarta(10, 700))
+                        .foregroundStyle(Color.ink.opacity(0.7))
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Word strength: one dot learning, two familiar, three mastered")
     }
 }
 
@@ -569,8 +576,7 @@ private struct EmptyWordLog: View {
 
 // MARK: - Rules sheet
 
-/// The "Rules" pill: how XP, levels, streaks and word status work. Numbers
-/// come from ProgressRules, so this can't drift from what the app does.
+/// The "Rules" pill: the whole system in three lines (simplified Dec 4).
 struct ProgressRulesSheet: View {
     @Environment(\.dismiss) private var dismiss
 
@@ -583,26 +589,11 @@ struct ProgressRulesSheet: View {
                     CloseButton { dismiss() }
                 }
 
-                rule("Earning XP", lines: [
-                    "Daily Vocab lesson: \(ProgressRules.vocabLessonXP) XP",
-                    "Each game: up to \(ProgressRules.gameMaxXP) XP, based on your score",
-                    "Each skill exercise: \(ProgressRules.exerciseXP) XP",
-                    "Each hint: −\(ProgressRules.hintPenaltyXP) XP",
-                    "Replays are for practice and earn 0 XP",
-                ])
-
-                rule("Levels", lines: ProgressRules.levelFloors.enumerated().map { "Level \($0.offset + 1): from \($0.element) words" })
-
-                rule("Streak", lines: [
-                    "Finish any game, lesson or exercise to count the day",
-                    "Miss a day and the streak starts again",
-                ])
-
-                rule("Words and recall", lines: [
-                    "Words: words you know well (familiar or mastered)",
-                    "3 correct answers → familiar, 6 → mastered; a wrong answer drops one step",
-                    "Recall: how often you get a review word right",
-                ])
+                VStack(alignment: .leading, spacing: 14) {
+                    rule("🔥", "Play every day to keep your streak.")
+                    rule("📚", "Get a word right 3 times to know it. Words you know raise your level.")
+                    rule("⭐", "Every activity earns XP for this week's leaderboard.")
+                }
 
                 Button("Got it") { dismiss() }
                     .buttonStyle(.tactile(.secondary, fullWidth: true))
@@ -616,16 +607,13 @@ struct ProgressRulesSheet: View {
         .presentationCornerRadius(28)
     }
 
-    private func rule(_ title: String, lines: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.jakarta(13, 800)).foregroundStyle(Color.flame)
-            ForEach(lines, id: \.self) { line in
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text("•").foregroundStyle(Color.inkMuted)
-                    Text(line).foregroundStyle(Color.ink.opacity(0.85))
-                }
-                .font(.jakarta(13, 500))
-            }
+    private func rule(_ icon: String, _ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(icon).font(.system(size: 18))
+            Text(text)
+                .font(.jakarta(15, 600))
+                .foregroundStyle(Color.ink.opacity(0.85))
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }
