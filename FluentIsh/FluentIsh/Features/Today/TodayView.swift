@@ -3,7 +3,7 @@
 //  FluentIsh
 //
 //  Today tab: greeting row, Daily Vocab card (word preview + Start button),
-//  Today's Games (Connections and Word Cookies side by side, Mini Crossword
+//  Today's Games (Connections and Mini Crossword side by side, Word Cookies
 //  below) with live previews, "Want more practice?" exercises. Content comes from
 //  TodayModel; progress (solved games, lesson done, 0/3) comes live from
 //  `appState.todayLog`, so finishing a game updates this screen by itself.
@@ -147,27 +147,27 @@ struct TodayView: View {
 
             if let puzzle = model.puzzle {
                 let games = log?.games ?? [:]
-                // Connections and Word Cookies share a row. The row's cards are the
-                // same height; Connections takes the full width for a day seeded
-                // before Word Cookies existed.
+                // Connections and Mini Crossword share a row (same height), and
+                // Word Cookies has the full-width card below. The Word Cookies
+                // card is left out for a day seeded before Word Cookies existed.
                 HStack(alignment: .top, spacing: 12) {
                     GameCard(title: "Connections", kind: .init(games["connections"]),
                              route: .connections) {
                         ConnectionsPreview(groups: puzzle.connections.groups,
                                            solvedGroups: games["connections"]?.solvedGroups ?? [])
                     }
-                    if let wordCookies = puzzle.wordCookies {
-                        GameCard(title: "Word Cookies", kind: .init(games["wordCookies"]),
-                                 route: .wordCookies) {
-                            WordCookiesPreview(puzzle: wordCookies, saved: games["wordCookies"])
-                        }
+                    GameCard(title: "Mini Crossword", kind: .init(games["crossword"]),
+                             route: .crossword) {
+                        CrosswordPreview(solution: puzzle.crossword.solution,
+                                         completed: games["crossword"]?.status == .completed, cell: 16)
                     }
                 }
-                WideGameCard(title: "Mini Crossword", kind: .init(games["crossword"]),
-                             route: .crossword) {
-                    CrosswordPreview(solution: puzzle.crossword.solution,
-                                     completed: games["crossword"]?.status == .completed, cell: 12)
-                        .fixedSize()
+                if let wordCookies = puzzle.wordCookies {
+                    WideGameCard(title: "Word Cookies", kind: .init(games["wordCookies"]),
+                                 route: .wordCookies) {
+                        WordCookiesPreview(puzzle: wordCookies, saved: games["wordCookies"], side: 72)
+                            .fixedSize()
+                    }
                 }
             }
         }
