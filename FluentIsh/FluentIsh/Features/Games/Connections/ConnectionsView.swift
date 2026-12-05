@@ -72,6 +72,9 @@ struct ConnectionsView: View {
 
     @State private var showHint = false
 
+    /// So How to Play opens once per visit to the screen, not on every redraw.
+    @State private var didShowIntro = false
+
     /// The group from the user's word bank (GameMix), saved with the game so
     /// it stays the same if they leave and come back. nil = seeded puzzle.
     private let personalGroup: ConnectionsGroup?
@@ -164,6 +167,17 @@ struct ConnectionsView: View {
         .sheet(isPresented: $showHint) {
             hintSheet
         }
+        .task {
+            // Start / Continue opens this screen: show How to Play first,
+            // but not for a finished game that's only being reviewed. The
+            // short wait lets the screen finish sliding in, because a sheet
+            // requested during the transition can get dropped.
+            guard !didShowIntro, !model.isFinished else { return }
+            didShowIntro = true
+            try? await Task.sleep(for: .milliseconds(350))
+            guard !Task.isCancelled else { return }
+            showInstructions = true
+        }
         .overlay(alignment: .bottom) {
             if let toast {
                 MascotToast(message: toast, onTap: hideToast)
@@ -201,7 +215,7 @@ struct ConnectionsView: View {
             if let index = model.nextHintGroupIndex {
                 let group = model.puzzle.groups[index]
 
-                Text("\(group.category) group: \(group.words.map { $0.uppercased() }.joined(separator: ", ")).")
+                Text("Group topic: \(group.category)")
                     .font(.jakarta(14, 500))
                     .foregroundStyle(Color.ink.opacity(0.9))
                     .fixedSize(horizontal: false, vertical: true)

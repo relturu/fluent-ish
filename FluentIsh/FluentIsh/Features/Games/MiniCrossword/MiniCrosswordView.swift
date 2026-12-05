@@ -40,6 +40,9 @@ struct MiniCrosswordView: View {
     @State private var startedAt = Date()
     @State private var saveError: String?
     @State private var assist: MiniCrosswordAssistMode?
+    /// So How to Play opens once per visit to the screen, not on every redraw.
+    @State private var didShowIntro = false
+    @State private var celebration: String?
     /// Praise for each word, a streak every 3 in a row, and confetti when
     /// the puzzle is solved (Components/Celebrations.swift).
     @State private var celebrations = Celebrations()
@@ -104,7 +107,12 @@ struct MiniCrosswordView: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $assist) { mode in
-            MiniCrosswordAssistSheet(mode: mode, game: game, onRevealLetter: revealLetter)
+            switch mode {
+            case .howToPlay:
+                MiniCrosswordInstructionsSheet()
+            case .hint:
+                MiniCrosswordHintSheet(game: game, onRevealLetter: revealLetter)
+            }
         }
         .overlay(alignment: .bottom) {
             if let toast {
@@ -112,6 +120,22 @@ struct MiniCrosswordView: View {
                     .padding(.bottom, 80)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
+        }
+        .overlay {
+            if let celebration {
+                CelebrationOverlay(message: celebration) { self.celebration = nil }
+            }
+        }
+        .task {
+            // Start / Continue opens this screen: show How to Play first,
+            // but not for a finished game that's only being reviewed. The
+            // short wait lets the screen finish sliding in, because a sheet
+            // requested during the transition can get dropped.
+            guard !didShowIntro, !game.isOver else { return }
+            didShowIntro = true
+            try? await Task.sleep(for: .milliseconds(350))
+            guard !Task.isCancelled else { return }
+            assist = .howToPlay
         }
         .celebrations(celebrations)
         .onDisappear {
@@ -407,31 +431,65 @@ struct MiniCrosswordView: View {
     }
 }
 
-// MARK: - Hint and how-to-play popup
+// MARK: - How-to-play and hint popups
 
 private enum MiniCrosswordAssistMode: String, Identifiable {
     case howToPlay, hint
     var id: String { rawValue }
 }
 
-/// Same look as Word Cookies's AssistSheet: a round "?" or "!" badge, a title,
-/// the content, and an outlined Close, in a sheet sized to its content.
-private struct MiniCrosswordAssistSheet: View {
-    let mode: MiniCrosswordAssistMode
+/// How to Play. Same layout as ConnectionsView's instructions sheet: a serif
+/// title, a one-line description, four icon rows and a "Got it!" button, in a
+/// medium sheet with a drag indicator.
+private struct MiniCrosswordInstructionsSheet: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(spacing: 18) {
+
+            Text("How to Play")
+                .textStyle(.serifTitle)
+                .foregroundStyle(Color.ink)
+
+            Text("Fill the 5×5 grid with Spanish words that answer the Across and Down clues.")
+                .textStyle(.body)
+                .foregroundStyle(Color.inkMuted)
+                .multilineTextAlignment(.center)
+
+            VStack(alignment: .leading, spacing: 12) {
+                Label("Tap any square in the 5×5 grid.", systemImage: "hand.tap")
+                Label("Type letters to fill in the Across and Down words.", systemImage: "character.cursor.ibeam")
+                Label("Fill every square, then tap Check & Solve.", systemImage: "checkmark.circle")
+                Label("Stuck? Use the hint button to reveal a letter.", systemImage: "lightbulb")
+            }
+            .font(.jakarta(14, 600))
+            .foregroundStyle(Color.ink)
+
+            Button("Got it!") {
+                dismiss()
+            }
+            .buttonStyle(.tactile(.primary, size: .large, fullWidth: true))
+        }
+        .padding(24)
+        .presentationDetents([.medium])
+        .presentationDragIndicator(.visible)
+    }
+}
+
+/// The hint popup: a round "!" badge, a title, the content, and an outlined
+/// Close, in a sheet sized to its content (like Word Cookies' hint sheet).
+private struct MiniCrosswordHintSheet: View {
     let game: MiniCrosswordGame
     let onRevealLetter: () -> Void
 
     @Environment(\.dismiss) private var dismiss
-    @State private var height: CGFloat = 320
+    @State private var height: CGFloat = 260
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             header
             Divider().overlay(Color.hairline)
-            switch mode {
-            case .howToPlay: steps
-            case .hint: hintBody
-            }
+            hintBody
             Button("Close") { dismiss() }
                 .buttonStyle(.tactile(.outline, size: .small, fullWidth: true))
         }
@@ -444,38 +502,16 @@ private struct MiniCrosswordAssistSheet: View {
 
     private var header: some View {
         HStack(spacing: 8) {
-            Text(mode == .hint ? "!" : "?")
+            Text("!")
                 .font(.jakarta(13, 800))
-                .foregroundStyle(mode == .hint ? Color.white : Color.offWhite)
+                .foregroundStyle(Color.white)
                 .frame(width: 28, height: 28)
-                .background(mode == .hint ? Color.flame : Color.indigo, in: Circle())
-            Text("\(mode == .hint ? "Hint" : "How to Play") · Mini Crossword")
+                .background(Color.flame, in: Circle())
+            Text("Hint · Mini Crossword")
                 .font(.jakarta(16, 700))
                 .foregroundStyle(Color.ink)
         }
         .accessibilityElement(children: .combine)
-    }
-
-    private var steps: some View {
-        let lines = [
-            "Tap any square in the 5×5 grid.",
-            "Fill in the Across and Down Spanish words.",
-        ]
-        return VStack(alignment: .leading, spacing: 10) {
-            ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
-                HStack(alignment: .top, spacing: 10) {
-                    Text("\(index + 1)")
-                        .font(.jakarta(11, 800))
-                        .foregroundStyle(Color.flame)
-                        .frame(width: 20, height: 20)
-                        .background(Color.flame.opacity(0.15), in: Circle())
-                    Text(line)
-                        .font(.jakarta(13, 500))
-                        .foregroundStyle(Color.ink.opacity(0.9))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
     }
 
     private var hintBody: some View {
@@ -528,11 +564,13 @@ private struct MiniCrosswordSquare: View {
                 .foregroundStyle(colors.text)
                 .frame(width: side, height: side)
             if let number {
+                // Inset in proportion to the square, so the number clears the
+                // rounded corner (radius side × 0.27) at every square size.
                 Text("\(number)")
-                    .font(.jakarta(9, 800))
+                    .font(.jakarta(max(8, side * 0.2), 800))
                     .foregroundStyle(colors.text.opacity(0.7))
-                    .padding(.leading, 4)
-                    .padding(.top, 2)
+                    .padding(.leading, side * 0.17)
+                    .padding(.top, side * 0.1)
             }
         }
         .frame(width: side, height: side)
