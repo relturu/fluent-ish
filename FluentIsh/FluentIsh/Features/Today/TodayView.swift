@@ -55,7 +55,7 @@ struct TodayView: View {
         .sheet(isPresented: $showLevel) {
             LevelProgressSheet(flag: appState.targetLanguage.flag, level: appState.level)
         }
-        .task(id: "\(appState.uid ?? "")|\(appState.language)") { await load() }
+        .task(id: "\(appState.uid ?? "")|\(appState.language)|\(appState.contentVersion)") { await load() }
         .onAppear(perform: openDebugSheet)
     }
 

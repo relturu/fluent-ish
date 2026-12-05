@@ -27,6 +27,9 @@ final class AppState {
     private(set) var todayLog: DailyLog?
     /// Set when sign-in or a listener fails, so the UI can say so.
     private(set) var errorMessage: String?
+    /// Goes up after demo mode replaces or deletes the user's data. Tabs that
+    /// load their content once (Today, Progress, Friends) reload when it changes.
+    private(set) var contentVersion = 0
 
     /// True once the first profile and progress snapshots have arrived
     /// (even if the documents don't exist). Until then RootView shows a
@@ -50,6 +53,8 @@ final class AppState {
     @ObservationIgnored private let db = Firestore.firestore()
     /// All reads and writes go through here (Services/FirestoreService.swift).
     @ObservationIgnored let service = FirestoreService()
+    /// Demo mode: reset and pre-filled demo account (Services/DemoService.swift).
+    @ObservationIgnored private let demo = DemoService()
 
     // MARK: Derived values for the top bar
 
@@ -171,6 +176,37 @@ final class AppState {
                                         progress: choices.makeProgress(weekId: ProgressRules.weekId()),
                                         friendIds: OnboardingChoices.starterFriends)
         listenForLanguage(uid: uid, language: choices.language)
+    }
+
+    // MARK: Demo mode
+
+    /// Device-only answers from onboarding (see OnboardingChoices).
+    static let deviceAnswerKeys = ["motivation", "weeklyFrequency", "preferredGames"]
+
+    /// Back to square one: deletes this user's profile, progress, Word Log,
+    /// daily logs and friends. The listeners then see no profile and RootView
+    /// shows onboarding. Also forgets the onboarding answers kept on the
+    /// device and turns the daily reminder off.
+    func resetAccount() async throws {
+        guard let uid else { throw FirestoreServiceError.noProgress }
+        try await demo.reset(uid: uid)
+        clearDeviceSettings()
+        contentVersion += 1
+    }
+
+    /// Replaces this user's data with the pre-filled demo (every language),
+    /// active in the language they're using now. The tabs update by themselves.
+    func loadDemo() async throws {
+        guard let uid else { throw FirestoreServiceError.noProgress }
+        try await demo.loadDemo(uid: uid, language: targetLanguage, today: today)
+        errorMessage = nil
+        contentVersion += 1
+    }
+
+    private func clearDeviceSettings() {
+        Self.deviceAnswerKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
+        UserDefaults.standard.set(false, forKey: "dailyReminder")
+        DailyReminderService.cancel()
     }
 
     /// Switches the active target while retaining progress in every language.

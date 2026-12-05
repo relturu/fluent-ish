@@ -30,7 +30,7 @@ struct FriendsView: View {
                 )
             }
         }
-        .task(id: "\(appState.uid ?? "")|\(appState.language)|\(appState.today)") { await load() }
+        .task(id: "\(appState.uid ?? "")|\(appState.language)|\(appState.today)|\(appState.contentVersion)") { await load() }
         .refreshable { await load(force: true) }
     }
 
