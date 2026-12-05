@@ -61,6 +61,24 @@ nonisolated enum DemoData {
 
     // MARK: Build
 
+    /// The whole demo: every language gets its own progress, Word Log and
+    /// logs (so switching language in Settings still shows demo data), and
+    /// `active` is the one the profile points at.
+    struct Demo {
+        let user: AppUser
+        let bundles: [Bundle]
+        let friendIds: [String]
+    }
+
+    static func fullDemo(active: LearningLanguage, wordsByLanguage: [LearningLanguage: [Word]], today: String,
+                         now: Date = Date(), calendar: Calendar = .current) -> Demo {
+        let bundles = LearningLanguage.allCases.map {
+            bundle(language: $0, words: wordsByLanguage[$0] ?? [], today: today, now: now, calendar: calendar)
+        }
+        let user = bundles.first { $0.user.targetLanguage == active.rawValue }?.user ?? bundles[0].user
+        return Demo(user: user, bundles: bundles, friendIds: friendIds)
+    }
+
     /// `words` is every word of `language` (the Word Log is made from them).
     static func bundle(language: LearningLanguage, words: [Word], today: String,
                        now: Date = Date(), calendar: Calendar = .current) -> Bundle {

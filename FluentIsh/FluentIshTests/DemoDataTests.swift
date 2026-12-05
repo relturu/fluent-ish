@@ -159,3 +159,48 @@ struct DemoWordLogTests {
         #expect(a == a.sorted())
     }
 }
+
+// MARK: The whole demo, every language
+
+struct FullDemoTests {
+    private func full(active: LearningLanguage = .spanish) -> DemoData.Demo {
+        DemoData.fullDemo(active: active,
+                          wordsByLanguage: [.spanish: words(107), .french: words(14, language: "fr"),
+                                            .italian: words(14, language: "it"), .portuguese: words(14, language: "pt")],
+                          today: "2026-12-04", now: ProgressRules.date(fromKey: "2026-12-04") ?? Date())
+    }
+
+    @Test func everyLanguageGetsItsOwnProgress() {
+        let demo = full()
+        #expect(demo.bundles.map(\.progress.language).sorted() == ["es", "fr", "it", "pt"])
+        #expect(demo.bundles.allSatisfy { !$0.wordProgress.isEmpty && !$0.dailyLogs.isEmpty })
+    }
+
+    @Test func theProfilePointsAtTheActiveLanguage() {
+        #expect(full(active: .spanish).user.targetLanguage == "es")
+        #expect(full(active: .italian).user.targetLanguage == "it")
+    }
+
+    @Test func documentIdsNeverClashAcrossLanguages() {
+        // dailyLog ids are "{language}_{date}" and wordProgress ids are word ids.
+        let demo = full()
+        let logIds = demo.bundles.flatMap { bundle in bundle.dailyLogs.map { "\($0.language)_\($0.date)" } }
+        #expect(Set(logIds).count == logIds.count)
+        let wordIds = demo.bundles.flatMap { $0.wordProgress.map(\.wordId) }
+        #expect(wordIds.count == 75 + 14 * 3)
+    }
+
+    @Test func aLanguageWithNoWordsStillGetsProgressAndLogs() {
+        let demo = DemoData.fullDemo(active: .spanish, wordsByLanguage: [.spanish: words(10)], today: "2026-12-04")
+        #expect(demo.bundles.count == 4)
+        #expect(demo.bundles.first { $0.progress.language == "fr" }?.wordProgress.isEmpty == true)
+    }
+
+    @Test func theWholeDemoFitsInOneBatch() {
+        // Firestore batches take at most 500 writes: user + progress + word log + logs + friends.
+        let demo = full()
+        let writes = 1 + demo.bundles.count
+            + demo.bundles.reduce(0) { $0 + $1.wordProgress.count + $1.dailyLogs.count } + demo.friendIds.count
+        #expect(writes < 500)
+    }
+}

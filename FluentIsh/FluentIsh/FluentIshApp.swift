@@ -36,6 +36,7 @@ struct FluentIshApp: App {
                     // login screen, saved on the device across launches.
                     await appState.start()
                     #if DEBUG
+                    await DemoService.runLaunchFlag(uid: appState.uid, today: appState.today)   // `-demo reset|full|es|fr|it|pt`
                     await DataSmokeTest.run()   // prints 🧪 results to the console
                     #endif
                 }
