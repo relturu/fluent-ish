@@ -2,7 +2,7 @@ import Testing
 @testable import FluentIsh
 
 /// The `Celebrations` state a screen keeps (Components/Celebrations.swift).
-/// The streak and praise rules themselves are in CelebrationRulesTests.
+/// The combo and praise rules themselves are in CelebrationRulesTests.
 @MainActor
 struct CelebrationsTests {
     @Test func everyRightAnswerShowsANewPopup() throws {
@@ -15,19 +15,20 @@ struct CelebrationsTests {
         #expect(second.id != first.id)
     }
 
-    @Test func theThirdRightAnswerInARowIsAStreak() throws {
+    @Test func theThirdRightAnswerInARowIsACombo() throws {
         let celebrations = Celebrations()
         celebrations.correct()
         celebrations.correct()
         celebrations.correct()
         let shown = try #require(celebrations.popup)
-        guard case .streak = shown.celebration else {
-            Issue.record("expected a streak, got \(shown.celebration)")
+        #expect(shown.inARow == 3)                 // "COMBO ×3"
+        guard case .combo = shown.celebration else {
+            Issue.record("expected a combo, got \(shown.celebration)")
             return
         }
     }
 
-    @Test func aWrongAnswerCountsAMissAndStartsTheStreakAgain() throws {
+    @Test func aWrongAnswerCountsAMissAndStartsTheComboAgain() throws {
         let celebrations = Celebrations()
         celebrations.correct()
         celebrations.correct()
@@ -36,7 +37,7 @@ struct CelebrationsTests {
         celebrations.correct()
         celebrations.correct()
         let shown = try #require(celebrations.popup)
-        // Only 2 in a row since the miss, so not a streak yet.
+        // Only 2 in a row since the miss, so not a combo yet.
         guard case .correct = shown.celebration else {
             Issue.record("expected a correct, got \(shown.celebration)")
             return
