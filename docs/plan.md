@@ -229,7 +229,8 @@ A new daily game on branch `add-word-cookie`. It replaced Word Guess (see "Word 
 - **Base words (Nov 27):** Sat sobremesa · Sun regatear · Mon atardecer · Tue ascensor · Wed sorpresa · Thu compañero · Fri descansar.
 - **Hints:**
   - A hint reveals the leftmost hidden letter of the first unfound word that still has 2+ hidden letters, so a hint never gives a whole word away.
-  - There are at most 3 per puzzle, and each costs the usual −5 XP (`ProgressRules.gameXP`).
+  - There are at most 5 per puzzle (was 3; raised Dec 6 to make the game easier), and each costs the usual −5 XP (`ProgressRules.gameXP`).
+- **Clues (Dec 6):** tapping an unfound word's slots pops up a card under the board with its length and English (e.g. "Clue · 4 letters" / "kiss"), never the Spanish; it closes on tap, when a new word is started, or when a found word is tapped. (Was a line in the pill above the letters; made a popup on Dec 6 so it's easier to notice.) Clues are free and unlimited: they don't count as hints, cost no XP, and don't change whether the word counts as correct in the word bank.
 - **Score:** always 1.0, since you can't lose. XP is 30 − 5 × hints.
 - **Word bank:** found words with a `wordId` (always including the base deck word) go to `record(..., words:)` the first time the game finishes. A word counts as correct if none of its letters were revealed by a hint.
 - **Doesn't use Word Guess code:** Word Cookies has its own normalization, preview, info text and save code. (`GameRules.normalize` was deleted with Word Guess; nothing else used it.)
@@ -252,6 +253,7 @@ A new daily game on branch `add-word-cookie`. It replaced Word Guess (see "Word 
 - [x] 4. Screen (Nov 27): `WordCookiesView.swift` + `WordCookiesBoard.swift` (layout math, 11 tests in `WordCookiesBoardTests.swift`). Laid out like the real game: the base word alone on top, the other words in two columns below, same-size slots sized to fit so the board never scrolls. An indigo pan of 3D tiles with drag, round Shuffle (bottom-left) and Hint with hints-left badge (bottom-right). A found word's English shows in the pill above the pan (tap a found row to see it again); the end card lists every word with its English. Animations: found slots pop left to right, a rejected word shakes in coral and fades, a re-spelled row flashes; Reduce Motion drops the movement. Tap fallback for VoiceOver. It saves through an `onSave` closure.
 - [x] 5. Today (Nov 27): `TodayRoute.wordCookies`, a card with `WordCookiesPreview` (the same top + two-column layout, letterless), `TodayInfo.wordCookies`, `"wordCookies"` added to `V1Games.keys` (counter x/3), DEBUG `-todayOpen` / `-todaySheet wordCookies`.
 - [ ] 6. Docs: `docs/app-guide.md` (done Nov 27: screens table, data + seeding, DEBUG arguments). Still to do: tell Arielle (Today, word bank) and relturu (seed) before merging.
+- [ ] 7. Easier (Dec 6, branch `feature/word-cookies-clues-hints`): tap an unfound row for its English clue, and 5 hints instead of 3. Screen and rules only, no seed change.
 
 ### Word Guess removal (Nov 28, 2026, Sai)
 Word Cookies replaced Word Guess, so Word Guess is removed from the app on branch `remove-word-guess` (made from `add-word-cookie`). Code only: **`dailyPuzzles.wordGuess` stays in Firestore, `firebase/seed/`, `schemas.js` and `check-seed.js` until every teammate has merged this.** `main`'s `DailyPuzzle.wordGuess` is required, and `seed.js` replaces whole docs, so removing it from the seed now would stop Today loading on older branches. The app ignores the extra field.

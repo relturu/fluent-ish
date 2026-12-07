@@ -13,7 +13,7 @@
 //    letter. See `tiles(_:)`.
 //  - A hint reveals the leftmost hidden letter of the first unfound word
 //    (grid order) that still has 2+ hidden letters, so a hint never gives
-//    a whole word away. At most 3; each costs 5 XP via ProgressRules.gameXP.
+//    a whole word away. At most 5; each costs 5 XP via ProgressRules.gameXP.
 //  - You can't lose: the score is always 1.0 (ProgressRules.wordCookiesScore).
 //
 //  It's a struct (a value type): the view keeps one in @State, and every
@@ -26,7 +26,7 @@ import Foundation
 // don't touch the UI, so they opt out and can run (and be tested) anywhere.
 nonisolated struct WordCookiesGame: Equatable {
 
-    static let maxHints = 3
+    static let maxHints = 5
     static let minWordLength = 3
 
     /// One row of the slot grid: a word to find.
