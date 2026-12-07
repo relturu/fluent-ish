@@ -154,13 +154,13 @@ struct WordCookiesGameTests {
         #expect(game.revealedIndices(in: "ARTE") == [0, 1])
     }
 
-    @Test func atMostThreeHints() {
+    @Test func atMostFiveHints() {
         var game = WordCookiesGame(puzzle: regatear)
-        for _ in 0..<3 { game.revealHint() }
+        for _ in 0..<5 { game.revealHint() }
         #expect(!game.canUseHint)
-        let fourth = game.revealHint()
-        #expect(!fourth)
-        #expect(game.hintsUsed == 3)
+        let sixth = game.revealHint()
+        #expect(!sixth)
+        #expect(game.hintsUsed == 5)
     }
 
     @Test func aHintNeverCompletesAWord() {
@@ -210,6 +210,14 @@ struct WordCookiesGameTests {
         for row in game.rows { spell(row.word, in: &game) }
         #expect(game.xpEarned == 20)                      // 30 − 2 × 5
         #expect(ProgressRules.wordCookiesScore() == 1.0)
+    }
+
+    @Test func usingEveryHintStillEarnsFiveXP() {
+        var game = WordCookiesGame(puzzle: regatear)
+        for _ in 0..<WordCookiesGame.maxHints { game.revealHint() }
+        for row in game.rows { spell(row.word, in: &game) }
+        #expect(game.hintsUsed == 5)
+        #expect(game.xpEarned == 5)                       // 30 − 5 × 5
     }
 
     // MARK: Restoring

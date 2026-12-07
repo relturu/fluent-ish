@@ -210,7 +210,7 @@ struct WordCookiesView: View {
     }
 
     /// Row `index` of `game.rows`. A found word can be tapped to see its
-    /// English again (VoiceOver already reads it in the row's label).
+    /// English again; an unfound one shows its English as a free clue.
     private func slotRow(_ index: Int, side: CGFloat) -> some View {
         let row = game.rows[index]
         let found = game.isFound(row.word)
@@ -218,9 +218,19 @@ struct WordCookiesView: View {
                        found: found,
                        revealed: game.revealedIndices(in: row.word),
                        highlighted: highlighted == row.word,
+                       clued: feedback?.cluedWord == row.word,
                        flashes: flashes[row.word, default: 0],
                        side: side)
-            .onTapGesture { if found { showMeaning(of: row) } }
+            .onTapGesture { found ? showMeaning(of: row) : showClue(for: row) }
+    }
+
+    /// Shows an unfound word's English in the word pill and outlines its row.
+    /// Free: no hint, no XP, and the word can still count as correct. Same
+    /// limits as `showMeaning`: not while spelling or once the game is over.
+    private func showClue(for row: WordCookiesGame.Row) {
+        guard selection.isEmpty, !game.isOver else { return }
+        Haptics.tap()
+        feedback = .clue(word: row.word, en: row.en)
     }
 
     /// Shows a found word's English in the word pill, like when it was found.
@@ -616,6 +626,9 @@ struct WordCookiesView: View {
 /// What happened to the last word, shown in the word pill.
 private enum Feedback: Equatable {
     case found(String, en: String)  // as written + English, e.g. "área", "area"
+    /// An unfound row was tapped: its English only, never the Spanish.
+    /// `word` is the row's normalized word ("BESO"), to outline that row.
+    case clue(word: String, en: String)
     case alreadyFound
     case notInList
     case tooShort
@@ -623,6 +636,7 @@ private enum Feedback: Equatable {
     var message: String {
         switch self {
         case .found(let word, let en): en.isEmpty ? "Found \(word)!" : "\(word): \(en)"
+        case .clue(let word, let en): "\(word.count) letters: \(en)"
         case .alreadyFound: "Already found"
         case .notInList: "Not on the list"
         case .tooShort: "Words need \(WordCookiesGame.minWordLength)+ letters"
@@ -632,9 +646,15 @@ private enum Feedback: Equatable {
     var color: Color {
         switch self {
         case .found: .successEdge
+        case .clue: .ink
         case .alreadyFound: .inkMuted
         case .notInList, .tooShort: .coral
         }
+    }
+
+    /// The row whose clue is showing, if any.
+    var cluedWord: String? {
+        if case .clue(let word, _) = self { word } else { nil }
     }
 }
 
@@ -693,7 +713,7 @@ private struct AssistSheet: View {
         let lines = [
             "Drag across the letters to spell a word, then let go. Each letter can be used once per word.",
             "The board shows how many words there are and how long each is. Today's deck word is on top.",
-            "When you find a word, its English shows above the letters. Tap a found word to see it again.",
+            "Stuck? Tap any empty word to see its English. It's free. When you find a word, its English shows above the letters; tap it to see it again.",
             "Accents don't matter: á counts as A. Letters like Ñ have their own tile.",
             "The bottom-left button shuffles the letters. The lightbulb (or \"?\") reveals one letter for \(ProgressRules.hintPenaltyXP) XP, up to \(WordCookiesGame.maxHints) times.",
         ]
@@ -755,6 +775,8 @@ private struct SlotRow: View {
     let found: Bool
     let revealed: Set<Int>
     let highlighted: Bool
+    /// Its English clue is showing in the pill: the slots get an outline.
+    let clued: Bool
     /// Goes up each time this row should flash (see `flashes` in the view).
     let flashes: Int
     let side: CGFloat
@@ -771,9 +793,11 @@ private struct SlotRow: View {
         HStack(spacing: WordCookiesBoard.slotGap) {
             ForEach(Array(row.word.enumerated()), id: \.offset) { index, letter in
                 SlotCell(letter: letter, index: index, found: found,
-                         revealed: revealed.contains(index), side: side)
+                         revealed: revealed.contains(index),
+                         clued: clued && !found, side: side)
             }
         }
+        .animation(.easeOut(duration: 0.15), value: clued)
         .keyframeAnimator(initialValue: Flash(), trigger: flashes) { content, flash in
             content
                 .brightness(flash.glow)
@@ -798,13 +822,15 @@ private struct SlotRow: View {
         .accessibilityLabel(accessibilityText)
     }
 
-    /// e.g. "5 letters, found: tarea, homework" or "4 letters, hint: A at 1".
+    /// e.g. "5 letters, found: tarea, homework" or "4 letters, kiss, hint: A at 1".
+    /// An unfound row reads its English clue, like tapping it does.
     private var accessibilityText: String {
         let length = "\(row.word.count) letters"
         if found { return "\(length), found: \(row.display), \(row.en)" }
+        let clue = row.en.isEmpty ? length : "\(length), \(row.en)"
         let letters = Array(row.word)
         let hints = revealed.sorted().map { "\(letters[$0]) at \($0 + 1)" }
-        return hints.isEmpty ? "\(length), not found" : "\(length), hint: " + hints.joined(separator: ", ")
+        return hints.isEmpty ? "\(clue), not found" : "\(clue), hint: " + hints.joined(separator: ", ")
     }
 }
 
@@ -817,6 +843,8 @@ private struct SlotCell: View {
     let index: Int
     let found: Bool
     let revealed: Bool
+    /// Part of the row whose clue is showing: a darker outline.
+    let clued: Bool
     let side: CGFloat
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -840,6 +868,7 @@ private struct SlotCell: View {
             .background(found ? Color.success : Color.raised, in: shape)
             .overlay(shape.strokeBorder(found ? Color.successEdge : Color.ink.opacity(revealed ? 0 : 0.08)))
             .overlay(shape.strokeBorder(Color.flame.opacity(revealed && !found ? 0.5 : 0), lineWidth: 1.5))
+            .overlay(shape.strokeBorder(Color.ink.opacity(clued ? 0.45 : 0), lineWidth: 2))
             // The colour and letter change at this slot's turn, not all at once.
             .animation(.easeOut(duration: 0.15).delay(delay), value: stage)
             .keyframeAnimator(initialValue: 1.0, trigger: stage) { content, scale in
