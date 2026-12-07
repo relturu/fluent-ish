@@ -230,7 +230,7 @@ A new daily game on branch `add-word-cookie`. It replaced Word Guess (see "Word 
 - **Hints:**
   - A hint reveals the leftmost hidden letter of the first unfound word that still has 2+ hidden letters, so a hint never gives a whole word away.
   - There are at most 5 per puzzle (was 3; raised Dec 6 to make the game easier), and each costs the usual −5 XP (`ProgressRules.gameXP`).
-- **Clues (Dec 6):** tapping an unfound word's slots shows its English in the pill above the letters (e.g. "4 letters: kiss"), never the Spanish. Clues are free and unlimited: they don't count as hints, cost no XP, and don't change whether the word counts as correct in the word bank.
+- **Clues (Dec 6):** tapping an unfound word's slots pops up a card under the board with its length and English (e.g. "Clue · 4 letters" / "kiss"), never the Spanish; it closes on tap, when a new word is started, or when a found word is tapped. (Was a line in the pill above the letters; made a popup on Dec 6 so it's easier to notice.) Clues are free and unlimited: they don't count as hints, cost no XP, and don't change whether the word counts as correct in the word bank.
 - **Score:** always 1.0, since you can't lose. XP is 30 − 5 × hints.
 - **Word bank:** found words with a `wordId` (always including the base deck word) go to `record(..., words:)` the first time the game finishes. A word counts as correct if none of its letters were revealed by a hint.
 - **Doesn't use Word Guess code:** Word Cookies has its own normalization, preview, info text and save code. (`GameRules.normalize` was deleted with Word Guess; nothing else used it.)

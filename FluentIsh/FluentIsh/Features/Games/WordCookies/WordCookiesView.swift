@@ -14,6 +14,7 @@
 //  The board never scrolls: it takes whatever height is left and sizes its
 //  slots to fit (WordCookiesBoard). A found word's English shows in the word
 //  pill (tap the word to see it again), and the end card lists them all.
+//  Tapping an unfound word pops up its English as a free clue (CluePopup).
 //  All the rules live in WordCookiesGame; this view only draws its state and
 //  forwards drags and taps to it.
 //
@@ -55,6 +56,9 @@ struct WordCookiesView: View {
     /// The message under the grid after a submit ("Not on the list" …).
     /// Cleared when the next word starts.
     @State private var feedback: Feedback?
+    /// The unfound row whose English clue is popped up, if any. Closed by
+    /// tapping the popup, starting a new word, or tapping a found row.
+    @State private var clue: WordCookiesGame.Row?
     /// Bumped on a rejected word (in `showRejected`): the shared `.shake(_:)`
     /// helper wiggles the word pill whenever it changes.
     @State private var misses = 0
@@ -146,8 +150,18 @@ struct WordCookiesView: View {
             if game.isOver {
                 endCard
             } else {
-                wordPill
-                playArea
+                VStack(spacing: 12) {
+                    wordPill
+                    playArea
+                }
+                // The clue pops up just under the board, so the outlined
+                // row stays visible above it.
+                .overlay(alignment: .top) {
+                    if let clue {
+                        CluePopup(row: clue) { withAnimation(.easeOut(duration: 0.15)) { self.clue = nil } }
+                            .transition(.scale(scale: 0.9, anchor: .top).combined(with: .opacity))
+                    }
+                }
                 if voiceOverEnabled { voiceOverButtons }
             }
         }
@@ -218,19 +232,20 @@ struct WordCookiesView: View {
                        found: found,
                        revealed: game.revealedIndices(in: row.word),
                        highlighted: highlighted == row.word,
-                       clued: feedback?.cluedWord == row.word,
+                       clued: clue?.word == row.word,
                        flashes: flashes[row.word, default: 0],
                        side: side)
             .onTapGesture { found ? showMeaning(of: row) : showClue(for: row) }
     }
 
-    /// Shows an unfound word's English in the word pill and outlines its row.
-    /// Free: no hint, no XP, and the word can still count as correct. Same
-    /// limits as `showMeaning`: not while spelling or once the game is over.
+    /// Pops up an unfound word's English and outlines its row. Free: no
+    /// hint, no XP, and the word can still count as correct. Same limits as
+    /// `showMeaning`: not while spelling or once the game is over.
     private func showClue(for row: WordCookiesGame.Row) {
         guard selection.isEmpty, !game.isOver else { return }
         Haptics.tap()
-        feedback = .clue(word: row.word, en: row.en)
+        feedback = nil
+        withAnimation(.spring(duration: 0.25)) { clue = row }
     }
 
     /// Shows a found word's English in the word pill, like when it was found.
@@ -239,6 +254,7 @@ struct WordCookiesView: View {
     private func showMeaning(of row: WordCookiesGame.Row) {
         guard selection.isEmpty, !game.isOver else { return }
         Haptics.tap()
+        clue = nil
         highlighted = row.word
         flashes[row.word, default: 0] += 1
         feedback = .found(row.display, en: row.en)
@@ -441,7 +457,7 @@ struct WordCookiesView: View {
 
     private func dragChanged(to point: CGPoint) {
         guard !game.isOver else { return }
-        if selection.isEmpty { feedback = nil; rejected = [] }
+        if selection.isEmpty { feedback = nil; rejected = []; clue = nil }
         dragPoint = point
         guard let index = tileIndex(at: point), selection.last != index else { return }
         if selection.count >= 2, selection[selection.count - 2] == index {
@@ -467,7 +483,7 @@ struct WordCookiesView: View {
     /// VoiceOver: activating a tile adds it, or removes it if it's the last one.
     private func toggle(_ index: Int) {
         guard !game.isOver else { return }
-        if selection.isEmpty { feedback = nil; rejected = [] }
+        if selection.isEmpty { feedback = nil; rejected = []; clue = nil }
         if selection.last == index {
             selection.removeLast()
         } else if !selection.contains(index) {
@@ -626,9 +642,6 @@ struct WordCookiesView: View {
 /// What happened to the last word, shown in the word pill.
 private enum Feedback: Equatable {
     case found(String, en: String)  // as written + English, e.g. "área", "area"
-    /// An unfound row was tapped: its English only, never the Spanish.
-    /// `word` is the row's normalized word ("BESO"), to outline that row.
-    case clue(word: String, en: String)
     case alreadyFound
     case notInList
     case tooShort
@@ -636,7 +649,6 @@ private enum Feedback: Equatable {
     var message: String {
         switch self {
         case .found(let word, let en): en.isEmpty ? "Found \(word)!" : "\(word): \(en)"
-        case .clue(let word, let en): "\(word.count) letters: \(en)"
         case .alreadyFound: "Already found"
         case .notInList: "Not on the list"
         case .tooShort: "Words need \(WordCookiesGame.minWordLength)+ letters"
@@ -646,15 +658,53 @@ private enum Feedback: Equatable {
     var color: Color {
         switch self {
         case .found: .successEdge
-        case .clue: .ink
         case .alreadyFound: .inkMuted
         case .notInList, .tooShort: .coral
         }
     }
+}
 
-    /// The row whose clue is showing, if any.
-    var cluedWord: String? {
-        if case .clue(let word, _) = self { word } else { nil }
+// MARK: - Clue popup
+
+/// The free English clue for an unfound row: its length and English, never
+/// the Spanish. A card under the board; tap it to close.
+private struct CluePopup: View {
+    let row: WordCookiesGame.Row
+    let onClose: () -> Void
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+        VStack(spacing: 6) {
+            HStack(spacing: 6) {
+                Image(systemName: "text.bubble.fill")
+                Text("Clue · \(row.word.count) letters")
+            }
+            .font(.jakarta(12, 800))
+            .textCase(.uppercase)
+            .foregroundStyle(Color.flame)
+
+            Text(row.en)
+                .textStyle(.serifCard)
+                .foregroundStyle(Color.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text("Doesn't use a hint · tap to close")
+                .font(.jakarta(11, 600))
+                .foregroundStyle(Color.inkMuted)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity)
+        .background(Color.modal, in: shape)
+        .overlay(shape.strokeBorder(Color.flame.opacity(0.5), lineWidth: 1.5))
+        .shadow(color: .black.opacity(0.18), radius: 12, y: 6)
+        .contentShape(shape)
+        .onTapGesture(perform: onClose)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Clue, \(row.word.count) letters: \(row.en)")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint("Closes the clue")
     }
 }
 
@@ -713,7 +763,7 @@ private struct AssistSheet: View {
         let lines = [
             "Drag across the letters to spell a word, then let go. Each letter can be used once per word.",
             "The board shows how many words there are and how long each is. Today's deck word is on top.",
-            "Stuck? Tap an empty row to see that word's English above the letters. It's free and doesn't use a hint.",
+            "Stuck? Tap an empty row and its English pops up. It's free and doesn't use a hint.",
             "When you find a word, its English shows above the letters. Tap a found word to see it again.",
             "Accents don't matter: á counts as A. Letters like Ñ have their own tile.",
             "The bottom-left button shuffles the letters. The lightbulb (or \"?\") reveals one letter for \(ProgressRules.hintPenaltyXP) XP, up to \(WordCookiesGame.maxHints) times.",
@@ -776,7 +826,7 @@ private struct SlotRow: View {
     let found: Bool
     let revealed: Set<Int>
     let highlighted: Bool
-    /// Its English clue is showing in the pill: the slots get an outline.
+    /// Its English clue is popped up: the slots get an outline.
     let clued: Bool
     /// Goes up each time this row should flash (see `flashes` in the view).
     let flashes: Int
