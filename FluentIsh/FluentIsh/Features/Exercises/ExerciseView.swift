@@ -80,8 +80,11 @@ struct ExerciseView: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showHowTo) {
-            HowToPlaySheet(title: exercise.title, steps: howTo(exercise.type))
+            let howTo = howTo(exercise.type)
+            HowToPlaySheet(intro: howTo.intro, steps: howTo.steps)
         }
+        // First time each exercise type is opened; replays go straight in.
+        .howToPlayOnFirstVisit(exercise.type) { showHowTo = true }
         .celebrations(celebrations) {
             if isPlaying { finishRequest += 1 }
         }
@@ -187,68 +190,30 @@ struct ExerciseView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    // MARK: How to play (from the prototype's GameAssistModal, plus plan.md's rules)
+    // MARK: How to play (Components/HowToPlaySheet.swift, same look as Connections)
 
-    private func howTo(_ type: String) -> [String] {
+    private func howTo(_ type: String) -> (intro: String, steps: [HowToPlaySheet.Step]) {
         let language = appState.targetLanguage.name
         return switch type {
         case "fillBlank":
-            ["Read the sentence and its English meaning.",
-             "Tap the \(language) word that fills the blank.",
-             "Wrong? Try again. Stuck? Tap ? to see the answer (free)."]
+            ("Pick the missing word to complete each sentence.",
+             [.init(text: "Read the sentence and its English meaning.", icon: "text.alignleft"),
+              .init(text: "Tap the \(language) word that fills the blank.", icon: "hand.tap"),
+              .init(text: "Stuck? Use \"?\" to see the answer (free).", icon: "questionmark.circle"),
+              .init(text: "Fill every blank to finish!", icon: "trophy")])
         case "sentenceBuilder":
-            ["Read the English sentence.",
-             "Tap the \(language) words in order. Tap a placed word to send it back.",
-             "Tap Check. Stuck? Tap ? to place the next word (free)."]
+            ("Build the \(language) sentence that matches the English.",
+             [.init(text: "Tap the \(language) words in order.", icon: "hand.tap"),
+              .init(text: "Tap a placed word to send it back.", icon: "arrow.uturn.backward"),
+              .init(text: "Tap Check. Stuck? Use \"?\" for the next word (free).", icon: "checkmark.circle"),
+              .init(text: "Build every sentence to finish!", icon: "trophy")])
         default:
-            ["Tap a \(language) word on the left, then its English meaning on the right.",
-             "Matched pairs fade out. Match them all to finish.",
-             "Stuck? Tap ? to match the next pair (free)."]
+            ("Match each \(language) word with its English meaning.",
+             [.init(text: "Tap a \(language) word, then its meaning.", icon: "hand.tap"),
+              .init(text: "Matched pairs fade out.", icon: "checkmark.circle"),
+              .init(text: "Stuck? Use \"?\" to match the next pair (free).", icon: "questionmark.circle"),
+              .init(text: "Match every pair to finish!", icon: "trophy")])
         }
-    }
-}
-
-// MARK: - How to play sheet
-
-struct HowToPlaySheet: View {
-    let title: String
-    let steps: [String]
-
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("HOW TO PLAY")
-                        .font(.jakarta(10, 800)).tracking(0.8)
-                        .foregroundStyle(Color.flame)
-                        .padding(.horizontal, 8).padding(.vertical, 3)
-                        .background(Color.flame.opacity(0.15), in: Capsule())
-                    Text(title).font(.fraunces(21, 700)).foregroundStyle(Color.ink)
-                }
-                Spacer()
-                CloseButton { dismiss() }
-            }
-            ForEach(Array(steps.enumerated()), id: \.offset) { number, step in
-                HStack(alignment: .top, spacing: 12) {
-                    Text("\(number + 1)")
-                        .font(.jakarta(13, 800)).foregroundStyle(Color.flame)
-                        .frame(width: 26, height: 26)
-                        .background(Color.flame.opacity(0.15), in: Circle())
-                    Text(step).font(.jakarta(14, 600)).foregroundStyle(Color.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            Spacer(minLength: 0)
-            Button("Got it") { dismiss() }
-                .buttonStyle(.tactile(.primary, fullWidth: true))
-        }
-        .padding(24)
-        .presentationDetents([.medium])
-        .presentationDragIndicator(.visible)
-        .presentationBackground(Color.modal)
-        .presentationCornerRadius(28)
     }
 }
 

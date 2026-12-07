@@ -40,8 +40,6 @@ struct MiniCrosswordView: View {
     @State private var startedAt = Date()
     @State private var saveError: String?
     @State private var assist: MiniCrosswordAssistMode?
-    /// So How to Play opens once per visit to the screen, not on every redraw.
-    @State private var didShowIntro = false
     @State private var celebration: String?
     /// Praise for each word, a streak every 3 in a row, and confetti when
     /// the puzzle is solved (Components/Celebrations.swift).
@@ -126,17 +124,10 @@ struct MiniCrosswordView: View {
                 CelebrationOverlay(message: celebration) { self.celebration = nil }
             }
         }
-        .task {
-            // Start / Continue opens this screen: show How to Play first,
-            // but not for a finished game that's only being reviewed. The
-            // short wait lets the screen finish sliding in, because a sheet
-            // requested during the transition can get dropped.
-            guard !didShowIntro, !game.isOver else { return }
-            didShowIntro = true
-            try? await Task.sleep(for: .milliseconds(350))
-            guard !Task.isCancelled else { return }
-            assist = .howToPlay
-        }
+        // How to Play opens by itself the first time the crossword is opened
+        // on this phone, but not over a finished game that's only being
+        // reviewed (Components/HowToPlaySheet.swift).
+        .howToPlayOnFirstVisit("miniCrossword", skip: game.isOver) { assist = .howToPlay }
         .celebrations(celebrations)
         .onDisappear {
             // Keep partial progress if the player leaves mid-game.
@@ -460,7 +451,7 @@ private struct MiniCrosswordInstructionsSheet: View {
                 Label("Tap any square in the 5×5 grid.", systemImage: "hand.tap")
                 Label("Type letters to fill in the Across and Down words.", systemImage: "character.cursor.ibeam")
                 Label("Fill every square, then tap Check & Solve.", systemImage: "checkmark.circle")
-                Label("Stuck? Use the hint button to reveal a letter.", systemImage: "lightbulb")
+                Label("Stuck? Tap \"?\" to reveal a letter.", systemImage: "lightbulb")
             }
             .font(.jakarta(14, 600))
             .foregroundStyle(Color.ink)
