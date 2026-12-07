@@ -72,9 +72,6 @@ struct WordCookiesView: View {
     @State private var flashes: [String: Int] = [:]
     /// Which "i" / "?" popup is open, if any.
     @State private var assist: AssistMode?
-    /// Set once the how-to-play popup has opened by itself, so it only does
-    /// that the first time Word Cookies is opened on this device.
-    @AppStorage("seenWordCookiesHowToPlay") private var seenHowToPlay = false
     /// Praise for each found word, a streak every 3 in a row, and confetti
     /// when the last word is found (Components/Celebrations.swift).
     @State private var celebrations = Celebrations()
@@ -179,15 +176,26 @@ struct WordCookiesView: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $assist) { mode in
-            AssistSheet(mode: mode, game: game, onRevealLetter: revealLetter)
+            switch mode {
+            case .howToPlay:
+                HowToPlaySheet(intro: "Find every hidden word using the letters in the circle.",
+                               steps: howToPlaySteps)
+            case .hint:
+                AssistSheet(mode: mode, game: game, onRevealLetter: revealLetter)
+            }
         }
-        .onAppear {
-            // First visit: open the rules without waiting for a tap on "i".
-            guard !seenHowToPlay else { return }
-            seenHowToPlay = true
-            assist = .howToPlay
-        }
+        // First visit: open the rules without waiting for a tap on "i".
+        // Not over a finished board, which can't be played anymore.
+        .howToPlayOnFirstVisit("wordCookies", skip: game.isOver) { assist = .howToPlay }
         .celebrations(celebrations)
+    }
+
+    /// How to Play rows (Components/HowToPlaySheet.swift, same look as Connections).
+    private var howToPlaySteps: [HowToPlaySheet.Step] {
+        [.init(text: "Drag across the letters to spell a word.", icon: "hand.draw"),
+         .init(text: "Tap an empty row to see its English (free, no hints will be used).", icon: "character.bubble"),
+         .init(text: "Tap \"?\" to reveal a letter (−\(ProgressRules.hintPenaltyXP) XP, up to \(WordCookiesGame.maxHints)).", icon: "lightbulb"),
+         .init(text: "Find every word to win!", icon: "trophy")]
     }
 
     // MARK: Slot board
@@ -689,7 +697,7 @@ private struct CluePopup: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text("Doesn't use a hint · tap to close")
+            Text("Tap to Close")
                 .font(.jakarta(11, 600))
                 .foregroundStyle(Color.inkMuted)
         }
@@ -731,10 +739,7 @@ private struct AssistSheet: View {
         VStack(alignment: .leading, spacing: 16) {
             header
             Divider().overlay(Color.hairline)
-            switch mode {
-            case .howToPlay: steps
-            case .hint: hintBody
-            }
+            hintBody
             Button("Close") { dismiss() }
                 .buttonStyle(.tactile(.outline, size: .small, fullWidth: true))
         }
@@ -757,32 +762,6 @@ private struct AssistSheet: View {
                 .foregroundStyle(Color.ink)
         }
         .accessibilityElement(children: .combine)
-    }
-
-    private var steps: some View {
-        let lines = [
-            "Drag across the letters to spell a word, then let go. Each letter can be used once per word.",
-            "The board shows how many words there are and how long each is. Today's deck word is on top.",
-            "Stuck? Tap an empty row and its English pops up. It's free and doesn't use a hint.",
-            "When you find a word, its English shows above the letters. Tap a found word to see it again.",
-            "Accents don't matter: á counts as A. Letters like Ñ have their own tile.",
-            "The bottom-left button shuffles the letters. The lightbulb (or \"?\") reveals one letter for \(ProgressRules.hintPenaltyXP) XP, up to \(WordCookiesGame.maxHints) times.",
-        ]
-        return VStack(alignment: .leading, spacing: 10) {
-            ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
-                HStack(alignment: .top, spacing: 10) {
-                    Text("\(index + 1)")
-                        .font(.jakarta(11, 800))
-                        .foregroundStyle(Color.flame)
-                        .frame(width: 20, height: 20)
-                        .background(Color.flame.opacity(0.15), in: Circle())
-                    Text(line)
-                        .font(.jakarta(13, 500))
-                        .foregroundStyle(Color.ink.opacity(0.9))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
     }
 
     private var hintBody: some View {

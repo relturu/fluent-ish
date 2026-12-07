@@ -186,7 +186,8 @@ final class AppState {
     /// Back to square one: deletes this user's profile, progress, Word Log,
     /// daily logs and friends. The listeners then see no profile and RootView
     /// shows onboarding. Also forgets the onboarding answers kept on the
-    /// device and turns the daily reminder off.
+    /// device and which How to Play popups were seen, and turns the daily
+    /// reminder off.
     func resetAccount() async throws {
         guard let uid else { throw FirestoreServiceError.noProgress }
         try await demo.reset(uid: uid)
@@ -211,6 +212,7 @@ final class AppState {
 
     private func clearDeviceSettings() {
         Self.deviceAnswerKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
+        HowToPlaySheet.forgetSeen()
         UserDefaults.standard.set(false, forKey: "dailyReminder")
         DailyReminderService.cancel()
     }

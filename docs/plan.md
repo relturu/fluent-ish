@@ -361,6 +361,14 @@ Users saw too many numbers (XP, CEFR level, weekly XP, streak, words, recall %, 
 - [x] 9. Rules sheet: three lines (🔥 streak, 📚 words → level, ⭐ XP → leaderboard).
 - [x] 10. Seed: `progress.json` levels from words + `bestWords` (Sofía 40 words → Level 4, Maya 62 → 5, Elena 22 → 3, Lucas 9 → 2; demo fake friends match), `schemas.js` has `bestWords: "int?"`, `check-seed.js` checks levels from words (`LEVEL_FLOORS` matches `ProgressRules.levelFloors`). `docs/sample-data.json` regenerated.
 
+### How to Play popups (Dec 7, 2026, Sai)
+One look and one rule for when the How to Play popup opens by itself. Branch `feature/word-cookies-clues-hints`.
+
+- **Look:** `Components/HowToPlaySheet.swift` copies Connections' instructions sheet (serif title, one intro line, 4 icon rows ending in a trophy, "Got it!", medium sheet). Word Cookies and the 3 exercises use it; the old numbered exercise sheet is gone. Mini Crossword already had the same look.
+- **Rule:** `.howToPlayOnFirstVisit(game, skip:)` opens it the first time each activity is opened on this phone, after the 350 ms slide-in wait. After that only "i" opens it. Flags are device-only `UserDefaults` keys `seenHowToPlay.<game>` (`connections`, `miniCrossword`, `wordCookies`, `fillBlank`, `sentenceBuilder`, `definitionMatch`). The three daily games skip a finished board without marking it seen. The old `seenWordCookiesHowToPlay` key is no longer read.
+- **Reset:** Settings' Start From Scratch (`AppState.clearDeviceSettings`) calls `HowToPlaySheet.forgetSeen()`, so every popup shows again. Load Demo keeps the flags. Tests: `HowToPlayTests`.
+- **Connections and Mini Crossword** switched to the shared rule on Dec 7 (Jessica agreed); they keep their own popup views, which already had the same look.
+
 ---
 
 ## Overview
