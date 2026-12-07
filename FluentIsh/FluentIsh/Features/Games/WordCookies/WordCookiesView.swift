@@ -713,7 +713,8 @@ private struct AssistSheet: View {
         let lines = [
             "Drag across the letters to spell a word, then let go. Each letter can be used once per word.",
             "The board shows how many words there are and how long each is. Today's deck word is on top.",
-            "Stuck? Tap any empty word to see its English. It's free. When you find a word, its English shows above the letters; tap it to see it again.",
+            "Stuck? Tap an empty row to see that word's English above the letters. It's free and doesn't use a hint.",
+            "When you find a word, its English shows above the letters. Tap a found word to see it again.",
             "Accents don't matter: á counts as A. Letters like Ñ have their own tile.",
             "The bottom-left button shuffles the letters. The lightbulb (or \"?\") reveals one letter for \(ProgressRules.hintPenaltyXP) XP, up to \(WordCookiesGame.maxHints) times.",
         ]
