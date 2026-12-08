@@ -9,8 +9,8 @@
 //  `appState.todayLog`, so finishing a game updates this screen by itself.
 //
 //  Play / Start pushes the teammate screen or the Daily Vocab lesson
-//  (TodayDestination below). The exercise rows open ExerciseView. The Mini Crossword is V2: its card shows the
-//  grid with a "Soon" pill, and the counter is x/2 (V1Games).
+//  (TodayDestination below). The exercise rows open ExerciseView. The counter
+//  is x/3: Connections, Mini Crossword and Word Cookies (V1Games).
 //
 //  DEBUG: `-todaySheet level` opens the level sheet at launch;
 //  `-todayOpen vocab|connections|wordCookies` opens a
@@ -75,15 +75,14 @@ struct TodayView: View {
     // MARK: Greeting
 
     private var greeting: some View {
+        // The greeting uses the line; Churro sits on the right of it.
         HStack(spacing: 8) {
             Text(appState.targetLanguage.greeting(for: appState.firstName))
                 .textStyle(.serifHero)
                 .foregroundStyle(Color.ink)
                 .lineLimit(2)
                 .minimumScaleFactor(0.6)
-            Spacer(minLength: 0)
-            SpeechBubble(text: ChurroGreetings.forDay(appState.today, language: appState.targetLanguage),
-                         pointer: .none, maxWidth: 124, fontSize: 11)
+                .frame(maxWidth: .infinity, alignment: .leading)
             MascotView(mood: .waving, size: .sm)
         }
     }
@@ -95,31 +94,33 @@ struct TodayView: View {
     private var vocabCard: some View {
         TodayCard {
             HStack(alignment: .firstTextBaseline) {
-                Text("Daily Vocab").textStyle(.serifHero).foregroundStyle(Color.ink)
+                Text("Daily Vocab").textStyle(.serifTitle).foregroundStyle(Color.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Spacer(minLength: 8)
-                Text(vocabDone ? "✓ Done" : "+\(ProgressRules.vocabLessonXP) XP")
-                    .font(.jakarta(15, 800))
-                    .foregroundStyle(Color.flame)
+                if vocabDone {
+                    Text("✓ Done")
+                        .textStyle(.h3)
+                        .foregroundStyle(Color.flame)
+                }
             }
             Text(model.lesson?.title ?? "Today")
-                .font(.jakarta(16, 500))
+                .textStyle(.h3)
                 .foregroundStyle(Color.inkMuted)
                 .padding(.top, -6)
             VocabWordPreview(deck: model.deck)
             NavigationLink(value: TodayRoute.vocab) {
                 HStack(spacing: 10) {
                     Image(systemName: vocabDone ? "checkmark" : "play.fill")
-                        .font(.system(size: 16, weight: .black))
+                        .font(.system(size: 13, weight: .black))
                     Text(vocabDone ? "Review" : "Start Daily Vocab")
-                        .font(.jakarta(19, 700))
+                        .textStyle(.h3)
                 }
                 // Once the lesson is done the orange fades to the soft beige
                 // (and its glow away), so the finished card steps back.
                 .foregroundStyle(vocabDone ? Color.ink : Color.white)
                 .frame(maxWidth: .infinity)
-                .frame(height: 58)
+                .frame(height: 50)
                 .background(vocabDone ? Color.segmentTrack : Color.flame,
                             in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .shadow(color: Color.flame.opacity(vocabDone ? 0 : 0.35), radius: 10, y: 5)
@@ -139,7 +140,8 @@ struct TodayView: View {
                 Text("Today's Games").textStyle(.serifTitle).foregroundStyle(Color.ink)
                 Spacer()
                 Text("\(V1Games.completed(in: log))/\(V1Games.keys.count)")
-                    .font(.system(size: 13, weight: .bold, design: .monospaced))
+                    .textStyle(.bodyMedium)
+                    .monospacedDigit()
                     .foregroundStyle(Color.inkMuted)
                     .accessibilityLabel("\(V1Games.completed(in: log)) of \(V1Games.keys.count) games done")
             }
@@ -216,7 +218,7 @@ struct TodayView: View {
         let done = exercise.flatMap(\.id).map { log?.exercisesCompleted.contains($0) ?? false } ?? false
         NavigationLink(value: TodayRoute.exercise(id: exercise?.id ?? type)) {
             HStack(spacing: 8) {
-                Text(title).font(.jakarta(16, 700)).foregroundStyle(Color.ink)
+                Text(title).textStyle(.h3).foregroundStyle(Color.ink)
                 if done {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.success)
                         .accessibilityLabel("done today")
@@ -299,18 +301,18 @@ private struct VocabWordPreview: View {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text(item.word.term)
-                                .font(.fraunces(30, 800))
+                                .textStyle(.serifHero)
                                 .foregroundStyle(Color.ink)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.6)
                                 .layoutPriority(1)
                             Text(item.word.partOfSpeech)
-                                .font(.jakarta(14, 500))
+                                .textStyle(.body)
                                 .foregroundStyle(Color.inkMuted)
                                 .lineLimit(1)
                         }
                         Text(item.word.definitionEn)
-                            .font(.jakarta(17, 500))
+                            .textStyle(.h3)
                             .foregroundStyle(Color.inkMuted)
                     }
                     Spacer(minLength: 0)
@@ -338,12 +340,6 @@ private struct VocabWordPreview: View {
                         }
                     }
                     Spacer(minLength: 8)
-                    HStack(spacing: 4) {
-                        Text("Tap for next word")
-                        Image(systemName: "arrow.right")
-                    }
-                    .font(.jakarta(14, 500))
-                    .foregroundStyle(Color.inkMuted)
                 }
             }
             .padding(20)

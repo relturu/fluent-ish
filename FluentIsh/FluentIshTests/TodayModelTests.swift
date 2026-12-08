@@ -5,7 +5,7 @@
 //  What the Today tab picks from the content it loaded (word bank
 //  restructure, Phases 3-4): which exercise a row opens (built from the
 //  user's words, else seeded), which Connections puzzle a user gets (today's
-//  personal group, or the one a saved game started with), the x/2 games
+//  personal group, or the one a saved game started with), the x/3 games
 //  counter, and Churro's daily greeting. `load` itself needs Firestore, so
 //  each test fills the model by hand.
 //
@@ -183,20 +183,22 @@ struct TodayCounterTests {
 
     @Test func noLogIsZeroOfTwo() {
         #expect(V1Games.completed(in: nil) == 0)
-        #expect(V1Games.keys.count == 2)
+        #expect(V1Games.keys.count == 3)
     }
 
-    @Test func countsOnlyFinishedConnectionsAndWordCookies() {
+    @Test func countsOnlyFinishedConnectionsCrosswordAndWordCookies() {
         #expect(V1Games.completed(in: log(["connections": game(.completed)])) == 1)
         #expect(V1Games.completed(in: log(["connections": game(.completed), "wordCookies": game(.completed)])) == 2)
+        #expect(V1Games.completed(in: log(["connections": game(.completed), "crossword": game(.completed),
+                                           "wordCookies": game(.completed)])) == 3)
     }
 
     @Test func unfinishedGamesDontCount() {
         #expect(V1Games.completed(in: log(["connections": game(.inProgress), "wordCookies": game(.notStarted)])) == 0)
     }
 
-    @Test func crosswordAndOldWordGuessLogsDontCount() {
-        let games = ["crossword": game(.completed), "wordGuess": game(.completed)]
+    @Test func oldWordGuessLogsDontCount() {
+        let games = ["wordGuess": game(.completed)]
         #expect(V1Games.completed(in: log(games)) == 0)
     }
 }
