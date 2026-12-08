@@ -238,8 +238,6 @@ struct ExerciseRecap: View {
                 VStack(spacing: 6) {
                     Text(accuracy == 100 ? appState.targetLanguage.perfect : appState.targetLanguage.wellDone)
                         .textStyle(.serifTitle).foregroundStyle(Color.ink)
-                    Text("\(exercise.title) · \(exercise.difficulty.capitalized)")
-                        .textStyle(.body).foregroundStyle(Color.inkMuted)
                 }
 
                 HStack(spacing: 10) {
@@ -248,7 +246,7 @@ struct ExerciseRecap: View {
                     stat(value: "\(hintsUsed)", label: hintsUsed == 1 ? "Hint" : "Hints", color: .connPurple)
                 }
 
-                GainLine(outcome: outcome)
+                GainLine(outcome: outcome, showXP: false)   // the XP box above already shows it
 
                 if outcome.leveledUp {
                     Label("You reached Level \(outcome.level.name)!", systemImage: "sparkles")

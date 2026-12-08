@@ -42,7 +42,7 @@ struct PlayPill: View {
             Image(systemName: icon)
                 .font(.system(size: 11, weight: .black))
                 .foregroundStyle(kind == .solved ? Color.success : textColor)
-            Text(title).font(.jakarta(style == .soft ? 15 : 13, 700))
+            Text(title).textStyle(style == .soft ? .h3 : .bodyMedium)
         }
         .foregroundStyle(textColor)
         .padding(.horizontal, style == .soft ? 14 : 12)
@@ -101,7 +101,7 @@ struct GamePlayLink: View {
                 .accessibilityLabel("\(kindLabel) \(title)")
         } else {
             Text("Soon")
-                .font(.jakarta(15, 700))
+                .textStyle(.h3)
                 .foregroundStyle(Color.offWhite.opacity(0.7))
                 .padding(.horizontal, 14)
                 .frame(height: 36)
@@ -131,8 +131,7 @@ struct GameCard<Preview: View>: View {
     var body: some View {
         TodayCard(fillsHeight: true) {
             Text(title)
-                .font(.jakarta(17, 800))
-                .tracking(-0.3)
+                .textStyle(.h3)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 .foregroundStyle(Color.ink)
@@ -158,8 +157,7 @@ struct WideGameCard<Preview: View>: View {
             HStack(spacing: 12) {
                 preview
                 Text(title)
-                    .font(.jakarta(17, 800))
-                    .tracking(-0.3)
+                    .textStyle(.h3)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                     .foregroundStyle(Color.ink)
@@ -293,7 +291,7 @@ struct VocabChip: View {
             Circle()
                 .fill(isReview ? Color.aqua : Color.flame)
                 .frame(width: 6, height: 6)
-            Text(term).font(.jakarta(13, 700))
+            Text(term).textStyle(.bodyMedium)
         }
         .foregroundStyle(isReview ? Color.chipReviewText : Color.chipNewText)
         .padding(.horizontal, 10)

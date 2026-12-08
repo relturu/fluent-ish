@@ -172,7 +172,7 @@ Touches teammates' screens (vocab lesson: Sean, Connections: Jessica, Word Guess
 | `ExerciseBuilderTests.swift` | Blanks, decoys, item counts, least-familiar-first, same exercise all day |
 | `ExerciseSettingsTests.swift` | IDs `gen_{type}_{difficulty}` are unique (they go into `dailyLog.exercisesCompleted`), choice and sentence limits per difficulty, `bareForm`, `core` / `replacingCore`, seeded shuffles |
 | `GameMixTests.swift` | Personal Connections group, swapping it into the puzzle, results both games send |
-| `TodayModelTests.swift` | Which exercise a row opens (built from the bank, else seeded of that difficulty, else any of that type), which Connections a user gets (today's personal group for a new game; the **saved** group for a game in progress or finished; the seeded puzzle for a game saved before personal groups), the x/2 games counter, Churro's greeting |
+| `TodayModelTests.swift` | Which exercise a row opens (built from the bank, else seeded of that difficulty, else any of that type), which Connections a user gets (today's personal group for a new game; the **saved** group for a game in progress or finished; the seeded puzzle for a game saved before personal groups), the x/3 games counter, Churro's greeting |
 
 - **Test seam:** `TodayModel`'s content properties (`deck`, `puzzle`, `exercises`, `built`, `personalGroup`, `bankAndStarters`, `lesson`) are `internal(set)` instead of `private(set)`, so `TodayModelTests` can fill a model without Firestore. `load` is still the only writer in the app. `load` and `FirestoreService.lessonDeck` / `starterWords` / `record(..., words:)` need Firestore, so they are only covered by the DEBUG `-smokeWrite YES` run.
 - **No logic changed.** Writing these tests found no bugs; all 341 tests pass.
@@ -456,7 +456,7 @@ The design has a `users` collection with 4 subcollections, plus 8 top-level cont
 | `users` | auth uid | Greeting, Settings profile, Preferences, Daily Goal target |
 | `users/{uid}/progress` | language code (`es`) | Level, total XP, weekly XP, streak, Player Stats, leaderboard rank |
 | `users/{uid}/wordProgress` | word ID | All-time word bank: review chips, words known (→ level), Word Log strength, least-familiar exercises |
-| `users/{uid}/dailyLog` | `es_2026-10-24` | Daily Goal minutes ring, Today's Games 0/2 status, Recent Activity, Progress "This Week" XP chart |
+| `users/{uid}/dailyLog` | `es_2026-10-24` | Daily Goal minutes ring, Today's Games 0/3 status, Recent Activity, Progress "This Week" XP chart |
 | `users/{uid}/friends` | friend's uid | Friends leaderboard, Friend Highlights feed |
 | `words` | slug, e.g. `w_sobremesa` | Word Log, vocab lesson cards, Definition Match |
 | `vocabLessons` | `es_2026-10-24` | Daily Vocab card |

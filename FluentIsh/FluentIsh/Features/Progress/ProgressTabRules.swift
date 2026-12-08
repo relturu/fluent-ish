@@ -181,6 +181,21 @@ nonisolated enum ProgressTabRules {
         }
     }
 
+    /// Words shown on one Word Log page.
+    static let wordsPerPage = 25
+
+    /// How many pages `count` words need (always at least 1, so an empty list still has a page 0).
+    static func pageCount(_ count: Int, perPage: Int = wordsPerPage) -> Int {
+        max(1, (count + perPage - 1) / perPage)
+    }
+
+    /// The words on `page` (0-based). A page past the end is clamped to the last one.
+    static func page<T>(_ items: [T], page: Int, perPage: Int = wordsPerPage) -> [T] {
+        let index = min(max(0, page), pageCount(items.count, perPage: perPage) - 1)
+        let start = index * perPage
+        return Array(items[start..<min(items.count, start + perPage)])
+    }
+
     static func normalized(_ text: String) -> String {
         text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "es"))
     }

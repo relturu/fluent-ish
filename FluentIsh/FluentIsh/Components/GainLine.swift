@@ -12,9 +12,18 @@ import SwiftUI
 
 struct GainLine: View {
     let outcome: ActivityOutcome?
+    /// False where the screen already shows the XP in a bigger box.
+    var showXP = true
+
+    private var summary: String? {
+        guard let outcome else { return nil }
+        guard !showXP else { return outcome.gainSummary }
+        return ProgressRules.gainSummary(xp: 0, newWords: outcome.newWords, strongerWords: outcome.strongerWords,
+                                         streak: outcome.streakExtended ? outcome.progress.currentStreak : nil)
+    }
 
     var body: some View {
-        if let summary = outcome?.gainSummary {
+        if let summary {
             Text(summary)
                 .font(.jakarta(13, 800))
                 .foregroundStyle(Color.flame)

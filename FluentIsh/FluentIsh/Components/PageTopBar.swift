@@ -2,7 +2,7 @@
 //  PageTopBar.swift
 //  FluentIsh
 //
-//  The header on every tab: "Fluent•ish / Today" on the left, small actions
+//  The header on every tab: "Fluent•ish" on the left, small actions
 //  (level, Rules, streak) on the right. It stays pinned while the page
 //  scrolls, with a translucent cream background and a hairline underneath,
 //  like the prototype's sticky header (HiFiElements.tsx PageTopBar).
@@ -21,16 +21,6 @@ struct PageTopBar<Trailing: View>: View {
         HStack(spacing: 8) {
             BrandWordmark()
                 .fixedSize()
-            Text("/")
-                .font(.jakarta(17, 700))
-                .foregroundStyle(Color.ink.opacity(0.3))
-            // The title is the only part allowed to shrink when space is tight
-            // (Progress has both "Rules" and the streak on the right).
-            Text(title)
-                .font(.jakarta(15, 700))
-                .foregroundStyle(Color.ink.opacity(0.9))
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
             Spacer(minLength: 8)
             trailing
                 .fixedSize()
@@ -72,9 +62,8 @@ struct BrandWordmark: View {
     }
 }
 
-/// Orange flame + day count + status dot. The dot is green once today's
-/// streak is counted (any XP earned today) and pale orange until then.
-/// When counted, the flame pulses with a soft glow (flamePulseGlow, 2.4s).
+/// Orange flame + day count. Once today's streak is counted (any XP earned
+/// today), the flame pulses with a soft glow (flamePulseGlow, 2.4s).
 struct StreakIndicator: View {
     let count: Int
     let countedToday: Bool
@@ -94,9 +83,6 @@ struct StreakIndicator: View {
                 Text("\(count)")
                     .font(.jakarta(15, 800))
                     .monospacedDigit()
-                Circle()
-                    .fill(countedToday ? Color.success : Color.flame.opacity(0.4))
-                    .frame(width: 7, height: 7)
             }
             .foregroundStyle(Color.flame)
             .padding(.vertical, 6)

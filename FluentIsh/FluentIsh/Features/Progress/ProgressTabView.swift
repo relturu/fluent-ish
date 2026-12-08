@@ -33,6 +33,7 @@ struct ProgressTabView: View {
     @State private var selectedWeekday: String?
     @State private var category = ProgressTabRules.allCategory
     @State private var search = ""
+    @State private var wordPage = 0
 
     var body: some View {
         TabPage(title: "Progress", spacing: 24) {
@@ -48,6 +49,9 @@ struct ProgressTabView: View {
             weeklyChart
             wordLog
         }
+        // A new search or chip starts again from the first page.
+        .onChange(of: search) { wordPage = 0 }
+        .onChange(of: category) { wordPage = 0 }
         .sheet(isPresented: $showRules) { ProgressRulesSheet() }
         .sheet(isPresented: $showLevel) {
             LevelProgressSheet(flag: appState.targetLanguage.flag, level: appState.level)
@@ -230,7 +234,10 @@ struct ProgressTabView: View {
     // MARK: 3. Word Log  (lines 287–364)
 
     private var wordLog: some View {
-        let shown = ProgressTabRules.filter(model.words, category: category, query: search)
+        let matches = ProgressTabRules.filter(model.words, category: category, query: search)
+        let pages = ProgressTabRules.pageCount(matches.count)
+        let page = min(wordPage, pages - 1)
+        let shown = ProgressTabRules.page(matches, page: page)
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Word Log").textStyle(.h2).foregroundStyle(Color.ink)
@@ -275,9 +282,31 @@ struct ProgressTabView: View {
                     }
                     .padding(.top, 4)
                     .overlay(alignment: .top) { Rectangle().fill(Color.hairline).frame(height: 1) }
+                    .id(page)
+                    .transition(.opacity)
+                    // Swipe sideways for the next / previous page. Only mostly
+                    // horizontal drags count, so scrolling the tab still works.
+                    .simultaneousGesture(
+                        DragGesture(minimumDistance: 30)
+                            .onEnded { drag in
+                                let dx = drag.translation.width, dy = drag.translation.height
+                                guard abs(dx) > 60, abs(dx) > abs(dy) * 2 else { return }
+                                goToWordPage(dx < 0 ? page + 1 : page - 1, of: pages)
+                            }
+                    )
+
+                    if pages > 1 {
+                        WordPager(page: page, pages: pages) { goToWordPage($0, of: pages) }
+                    }
                 }
             }
         }
+    }
+
+    private func goToWordPage(_ target: Int, of pages: Int) {
+        guard (0..<pages).contains(target) else { return }
+        Haptics.tap()
+        withAnimation(.easeInOut(duration: 0.2)) { wordPage = target }
     }
 
     // MARK: Loading / error
@@ -496,7 +525,7 @@ private struct WordLogRow: View {
         HStack(spacing: 12) {
             // How well you know it, at a glance: the colour of this bar.
             Capsule()
-                .fill(StrengthDots.color(entry.status))
+                .fill(StatusColor.color(entry.status))
                 .frame(width: 4)
                 .padding(.vertical, 2)
             VStack(alignment: .leading, spacing: 3) {
@@ -505,7 +534,6 @@ private struct WordLogRow: View {
                         .font(.jakarta(14, 800))
                         .foregroundStyle(Color.flame)
                         .lineLimit(1)
-                    StrengthDots(status: entry.status)
                     Spacer(minLength: 4)
                     Text(entry.word.category)
                         .font(.jakarta(10, 700))
@@ -525,10 +553,55 @@ private struct WordLogRow: View {
     }
 }
 
-/// ●○○ learning · ●●○ familiar · ●●● mastered, in that status's colour.
-private struct StrengthDots: View {
-    let status: WordStatus
+/// "‹  Page 2 of 4  ›" under the Word Log, plus dots; swiping the list does the same.
+private struct WordPager: View {
+    let page: Int
+    let pages: Int
+    let go: (Int) -> Void
 
+    var body: some View {
+        HStack {
+            arrow("chevron.left", label: "Previous page", target: page - 1)
+            Spacer()
+            VStack(spacing: 6) {
+                Text("Page \(page + 1) of \(pages)")
+                    .font(.jakarta(12, 700))
+                    .foregroundStyle(Color.ink.opacity(0.75))
+                    .monospacedDigit()
+                // Dots only while there are few pages; beyond that the text is enough.
+                if pages <= 8 {
+                    HStack(spacing: 5) {
+                        ForEach(0..<pages, id: \.self) { index in
+                            Circle()
+                                .fill(index == page ? Color.flame : Color.ink.opacity(0.15))
+                                .frame(width: 6, height: 6)
+                        }
+                    }
+                    .accessibilityHidden(true)
+                }
+            }
+            Spacer()
+            arrow("chevron.right", label: "Next page", target: page + 1)
+        }
+    }
+
+    private func arrow(_ icon: String, label: String, target: Int) -> some View {
+        let enabled = (0..<pages).contains(target)
+        return Button { go(target) } label: {
+            Image(systemName: icon)
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(enabled ? Color.ink.opacity(0.7) : Color.ink.opacity(0.2))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .accessibilityLabel(label)
+    }
+}
+
+/// One colour per status: yellow learning, blue familiar, green mastered.
+private enum StatusColor {
     static func color(_ status: WordStatus) -> Color {
         switch status {
         case .mastered: .success
@@ -537,37 +610,27 @@ private struct StrengthDots: View {
         case .new: .inkMuted
         }
     }
-
-    var body: some View {
-        let filled = ProgressTabRules.strength(status)
-        HStack(spacing: 3) {
-            ForEach(0..<3, id: \.self) { index in
-                Circle()
-                    .fill(index < filled ? Self.color(status) : Color.ink.opacity(0.12))
-                    .frame(width: 7, height: 7)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(status.rawValue.capitalized)
-    }
 }
 
-/// The key above the Word Log: what the colours and dots mean.
+/// The key above the Word Log: one dot per status, in the colour of the bar
+/// next to each word.
 private struct StrengthLegend: View {
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 16) {
             ForEach([WordStatus.learning, .familiar, .mastered], id: \.self) { status in
-                HStack(spacing: 5) {
-                    StrengthDots(status: status)
+                HStack(spacing: 6) {
+                    Circle()
+                        .fill(StatusColor.color(status))
+                        .frame(width: 10, height: 10)
                     Text(status.rawValue.capitalized)
-                        .font(.jakarta(10, 700))
-                        .foregroundStyle(Color.ink.opacity(0.7))
+                        .font(.jakarta(12, 700))
+                        .foregroundStyle(Color.ink.opacity(0.85))
                 }
             }
             Spacer(minLength: 0)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Word strength: one dot learning, two familiar, three mastered")
+        .accessibilityLabel("Word colours: yellow is learning, blue is familiar, green is mastered")
     }
 }
 
