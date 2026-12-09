@@ -6,7 +6,7 @@
 //  restructure, Phases 3-4): which exercise a row opens (built from the
 //  user's words, else seeded), which Connections puzzle a user gets (today's
 //  personal group, or the one a saved game started with), the x/3 games
-//  counter, and Churro's daily greeting. `load` itself needs Firestore, so
+//  counter, and Toto's daily greeting. `load` itself needs Firestore, so
 //  each test fills the model by hand.
 //
 
@@ -203,24 +203,24 @@ struct TodayCounterTests {
     }
 }
 
-struct ChurroGreetingTests {
+struct TotoGreetingTests {
     @Test func sameDaySameGreeting() {
-        #expect(ChurroGreetings.forDay("2026-11-24") == ChurroGreetings.forDay("2026-11-24"))
+        #expect(TotoGreetings.forDay("2026-11-24") == TotoGreetings.forDay("2026-11-24"))
     }
 
     @Test func greetingsChangeAcrossDays() {
         let days = (1...28).map { "2026-11-\(String(format: "%02d", $0))" }
-        #expect(Set(days.map { ChurroGreetings.forDay($0) }).count > 1)
+        #expect(Set(days.map { TotoGreetings.forDay($0) }).count > 1)
     }
 
     @Test func everyLanguageHasAGreeting() {
         for language in LearningLanguage.allCases {
-            #expect(!ChurroGreetings.forDay("2026-11-24", language: language).isEmpty)
+            #expect(!TotoGreetings.forDay("2026-11-24", language: language).isEmpty)
         }
     }
 
     @Test func languagesGreetInTheirOwnWords() {
-        #expect(ChurroGreetings.forDay("2026-11-24", language: .spanish)
-                != ChurroGreetings.forDay("2026-11-24", language: .french))
+        #expect(TotoGreetings.forDay("2026-11-24", language: .spanish)
+                != TotoGreetings.forDay("2026-11-24", language: .french))
     }
 }

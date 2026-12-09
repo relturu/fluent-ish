@@ -9,7 +9,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import { MainTabId } from '../../types';
-import { ChurroMascot, getRandomCelebrationCheer } from './Mascot';
+import { TotoMascot, getRandomCelebrationCheer } from './Mascot';
 
 export interface ThemeContextType {
   darkMode: boolean;
@@ -600,8 +600,8 @@ export function ConfettiBurst({
           prefersReducedMotion
             ? 'transition-opacity duration-300'
             : isExiting
-            ? 'animate-churro-exit'
-            : 'animate-churro-entrance'
+            ? 'animate-toto-exit'
+            : 'animate-toto-entrance'
         }`}
       >
         {/* Animated Speech Bubble with Rotated Cheer */}
@@ -610,8 +610,8 @@ export function ConfettiBurst({
         </div>
 
         {/* Mascot in Joyful Celebrating Pose (Arms up, continuous party dance) */}
-        <div className={prefersReducedMotion ? '' : 'animate-churro-dance'}>
-          <ChurroMascot
+        <div className={prefersReducedMotion ? '' : 'animate-toto-dance'}>
+          <TotoMascot
             mood="celebrating"
             size="lg"
             animate={!prefersReducedMotion}

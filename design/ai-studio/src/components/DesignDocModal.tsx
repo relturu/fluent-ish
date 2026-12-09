@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, Check, Copy } from 'lucide-react';
 import { HiFiButton } from './common/HiFiElements';
-import { ChurroMascot } from './common/Mascot';
+import { TotoMascot } from './common/Mascot';
 
 export function DesignDocModal({
   isOpen,
@@ -238,11 +238,11 @@ export function DesignDocModal({
             </div>
           </section>
 
-          {/* Official Mascot: Churro el Ajolote */}
+          {/* Official Mascot: Toto el Ajolote */}
           <section className="space-y-3 pt-2 border-t border-current/10">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="type-h3">Mascot · Churro el Ajolote</h3>
+                <h3 className="type-h3">Mascot · Toto el Ajolote</h3>
                 <p className="text-xs opacity-65">
                   Fluent•ish official Spanish learning companion. Playful, encouraging Mexican axolotl.
                 </p>
@@ -254,17 +254,17 @@ export function DesignDocModal({
 
             <div className="grid grid-cols-3 gap-3">
               <div className="p-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-current/10 flex flex-col items-center text-center gap-2">
-                <ChurroMascot mood="waving" size="sm" />
+                <TotoMascot mood="waving" size="sm" />
                 <span className="text-[11px] font-extrabold">Waving / Greeting</span>
                 <span className="text-[10px] opacity-60">Today screen header</span>
               </div>
               <div className="p-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-current/10 flex flex-col items-center text-center gap-2">
-                <ChurroMascot mood="celebrating" size="sm" />
+                <TotoMascot mood="celebrating" size="sm" />
                 <span className="text-[11px] font-extrabold">Celebrating</span>
                 <span className="text-[10px] opacity-60">Game completion screen</span>
               </div>
               <div className="p-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-current/10 flex flex-col items-center text-center gap-2">
-                <ChurroMascot mood="quest" size="sm" />
+                <TotoMascot mood="quest" size="sm" />
                 <span className="text-[11px] font-extrabold">Quest Explorer</span>
                 <span className="text-[10px] opacity-60">28-day Quest Path</span>
               </div>

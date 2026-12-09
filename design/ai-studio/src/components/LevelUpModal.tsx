@@ -1,7 +1,7 @@
 import React from 'react';
 import { Award, ArrowRight } from 'lucide-react';
 import { HiFiButton, useTheme } from './common/HiFiElements';
-import { ChurroMascot } from './common/Mascot';
+import { TotoMascot } from './common/Mascot';
 
 export function LevelUpModal({
   isOpen,
@@ -34,7 +34,7 @@ export function LevelUpModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex justify-center -mt-3 mb-1">
-          <ChurroMascot
+          <TotoMascot
             mood="celebrating"
             size="lg"
             speech="¡NIVEL SUPERADO! 🚀"

@@ -145,7 +145,7 @@ struct FillerSection: View {
     }
 }
 
-/// Header for a filler tab: Churro + who owns the tab.
+/// Header for a filler tab: Toto + who owns the tab.
 struct FillerTabHeader: View {
     let text: String
     let owner: String

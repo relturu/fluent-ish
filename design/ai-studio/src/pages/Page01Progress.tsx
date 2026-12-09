@@ -14,7 +14,7 @@ import {
   ConfettiBurst,
   useTheme,
 } from '../components/common/HiFiElements';
-import { ChurroMascot } from '../components/common/Mascot';
+import { TotoMascot } from '../components/common/Mascot';
 
 export function Page01Progress({
   selectedDifficulty: _selectedDifficulty,
@@ -326,7 +326,7 @@ export function Page01Progress({
             <div className="divide-y divide-current/10 border-t border-current/10 pt-1">
               {filteredWords.length === 0 ? (
                 <div className="py-8 text-center flex flex-col items-center justify-center gap-2">
-                  <ChurroMascot
+                  <TotoMascot
                     mood="thinking"
                     size="sm"
                     speech="No encontré esa palabra... ¡prueba otra!"

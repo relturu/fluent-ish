@@ -193,8 +193,8 @@ enum V1Games {
     }
 }
 
-/// Churro's greeting above "¡Hola!", one per day.
-enum ChurroGreetings {
+/// Toto's greeting above "¡Hola!", one per day.
+enum TotoGreetings {
     static func forDay(_ day: String, language: LearningLanguage = .spanish) -> String {
         let number = day.unicodeScalars.reduce(0) { $0 + Int($1.value) }
         let greetings: [String]

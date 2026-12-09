@@ -75,7 +75,7 @@ struct TodayView: View {
     // MARK: Greeting
 
     private var greeting: some View {
-        // The greeting uses the line; Churro sits on the right of it.
+        // The greeting uses the line; Toto sits on the right of it.
         HStack(spacing: 8) {
             Text(appState.targetLanguage.greeting(for: appState.firstName))
                 .textStyle(.serifHero)

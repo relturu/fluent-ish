@@ -674,7 +674,7 @@ private struct VocabSessionReviewView: View {
     let onBack: () -> Void
 
     @Environment(AppState.self) private var appState
-    /// Confetti, dancing Churro and the spoken praise when the review opens.
+    /// Confetti, dancing Toto and the spoken praise when the review opens.
     @State private var celebrations = Celebrations()
 
     /// "¡Lo lograste!" in the learning language (the same as a finished game).

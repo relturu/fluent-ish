@@ -15,7 +15,7 @@
 //  same on 60Hz and 120Hz (ProMotion) screens.
 //
 //  CelebrationOverlay wraps it with the dim background, a cheer bubble,
-//  dancing Churro and a Continue button. Show it after a solved puzzle.
+//  dancing Toto and a Continue button. Show it after a solved puzzle.
 //
 
 import SwiftUI
@@ -192,7 +192,7 @@ final class ConfettiSimulation {
 
 // MARK: - Celebration overlay
 
-/// Full-screen celebration: dim scrim + confetti + cheer + dancing Churro.
+/// Full-screen celebration: dim scrim + confetti + cheer + dancing Toto.
 /// Tap anywhere or "Continue" to dismiss; it also dismisses itself after `duration`.
 ///
 ///     .overlay { if showCelebration { CelebrationOverlay { showCelebration = false } } }
@@ -252,7 +252,7 @@ struct CelebrationOverlay: View {
                 .buttonStyle(.plain)
             }
             .padding(.horizontal, 24)
-            // Pop entrance (churroPopEntrance) and shrink-away exit (churroPopExit)
+            // Pop entrance (totoPopEntrance) and shrink-away exit (totoPopExit)
             .scaleEffect(shown ? 1 : 0.3)
             .offset(y: shown ? 0 : 60)
         }
@@ -294,7 +294,7 @@ struct MascotToast: View {
         HStack(spacing: 12) {
             MascotView(mood: .encouraging, size: .sm, idle: false)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Churro cheers you on")
+                Text("Toto cheers you on")
                     .font(.jakarta(10, 800)).tracking(0.8).textCase(.uppercase)
                     .foregroundStyle(Color.flame)
                 Text(message)
