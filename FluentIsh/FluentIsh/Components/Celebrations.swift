@@ -290,7 +290,7 @@ enum CelebrationSounds {
         // The app supports iOS 26 (set with the crossword merge), where the
         // throwing playAudio() doesn't exist yet.
         if !player.isPlaying {
-            if #available(iOS 27, *) { try? player.playAudio() } else { player.play() }
+            if #available(iOS 27, *) { try? player.play() } else { player.play() }
         }
     }
 
@@ -318,7 +318,7 @@ enum CelebrationSounds {
             if !engine.attachedNodes.contains(player) {
                 engine.attach(player)
                 if #available(iOS 27, *) {
-                    try engine.connectNode(player, to: engine.mainMixerNode, format: format)
+                    try engine.connect(player, to: engine.mainMixerNode, format: format)
                 } else {
                     engine.connect(player, to: engine.mainMixerNode, format: format)
                 }

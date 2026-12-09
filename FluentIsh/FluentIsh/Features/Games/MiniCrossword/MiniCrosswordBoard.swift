@@ -36,6 +36,10 @@ extension MiniCrosswordBoard {
             acrossClues: Dictionary(puzzle.cluesAcross.map { ($0.number, $0.clue) },
                                     uniquingKeysWith: { first, _ in first }),
             downClues: Dictionary(puzzle.cluesDown.map { ($0.number, $0.clue) },
-                                  uniquingKeysWith: { first, _ in first }))
+                                  uniquingKeysWith: { first, _ in first }),
+            acrossCluesEnglish: Dictionary(puzzle.cluesAcross.map { ($0.number, $0.clue_en) },
+                                           uniquingKeysWith: { first, _ in first }),
+            downCluesEnglish: Dictionary(puzzle.cluesDown.map { ($0.number, $0.clue_en) },
+                                         uniquingKeysWith: { first, _ in first }))
     }
 }

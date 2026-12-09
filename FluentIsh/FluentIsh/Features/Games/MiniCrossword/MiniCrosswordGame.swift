@@ -38,6 +38,8 @@ nonisolated struct MiniCrosswordBoard: Equatable {
     let rows: [String]
     let acrossClues: [Int: String]
     let downClues: [Int: String]
+    let acrossCluesEnglish: [Int: String]
+    let downCluesEnglish: [Int: String]
 }
 
 nonisolated struct MiniCrosswordGame: Equatable {
@@ -278,6 +280,18 @@ nonisolated struct MiniCrosswordGame: Equatable {
     func clue(for slot: Slot) -> String {
         let text = (slot.direction == .across ? puzzle.acrossClues : puzzle.downClues)[slot.number] ?? ""
         return text.isEmpty ? "\(slot.cells.count) letters" : text
+    }
+    
+    /// Returns the English translation of a clue.
+    func clueEnglish(for slot: Slot) -> String {
+
+        let text = (
+            slot.direction == .across
+                ? puzzle.acrossCluesEnglish
+                : puzzle.downCluesEnglish
+        )[slot.number] ?? ""
+
+        return text.isEmpty ? clue(for: slot) : text
     }
 
     /// Tapping a square selects it. Tapping the selected square again

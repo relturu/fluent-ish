@@ -150,6 +150,7 @@ struct CrosswordClue: nonisolated Codable {
     var row: Int
     var col: Int
     var clue: String
+    var clue_en: String
     var answer: String
 }
 

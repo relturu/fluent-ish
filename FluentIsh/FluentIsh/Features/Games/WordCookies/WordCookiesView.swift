@@ -1129,9 +1129,9 @@ private struct EndCard: View {
     /// Small explanations under the stats, only when they apply.
     private var notes: [String] {
         var lines: [String] = []
-        if hintsUsed > 0 {
-            lines.append("Includes −\(ProgressRules.hintPenaltyXP * hintsUsed) XP for \(hintsUsed) hint\(hintsUsed == 1 ? "" : "s").")
-        }
+//        if hintsUsed > 0 {
+//            lines.append("Includes −\(ProgressRules.hintPenaltyXP * hintsUsed) XP for \(hintsUsed) hint\(hintsUsed == 1 ? "" : "s").")
+//        }
         // record gives 0 XP if Word Cookies was already finished today.
         if let outcome, outcome.xpAwarded == 0,
            ProgressRules.gameXP(score: ProgressRules.wordCookiesScore(), hintsUsed: hintsUsed) > 0 {
