@@ -205,13 +205,18 @@ struct ConnectionsView: View {
             Divider().overlay(Color.hairline)
 
             if let index = model.nextHintGroupIndex {
-                let group = model.puzzle.groups[index]
+                // let group = model.puzzle.groups[index]
 
-                Text("Group topic: \(group.category)")
-                    .font(.jakarta(14, 500))
+//                Text("Group topic: \(group.category)")
+//                    .font(.jakarta(14, 500))
+//                    .foregroundStyle(Color.ink.opacity(0.9))
+//                    .fixedSize(horizontal: false, vertical: true)
+
+                Text("Reveal one group and its topic. Each hint costs \(ProgressRules.hintPenaltyXP) XP from this game's reward.")
+                    .font(.jakarta(13, 500))
                     .foregroundStyle(Color.ink.opacity(0.9))
                     .fixedSize(horizontal: false, vertical: true)
-
+                
                 Button("Auto-Solve Group") {
                     autoSolveHint()
                 }
@@ -665,11 +670,11 @@ struct ConnectionsView: View {
                     .font(.jakarta(16, 800))
                     .foregroundStyle(Color.flame)
 
-                if model.hintsUsed > 0 {
-                    Text("Includes −\(ProgressRules.hintPenaltyXP * model.hintsUsed) XP for \(model.hintsUsed) hint\(model.hintsUsed == 1 ? "" : "s").")
-                        .font(.jakarta(12, 600))
-                        .foregroundStyle(Color.inkMuted)
-                }
+//                if model.hintsUsed > 0 {
+//                    Text("Includes −\(ProgressRules.hintPenaltyXP * model.hintsUsed) XP for \(model.hintsUsed) hint\(model.hintsUsed == 1 ? "" : "s").")
+//                        .font(.jakarta(12, 600))
+//                        .foregroundStyle(Color.inkMuted)
+//                }
             }
 
             GainLine(outcome: outcome)

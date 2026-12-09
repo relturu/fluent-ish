@@ -58,7 +58,8 @@ struct MiniCrosswordView: View {
     @State private var minutesRecorded = 0
     /// Each save waits for the one before it, so they reach Firestore in order.
     @State private var saveTask: Task<Void, Never>?
-
+    @State private var showEnglishClue = false
+    
     @Environment(\.dismiss) private var dismiss
     /// Height of the custom tab bar in MainTabView (same value as Word Cookies).
     private let tabBarHeight: CGFloat = 57
@@ -144,19 +145,36 @@ struct MiniCrosswordView: View {
             }
             .accessibilityLabel("Previous clue")
 
-            Group {
-                if let slot = game.activeSlot {
-                    Text("\(slot.number) \(slot.direction.title): ")
-                        .font(.jakarta(13, 800)).foregroundStyle(Color.flame)
-                    + Text(game.clue(for: slot))
-                        .font(.jakarta(13, 600)).foregroundStyle(Color.ink)
-                } else {
-                    Text("Tap a square")
-                        .font(.jakarta(13, 600)).foregroundStyle(Color.inkMuted)
+            // Tap the clue text to switch between Spanish and English.
+            Button {
+                withAnimation(.easeInOut(duration: 0.15)) { showEnglishClue.toggle() }
+                Haptics.tap()
+            } label: {
+                Group {
+                    if let slot = game.activeSlot {
+                        Text("\(slot.number) \(slot.direction.title): ")
+                            .font(.jakarta(13, 800)).foregroundStyle(Color.flame)
+                        + Text(showEnglishClue ? game.clueEnglish(for: slot) : game.clue(for: slot))
+                            .font(.jakarta(13, 600)).foregroundStyle(Color.ink)
+                    } else {
+                        Text("Tap a square")
+                            .font(.jakarta(13, 600)).foregroundStyle(Color.inkMuted)
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .contentShape(Rectangle())
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .fixedSize(horizontal: false, vertical: true)
+            .buttonStyle(.plain)
+            .accessibilityHint(showEnglishClue ? "Shows the clue in Spanish" : "Shows the clue in English")
+
+            // Small badge showing which language is currently displayed.
+            Text(showEnglishClue ? "EN" : "ES")
+                .font(.jakarta(10, 800))
+                .foregroundStyle(Color.inkMuted)
+                .padding(.horizontal, 6).padding(.vertical, 2)
+                .background(Color.raised, in: Capsule())
+                .accessibilityHidden(true)
 
             Button { game.moveToClue(offset: 1) } label: {
                 Image(systemName: "chevron.right").font(.system(size: 14, weight: .bold))
@@ -170,7 +188,6 @@ struct MiniCrosswordView: View {
         .background(Color.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.hairline))
     }
-
     // MARK: Grid
 
     private static let gap: CGFloat = 7
@@ -507,7 +524,7 @@ private struct MiniCrosswordHintSheet: View {
 
     private var hintBody: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Reveal one letter: the selected square, or the next empty or wrong square in this word. Each hint costs \(ProgressRules.hintPenaltyXP) XP from this game's reward.")
+            Text("Reveal one letter. Each hint costs \(ProgressRules.hintPenaltyXP) XP from this game's reward.")
                 .font(.jakarta(13, 500))
                 .foregroundStyle(Color.ink.opacity(0.9))
                 .fixedSize(horizontal: false, vertical: true)
@@ -654,9 +671,9 @@ private struct MiniCrosswordEndCard: View {
 
     private var notes: [String] {
         var lines: [String] = []
-        if hintsUsed > 0 {
-            lines.append("Includes −\(ProgressRules.hintPenaltyXP * hintsUsed) XP for \(hintsUsed) hint\(hintsUsed == 1 ? "" : "s").")
-        }
+//        if hintsUsed > 0 {
+//            lines.append("Includes −\(ProgressRules.hintPenaltyXP * hintsUsed) XP for \(hintsUsed) hint\(hintsUsed == 1 ? "" : "s").")
+//        }
         // record gives 0 XP if the crossword was already finished today.
         if let outcome, outcome.xpAwarded == 0,
            ProgressRules.gameXP(score: score, hintsUsed: hintsUsed) > 0 {
@@ -734,7 +751,17 @@ extension MiniCrosswordBoard {
             1: "Comida mexicana con tortilla",
             2: "Nunca faltan en la sobremesa",
             3: "Primer mes del año",
-        ])
+        ],
+        acrossCluesEnglish: [
+               1: "Part of the day after noon",
+               4: "What something costs",
+               5: "What you feel when you see a ghost",
+           ],
+           downCluesEnglish: [
+               1: "Mexican food with a tortilla",
+               2: "Never missing after a meal",
+               3: "First month of the year",
+           ])
 }
 
 #Preview("Empty grid") {

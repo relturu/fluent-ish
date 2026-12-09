@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		22A0E224308D5FBB00BD2753 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 22A0E223308D5FBB00BD2753 /* FirebaseAuth */; };
 		22A0E226308D5FBB00BD2753 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 22A0E225308D5FBB00BD2753 /* FirebaseFirestore */; };
+		3421D7F930C8A89300B8F0C6 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3421D7F830C8A89300B8F0C6 /* GoogleService-Info.plist */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -24,6 +25,7 @@
 /* Begin PBXFileReference section */
 		22A0E214308D5DF200BD2753 /* FluentIsh.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FluentIsh.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		22A0E23A309BA94100BD2753 /* FluentIshTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FluentIshTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3421D7F830C8A89300B8F0C6 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -65,6 +67,7 @@
 				22A0E216308D5DF200BD2753 /* FluentIsh */,
 				22A0E23B309BA94100BD2753 /* FluentIshTests */,
 				22A0E215308D5DF200BD2753 /* Products */,
+				3421D7F830C8A89300B8F0C6 /* GoogleService-Info.plist */,
 			);
 			sourceTree = "<group>";
 		};
@@ -174,6 +177,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3421D7F930C8A89300B8F0C6 /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
