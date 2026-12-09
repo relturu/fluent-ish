@@ -9,10 +9,15 @@
 //  - Definition Match: Spanish term ↔ English definition.
 //  - Fill in the Blank: the word blanked out of its example sentence; wrong
 //    choices are other words of the same part of speech (same gender for
-//    nouns, so the article doesn't give the answer away).
+//    nouns, so the article doesn't give the answer away), always from a
+//    different category, so only one choice makes sense in the sentence.
 //  - Sentence Builder: the English example is the prompt; the player builds
 //    the Spanish example from shuffled tiles. Medium adds 1 decoy tile and
 //    hard adds 2: close wrong words like "la" for "el" (see `decoys`).
+//
+//  Easy, medium and hard of a type use different words (`buildLevels`): the
+//  levels take turns down the ranked list, so playing one doesn't give away
+//  the next.
 //
 //  Shuffles use a generator seeded from the day, type and difficulty, so an
 //  exercise looks the same every time it's opened that day. No UI and no
@@ -48,12 +53,23 @@ nonisolated enum ExerciseBuilder {
     /// Fill in the Blank options: 3 on easy (plan.md), 4 otherwise.
     static func choiceCount(difficulty: String) -> Int { difficulty == "easy" ? 3 : 4 }
 
+    /// Shortest example sentence (in words) for Sentence Builder, so hard
+    /// never hands out a 3-word sentence. The ranges overlap (3–5, 4–7, 6–9)
+    /// so every level has enough sentences.
+    static func minSentenceWords(difficulty: String) -> Int {
+        switch difficulty {
+        case "easy": 3
+        case "medium": 4
+        default: 6
+        }
+    }
+
     /// Longest example sentence (in words) for Sentence Builder.
     static func maxSentenceWords(difficulty: String) -> Int {
         switch difficulty {
-        case "easy": 6
-        case "medium": 8
-        default: .max
+        case "easy": 5
+        case "medium": 7
+        default: 9
         }
     }
 
@@ -61,32 +77,103 @@ nonisolated enum ExerciseBuilder {
     /// (then starter words); items take the first eligible words in that
     /// order. `pool` supplies wrong choices and decoys. nil if too few words fit.
     static func build(type: String, difficulty: String, words: [Word], pool: [Word], seed: String) -> BuiltExercise? {
-        var rng = SeededGenerator(seed: seed)
-        let count = itemCount(type: type, difficulty: difficulty)
-        var items: [ExerciseItem] = []
-        var wordIds: [String] = []
-        var usedAnswers: Set<String> = []
+        var draft = Draft(type: type, difficulty: difficulty, seed: seed)
+        while !draft.isFull, draft.take(from: words, pool: pool, skipping: []) != nil {}
+        return draft.finished(language: words.first?.language ?? "es")
+    }
 
-        for word in words where items.count < count {
-            guard let id = word.id, !wordIds.contains(id) else { continue }
-            let item: ExerciseItem?
-            switch type {
-            case "fillBlank": item = fillBlank(word, difficulty: difficulty, pool: pool, rng: &rng)
-            case "sentenceBuilder": item = sentenceBuilder(word, difficulty: difficulty, pool: pool, rng: &rng)
-            default: item = definitionMatch(word)
-            }
-            // Two items with the same answer would be ambiguous (e.g. two
-            // matching definitions), so skip the second.
-            guard let item, usedAnswers.insert(normalized(item.answer)).inserted else { continue }
-            items.append(item)
-            wordIds.append(id)
+    /// Builds easy, medium and hard of one type with **different words**, so
+    /// playing one level doesn't give away the answers of the next. The
+    /// levels take turns down the ranked list (easy, medium, hard, easy, …),
+    /// each taking its next unused word that fits it, so every level gets
+    /// some of the least familiar words. If a level runs out of unused words
+    /// (a small bank), it reuses the other levels' words. Shuffles are seeded
+    /// by `day` and the exercise ID, like `build`. Keyed by exercise ID; a
+    /// level that can't be built is missing.
+    static func buildLevels(type: String, words: [Word], pool: [Word], day: String) -> [String: BuiltExercise] {
+        var drafts = difficulties.map {
+            Draft(type: type, difficulty: $0, seed: "\(day)_\(id(type: type, difficulty: $0))")
         }
-        guard items.count >= (type == "definitionMatch" ? 2 : 1) else { return nil }
+        var taken: Set<String> = []
+        var anyTaken = true
+        while anyTaken {
+            anyTaken = false
+            for index in drafts.indices where !drafts[index].isFull {
+                if let id = drafts[index].take(from: words, pool: pool, skipping: taken) {
+                    taken.insert(id)
+                    anyTaken = true
+                }
+            }
+        }
+        for index in drafts.indices {
+            while !drafts[index].isFull, drafts[index].take(from: words, pool: pool, skipping: []) != nil {}
+        }
 
-        let exercise = Exercise(id: id(type: type, difficulty: difficulty), language: words.first?.language ?? "es",
-                                type: type, title: title(type), subtitle: subtitle(type),
-                                difficulty: difficulty, items: items)
-        return BuiltExercise(exercise: exercise, wordIds: wordIds)
+        var result: [String: BuiltExercise] = [:]
+        for draft in drafts {
+            if let built = draft.finished(language: words.first?.language ?? "es") {
+                result[built.exercise.id ?? ""] = built
+            }
+        }
+        return result
+    }
+
+    /// One exercise being filled, item by item.
+    struct Draft {
+        let type: String
+        let difficulty: String
+        let count: Int
+        private var rng: SeededGenerator
+        private(set) var items: [ExerciseItem] = []
+        private(set) var wordIds: [String] = []
+        private var usedAnswers: Set<String> = []
+        /// Words that can't make an item at this level, so they aren't tried
+        /// again (that would also use up the seeded shuffles differently).
+        private var unfit: Set<String> = []
+
+        init(type: String, difficulty: String, seed: String) {
+            self.type = type
+            self.difficulty = difficulty
+            count = ExerciseBuilder.itemCount(type: type, difficulty: difficulty)
+            rng = SeededGenerator(seed: seed)
+        }
+
+        var isFull: Bool { items.count >= count }
+
+        /// Adds an item from the first word in `words` that isn't in
+        /// `skipping` and fits this level. Returns its word ID, or nil if no
+        /// word fits.
+        mutating func take(from words: [Word], pool: [Word], skipping: Set<String>) -> String? {
+            for word in words {
+                guard let id = word.id, !skipping.contains(id), !wordIds.contains(id), !unfit.contains(id) else { continue }
+                let item: ExerciseItem?
+                switch type {
+                case "fillBlank": item = ExerciseBuilder.fillBlank(word, difficulty: difficulty, pool: pool, rng: &rng)
+                case "sentenceBuilder":
+                    item = ExerciseBuilder.sentenceBuilder(word, difficulty: difficulty, pool: pool, rng: &rng)
+                default: item = ExerciseBuilder.definitionMatch(word)
+                }
+                // Two items with the same answer would be ambiguous (e.g. two
+                // matching definitions), so skip the second.
+                guard let item, usedAnswers.insert(ExerciseBuilder.normalized(item.answer)).inserted else {
+                    unfit.insert(id)
+                    continue
+                }
+                items.append(item)
+                wordIds.append(id)
+                return id
+            }
+            return nil
+        }
+
+        /// The exercise, or nil if too few words fit.
+        func finished(language: String) -> BuiltExercise? {
+            guard items.count >= (type == "definitionMatch" ? 2 : 1) else { return nil }
+            let exercise = Exercise(id: ExerciseBuilder.id(type: type, difficulty: difficulty), language: language,
+                                    type: type, title: ExerciseBuilder.title(type),
+                                    subtitle: ExerciseBuilder.subtitle(type), difficulty: difficulty, items: items)
+            return BuiltExercise(exercise: exercise, wordIds: wordIds)
+        }
     }
 
     // MARK: Item builders
@@ -103,8 +190,12 @@ nonisolated enum ExerciseBuilder {
         let capitalized = found.answer.first?.isUppercase ?? false
         let answerKey = normalized(found.answer)
 
-        // Same part of speech first (and same gender for nouns), then any single word.
-        let candidates = pool.filter { $0.id != word.id && !bareForm($0).contains(" ") }
+        // Only words from another category: a same-category word ("té" for
+        // "café") would often fit the sentence too. Same part of speech first
+        // (and same gender for nouns), then any single word.
+        let candidates = pool.filter {
+            $0.id != word.id && $0.category != word.category && !bareForm($0).contains(" ")
+        }
         let close = candidates.filter {
             $0.partOfSpeech == word.partOfSpeech && (word.partOfSpeech != "noun" || $0.gender == word.gender)
         }
@@ -121,13 +212,14 @@ nonisolated enum ExerciseBuilder {
                             choices: ([found.answer] + wrong).shuffled(using: &rng), promptEn: word.exampleEn)
     }
 
-    /// nil without an example and translation, or if the example is too long
-    /// for the difficulty.
+    /// nil without an example and translation, or if the example is too short
+    /// or too long for the difficulty.
     static func sentenceBuilder(_ word: Word, difficulty: String, pool: [Word],
                                 rng: inout SeededGenerator) -> ExerciseItem? {
         guard let example = word.example, let english = word.exampleEn else { return nil }
         let answerTiles = ExerciseRules.words(example)
-        guard answerTiles.count >= 3, answerTiles.count <= maxSentenceWords(difficulty: difficulty) else { return nil }
+        guard answerTiles.count >= minSentenceWords(difficulty: difficulty),
+              answerTiles.count <= maxSentenceWords(difficulty: difficulty) else { return nil }
 
         let tiles = answerTiles + decoys(for: answerTiles, word: word, count: decoyCount(difficulty: difficulty),
                                          pool: pool, rng: &rng)
@@ -166,7 +258,7 @@ nonisolated enum ExerciseBuilder {
     ///    (same gender for nouns, like Fill in the Blank),
     /// 3. any single word from the pool, if the first two run out.
     /// A decoy keeps the punctuation and capital of the tile it copies
-    /// ("yo." → "tú."), so the punctuation doesn't give it away. Decoys never
+    /// ("¿Dónde" → "¿Cuándo"), so the punctuation doesn't give it away. Decoys never
     /// match a word already in the sentence.
     static func decoys(for answerTiles: [String], word: Word, count: Int, pool: [Word],
                        rng: inout SeededGenerator) -> [String] {

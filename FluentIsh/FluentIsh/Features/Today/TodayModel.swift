@@ -85,7 +85,11 @@ final class TodayModel {
         do {
             async let bankDocs = service.allWordProgress(uid: uid, language: language)
             async let starterDocs = service.starterWords(language: language)
-            let ranked = ProgressRules.leastFamiliarFirst(try await bankDocs, today: today).map(\.wordId)
+            let progress = ProgressRules.leastFamiliarFirst(try await bankDocs, today: today)
+            let ranked = Self.dayOrder(progress.map(\.wordId), key: "\(uid)|\(language)|\(today)")
+            #if DEBUG
+            if UserDefaults.standard.bool(forKey: "printWordRanking") { Self.printRanking(ranked, progress: progress) }
+            #endif
             let bankWords = try await service.words(ids: ranked)
             let starters = try await starterDocs.filter { !ranked.contains($0.id ?? "") }
             return (bankWords, starters)
@@ -94,17 +98,42 @@ final class TodayModel {
         }
     }
 
-    /// The 9 exercises (3 types × 3 difficulties) from the word bank. Today's
+    /// The ranked word IDs in the order of the day's first load
+    /// (`ProgressRules.keepingEarlierOrder`), saved on this device so a
+    /// relaunch doesn't move words between difficulties. Only today's order
+    /// is kept.
+    private static func dayOrder(_ ranked: [String], key: String) -> [String] {
+        let defaults = UserDefaults.standard
+        let earlier = defaults.string(forKey: "exerciseOrderDay") == key
+            ? defaults.stringArray(forKey: "exerciseOrderIds") : nil
+        let ordered = ProgressRules.keepingEarlierOrder(ranked, earlier: earlier)
+        defaults.set(key, forKey: "exerciseOrderDay")
+        defaults.set(ordered, forKey: "exerciseOrderIds")
+        return ordered
+    }
+
+    #if DEBUG
+    /// `-printWordRanking YES`: the exercise order in the Xcode console.
+    private static func printRanking(_ ordered: [String], progress: [WordProgress]) {
+        let byId = Dictionary(progress.map { ($0.wordId, $0) }, uniquingKeysWith: { first, _ in first })
+        print("Exercise word order (least familiar first):")
+        for (index, id) in ordered.enumerated() {
+            guard let word = byId[id] else { continue }
+            let accuracy = Int((ProgressRules.accuracy(word) * 100).rounded())
+            print("\(index + 1). \(id): \(word.status.rawValue), \(word.timesCorrect)/\(word.timesSeen) right "
+                  + "(\(accuracy)%), next review \(word.nextReview)")
+        }
+    }
+    #endif
+
+    /// The 9 exercises (3 types × 3 difficulties) from the word bank. Easy,
+    /// medium and hard of a type use different words (`buildLevels`). Today's
     /// deck words only supply wrong choices. Types that can't be built fall
     /// back to the seeded exercises.
     private static func buildExercises(words: [Word], deckWords: [Word], today: String) -> [String: BuiltExercise] {
         var result: [String: BuiltExercise] = [:]
         for type in ExerciseBuilder.types {
-            for difficulty in ExerciseBuilder.difficulties {
-                let id = ExerciseBuilder.id(type: type, difficulty: difficulty)
-                result[id] = ExerciseBuilder.build(type: type, difficulty: difficulty, words: words,
-                                                   pool: words + deckWords, seed: "\(today)_\(id)")
-            }
+            result.merge(ExerciseBuilder.buildLevels(type: type, words: words, pool: words + deckWords, day: today)) { $1 }
         }
         return result
     }

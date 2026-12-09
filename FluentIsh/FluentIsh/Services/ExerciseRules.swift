@@ -34,12 +34,21 @@ nonisolated enum ExerciseRules {
     /// The tiles to choose from: `choices` (which may include decoys), or the
     /// answer split into words if the seed gave none.
     static func tiles(for item: ExerciseItem) -> [String] {
-        if let choices = item.choices, !choices.isEmpty { return choices }
+        if let choices = item.choices, !choices.isEmpty { return choices.map(withoutEndMark) }
         return words(item.answer)
     }
 
+    /// The sentence as tiles, without end marks ("casa." → "casa"), so the
+    /// full stop doesn't show which word goes last.
     static func words(_ sentence: String) -> [String] {
-        sentence.split(separator: " ").map(String.init)
+        sentence.split(separator: " ").map { withoutEndMark(String($0)) }
+    }
+
+    /// Drops ". ! ? …" from the end of a tile. Opening "¿ ¡" and commas stay.
+    static func withoutEndMark(_ tile: String) -> String {
+        var tile = tile
+        while let last = tile.last, ".!?…".contains(last), tile.count > 1 { tile.removeLast() }
+        return tile
     }
 
     /// The picked tiles, joined with spaces, are exactly the answer.
@@ -65,6 +74,22 @@ nonisolated enum ExerciseRules {
         return kept
     }
 
+    /// Drag to rearrange: moves the `tile` already in the box into the slot
+    /// of `target` (another tile in the box), or to the end when `target` is
+    /// nil. Dragging right lands after the target, dragging left lands
+    /// before it, so the tile always ends up where it was dropped.
+    static func move(_ tile: Int, onto target: Int?, in picked: [Int]) -> [Int] {
+        guard let from = picked.firstIndex(of: tile), tile != target else { return picked }
+        var result = picked
+        result.remove(at: from)
+        guard let target, let to = picked.firstIndex(of: target) else {
+            result.append(tile)
+            return result
+        }
+        result.insert(tile, at: to)
+        return result
+    }
+
     // MARK: Scoring
 
     /// Share of items right on the first try, as a whole percent.
@@ -79,6 +104,31 @@ nonisolated enum ExerciseRules {
     static func wordAnswers(wordIds: [String], results: [Bool]) -> [VocabAnswer] {
         guard !wordIds.isEmpty, wordIds.count == results.count else { return [] }
         return zip(wordIds, results).map { VocabAnswer(wordId: $0, correct: $1) }
+    }
+
+    /// Fill in the Blank's English line: on Easy and Medium it stays once
+    /// tapped open; on Hard it opens as a pop-up that must be closed first.
+    static func englishStaysOpen(difficulty: String) -> Bool {
+        difficulty != "hard"
+    }
+
+    // MARK: Once a day
+
+    /// What gets saved with the first finish: each question with its
+    /// first-try result. A missing result (shouldn't happen) counts as a miss.
+    static func result(items: [ExerciseItem], firstTries: [Bool], hintsUsed: Int) -> ExerciseResult {
+        ExerciseResult(hintsUsed: hintsUsed, items: items.indices.map { index in
+            ExerciseItemResult(prompt: items[index].prompt, answer: items[index].answer,
+                               promptEn: items[index].promptEn,
+                               firstTry: index < firstTries.count && firstTries[index])
+        })
+    }
+
+    /// Each exercise (type + difficulty) is played once a day; after that it
+    /// opens on its results. Easy being done leaves Medium and Hard open.
+    static func isFinished(_ id: String?, in log: DailyLog?) -> Bool {
+        guard let id, let log else { return false }
+        return log.exercisesCompleted.contains(id)
     }
 
     /// Time on the screen, rounded up to whole minutes (at least 1), as

@@ -15,6 +15,10 @@
 //  The three item views (ExerciseItemViews.swift) report back with
 //  `onDone(firstTry:)`; this view owns the header, progress and saving.
 //
+//  Once a day: the first finish saves each question's result with the
+//  exercise (dailyLog.exerciseResults). Opening a finished exercise again
+//  goes straight to those results instead of playing it again.
+//
 
 import SwiftUI
 
@@ -24,18 +28,26 @@ struct ExerciseView: View {
     /// first-try result updates that word in the user's word bank.
     var wordIds: [String] = []
 
+    /// `finishedEarlier`: already done today, so open on the results.
+    /// `savedResult` is nil for exercises finished before results were saved.
+    init(exercise: Exercise, wordIds: [String] = [], finishedEarlier: Bool = false,
+         savedResult: ExerciseResult? = nil) {
+        self.exercise = exercise
+        self.wordIds = wordIds
+        _phase = State(initialValue: finishedEarlier ? .review(savedResult) : .playing)
+    }
+
     @Environment(AppState.self) private var appState
 
     @State private var index = 0
     /// First-try result per item, in item order (a hinted item is false).
     @State private var results: [Bool] = []
-    private var firstTryCorrect: Int { results.filter { $0 }.count }
     @State private var hintsUsed = 0
     /// Bumped by the header's "?" button; the item view reacts to it.
     @State private var hintRequest = 0
     @State private var showHowTo = false
     @State private var startedAt = Date()
-    @State private var phase = Phase.playing
+    @State private var phase: Phase
     /// Praise for each right answer, a streak for 3 in a row, confetti on
     /// the final answer (Components/Celebrations.swift).
     @State private var celebrations = Celebrations()
@@ -49,7 +61,10 @@ struct ExerciseView: View {
         case playing
         case saving
         case failed(String)
-        case done(ActivityOutcome)
+        /// Just finished and saved.
+        case done(ActivityOutcome, ExerciseResult)
+        /// Finished earlier today: results only, no replay.
+        case review(ExerciseResult?)
     }
 
     private var isMatch: Bool { exercise.type == "definitionMatch" }
@@ -66,10 +81,10 @@ struct ExerciseView: View {
                 ProgressView("Saving…").frame(maxWidth: .infinity, maxHeight: .infinity)
             case .failed(let message):
                 failed(message)
-            case .done(let outcome):
-                ExerciseRecap(exercise: exercise, outcome: outcome, hintsUsed: hintsUsed,
-                              accuracy: ExerciseRules.accuracyPercent(firstTry: firstTryCorrect,
-                                                                       total: exercise.items.count))
+            case .done(let outcome, let result):
+                ExerciseRecap(exercise: exercise, outcome: outcome, result: result)
+            case .review(let result):
+                ExerciseRecap(exercise: exercise, outcome: nil, result: result)
             }
         }
         .background(Color.canvas)
@@ -84,7 +99,8 @@ struct ExerciseView: View {
             HowToPlaySheet(intro: howTo.intro, steps: howTo.steps)
         }
         // First time each exercise type is opened; replays go straight in.
-        .howToPlayOnFirstVisit(exercise.type) { showHowTo = true }
+        // Not over the results of an exercise that's already done.
+        .howToPlayOnFirstVisit(exercise.type, skip: !isPlaying) { showHowTo = true }
         .celebrations(celebrations) {
             if isPlaying { finishRequest += 1 }
         }
@@ -92,6 +108,9 @@ struct ExerciseView: View {
 
     /// Turns each answer into a celebration. Wrong resets the streak; a hint
     /// is neutral. The final answer (right or hinted) is the finish.
+    /// Definition Match has no mid-game pop-ups: just the chime, and the
+    /// matched pair turning green at the top (plan.md, "Definition Match
+    /// feedback").
     private func answered(_ answer: ExerciseAnswer, isFinal: Bool) {
         switch answer {
         case .wrong:
@@ -105,6 +124,8 @@ struct ExerciseView: View {
         }
         if isFinal {
             celebrations.finish(perfect: flawless)
+        } else if answer == .right && isMatch {
+            CelebrationSounds.play(.correct)
         } else if answer == .right {
             celebrations.correct()
         }
@@ -127,7 +148,9 @@ struct ExerciseView: View {
         switch exercise.type {
         case "fillBlank":
             FillBlankItemView(item: exercise.items[index], number: index + 1, total: screens,
-                              isLast: isLastScreen, hintRequest: hintRequest, finishRequest: finishRequest,
+                              isLast: isLastScreen,
+                              englishStaysOpen: ExerciseRules.englishStaysOpen(difficulty: exercise.difficulty),
+                              hintRequest: hintRequest, finishRequest: finishRequest,
                               onAnswer: answered, onDone: advance)
                 .id(index)              // fresh state for each item
         case "sentenceBuilder":
@@ -165,13 +188,15 @@ struct ExerciseView: View {
         phase = .saving
         let minutes = ExerciseRules.minutes(from: startedAt, to: Date())
         let words = ExerciseRules.wordAnswers(wordIds: wordIds, results: results)
+        let result = ExerciseRules.result(items: exercise.items, firstTries: results, hintsUsed: hintsUsed)
         Task {
             do {
-                let outcome = try await appState.record(.exercise(id: id), minutes: minutes, words: words)
+                let outcome = try await appState.record(.exercise(id: id, result: result),
+                                                        minutes: minutes, words: words)
                 // The celebration already played on the final answer; the
                 // recap shows the XP.
                 Haptics.success()
-                phase = .done(outcome)
+                phase = .done(outcome, result)
             } catch {
                 Haptics.error()
                 phase = .failed("Couldn't save: \(error.localizedDescription)")
@@ -197,7 +222,7 @@ struct ExerciseView: View {
         return switch type {
         case "fillBlank":
             ("Pick the missing word to complete each sentence.",
-             [.init(text: "Read the sentence and its English meaning.", icon: "text.alignleft"),
+             [.init(text: "Read the sentence. Tap to see the English if you need it.", icon: "text.alignleft"),
               .init(text: "Tap the \(language) word that fills the blank.", icon: "hand.tap"),
               .init(text: "Stuck? Use \"?\" to see the answer (free).", icon: "questionmark.circle"),
               .init(text: "Fill every blank to finish!", icon: "trophy")])
@@ -210,7 +235,7 @@ struct ExerciseView: View {
         default:
             ("Match each \(language) word with its English meaning.",
              [.init(text: "Tap a \(language) word, then its meaning.", icon: "hand.tap"),
-              .init(text: "Matched pairs fade out.", icon: "checkmark.circle"),
+              .init(text: "Matched pairs move to the top.", icon: "checkmark.circle"),
               .init(text: "Stuck? Use \"?\" to match the next pair (free).", icon: "questionmark.circle"),
               .init(text: "Match every pair to finish!", icon: "trophy")])
         }
@@ -219,17 +244,21 @@ struct ExerciseView: View {
 
 // MARK: - Recap
 
-/// The end-of-exercise summary. Sean's Session Review (porting-guide.md,
-/// GamesAndExercises.tsx lines 217–445) replaces this when it exists; keep
-/// passing it the same numbers.
+/// The end-of-exercise summary: stats, then every question with a ✓ (right
+/// first try) or ✗ (missed or hinted). Shown right after finishing
+/// (`outcome` set) and when a finished exercise is opened again (`outcome`
+/// nil). `result` is nil only for exercises finished before results were saved.
 struct ExerciseRecap: View {
     let exercise: Exercise
-    let outcome: ActivityOutcome
-    let hintsUsed: Int
-    let accuracy: Int
+    let outcome: ActivityOutcome?
+    let result: ExerciseResult?
 
     @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
+
+    private var accuracy: Int? {
+        result.map { ExerciseRules.accuracyPercent(firstTry: $0.firstTryCount, total: $0.items.count) }
+    }
 
     var body: some View {
         ScrollView {
@@ -238,23 +267,45 @@ struct ExerciseRecap: View {
                 VStack(spacing: 6) {
                     Text(accuracy == 100 ? appState.targetLanguage.perfect : appState.targetLanguage.wellDone)
                         .textStyle(.serifTitle).foregroundStyle(Color.ink)
+                    if outcome == nil {
+                        Text("You finished this one today. Here's how it went.")
+                            .textStyle(.body).foregroundStyle(Color.inkMuted)
+                            .multilineTextAlignment(.center)
+                    }
                 }
 
                 HStack(spacing: 10) {
-                    stat(value: "\(accuracy)%", label: "First try", color: .aqua)
-                    stat(value: "+\(outcome.xpAwarded)", label: "XP", color: .flame)
-                    stat(value: "\(hintsUsed)", label: hintsUsed == 1 ? "Hint" : "Hints", color: .connPurple)
+                    if let accuracy {
+                        stat(value: "\(accuracy)%", label: "First try", color: .aqua)
+                    }
+                    // Reopened: the first finish is the one that earned XP.
+                    stat(value: "+\(outcome?.xpAwarded ?? ProgressRules.exerciseXP)", label: "XP", color: .flame)
+                    if let hints = result?.hintsUsed {
+                        stat(value: "\(hints)", label: hints == 1 ? "Hint" : "Hints", color: .connPurple)
+                    }
                 }
 
-                GainLine(outcome: outcome, showXP: false)   // the XP box above already shows it
+                if let outcome {
+                    GainLine(outcome: outcome, showXP: false)   // the XP box above already shows it
 
-                if outcome.leveledUp {
-                    Label("You reached Level \(outcome.level.name)!", systemImage: "sparkles")
-                        .font(.jakarta(14, 800)).foregroundStyle(Color.flame)
-                } else if outcome.xpAwarded == 0 {
-                    Text("Already done today, so no extra XP. Your minutes still count.")
-                        .textStyle(.body).foregroundStyle(Color.inkMuted)
-                        .multilineTextAlignment(.center)
+                    if outcome.leveledUp {
+                        Label("You reached Level \(outcome.level.name)!", systemImage: "sparkles")
+                            .font(.jakarta(14, 800)).foregroundStyle(Color.flame)
+                    } else if outcome.xpAwarded == 0 {
+                        Text("Already done today, so no extra XP. Your minutes still count.")
+                            .textStyle(.body).foregroundStyle(Color.inkMuted)
+                            .multilineTextAlignment(.center)
+                    }
+                }
+
+                if let result, !result.items.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("YOUR ANSWERS").textStyle(.caption).foregroundStyle(Color.inkMuted)
+                        ForEach(result.items.indices, id: \.self) { index in
+                            ExerciseResultRow(type: exercise.type, item: result.items[index])
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
                 Button("Back to Today") { dismiss() }
@@ -276,5 +327,54 @@ struct ExerciseRecap: View {
         .background(Color.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.hairline))
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// One question on the recap, with the right answer:
+/// - Fill in the Blank: the sentence with the answer in orange, English under it
+/// - Sentence Builder: the English prompt, then the sentence to build
+/// - Definition Match: word — meaning
+private struct ExerciseResultRow: View {
+    let type: String
+    let item: ExerciseItemResult
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: item.firstTry ? "checkmark.circle.fill" : "xmark.circle.fill")
+                .font(.system(size: 20))
+                .foregroundStyle(item.firstTry ? Color.success : Color.coral)
+                .accessibilityLabel(item.firstTry ? "Right first try" : "Missed or hinted")
+
+            VStack(alignment: .leading, spacing: 4) {
+                switch type {
+                case "fillBlank":
+                    filledSentence.font(.jakarta(15, 700)).foregroundStyle(Color.ink)
+                    if let english = item.promptEn {
+                        Text(english).font(.jakarta(13, 500)).foregroundStyle(Color.ink.opacity(0.6))
+                    }
+                case "sentenceBuilder":
+                    Text("“\(item.prompt)”").font(.jakarta(13, 500)).foregroundStyle(Color.ink.opacity(0.6))
+                    Text(item.answer).font(.jakarta(15, 700)).foregroundStyle(Color.ink)
+                default:
+                    Text("\(Text(item.prompt).foregroundStyle(Color.flame))  —  \(item.answer)")
+                        .font(.jakarta(15, 700)).foregroundStyle(Color.ink)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            AudioButton(text: type == "fillBlank"
+                        ? ExerciseRules.filledSentence(ExerciseItem(prompt: item.prompt, answer: item.answer))
+                        : type == "sentenceBuilder" ? item.answer : item.prompt)
+        }
+        .padding(14)
+        .background(Color.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.hairline))
+    }
+
+    /// "Yo bebo café." with the answer in orange where the blank was.
+    private var filledSentence: Text {
+        guard let parts = ExerciseRules.blankParts(item.prompt) else { return Text(item.prompt) }
+        return Text("\(parts.before)\(Text(item.answer).foregroundStyle(Color.flame))\(parts.after)")
     }
 }
