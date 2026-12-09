@@ -182,7 +182,7 @@ nonisolated enum ProgressTabRules {
     }
 
     /// Words shown on one Word Log page.
-    static let wordsPerPage = 25
+    static let wordsPerPage = 10
 
     /// How many pages `count` words need (always at least 1, so an empty list still has a page 0).
     static func pageCount(_ count: Int, perPage: Int = wordsPerPage) -> Int {

@@ -2,7 +2,7 @@
 //  ProgressTabView.swift
 //  FluentIsh
 //
-//  Progress tab: Player Stats, This Week (XP chart) and Word Log.
+//  Progress tab: Player Stats, Daily XP (weekly chart) and Word Log.
 //  Ported from design/ai-studio/src/pages/Page01Progress.tsx (whole file);
 //  design: docs/design_screenshots/progress-1.png, progress-2.png.
 //  (Named ProgressTabView so it doesn't clash with SwiftUI's ProgressView.)
@@ -26,7 +26,6 @@ struct ProgressTabView: View {
     @Environment(AppState.self) private var appState
     @State private var model = ProgressModel()
 
-    @State private var showRules = false
     @State private var showLevel = false
     @State private var celebration: String?
     @State private var weekPage = ProgressTabRules.chartWeeks - 1   // this week
@@ -37,10 +36,7 @@ struct ProgressTabView: View {
 
     var body: some View {
         TabPage(title: "Progress", spacing: 24) {
-            HStack(spacing: 12) {
-                PillButton(title: "Rules") { showRules = true }
-                AppStreakIndicator { celebrateStreak() }
-            }
+            AppStreakIndicator { celebrateStreak() }
         } content: {
             if let error = appState.errorMessage {
                 Text(error).textStyle(.body).foregroundStyle(Color.coral)
@@ -52,7 +48,6 @@ struct ProgressTabView: View {
         // A new search or chip starts again from the first page.
         .onChange(of: search) { wordPage = 0 }
         .onChange(of: category) { wordPage = 0 }
-        .sheet(isPresented: $showRules) { ProgressRulesSheet() }
         .sheet(isPresented: $showLevel) {
             LevelProgressSheet(flag: appState.targetLanguage.flag, level: appState.level)
         }
@@ -161,7 +156,7 @@ struct ProgressTabView: View {
         let page = min(max(0, weekPage), weeks.count - 1)
         let week = weeks[page]
         return VStack(alignment: .leading, spacing: 12) {
-            Text("This Week").textStyle(.h2).foregroundStyle(Color.ink)
+            Text("Daily XP").textStyle(.h2).foregroundStyle(Color.ink)
 
             SectionCard {
                 switch model.phase {
@@ -193,26 +188,9 @@ struct ProgressTabView: View {
                     .tabViewStyle(.page(indexDisplayMode: .never))
                     .frame(height: 170)
                     .onChange(of: weekPage) { selectedWeekday = nil }
-
-                    Text(dayDetail(week))
-                        .font(.jakarta(12, 600))
-                        .foregroundStyle(Color.inkMuted)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.top, 8)
-                        .overlay(alignment: .top) { Rectangle().fill(Color.hairline).frame(height: 1) }
                 }
             }
         }
-    }
-
-    /// "Tue · 45 XP · Vocab lesson · 1 game". Today by default on this week;
-    /// "Tap a day" on older weeks until a bar is tapped.
-    private func dayDetail(_ week: WeekChart) -> String {
-        let bar = week.bars.first { $0.weekday == selectedWeekday } ?? week.bars.first(where: \.isToday)
-        guard let bar else { return "Swipe for other weeks · tap a day for details" }
-        if bar.isFuture { return "\(bar.weekday) · not yet" }
-        let name = bar.isToday ? "Today" : bar.weekday
-        return "\(name) · \(bar.xp) XP · \(ProgressTabRules.activitySummary(bar.log))"
     }
 
     private func weekArrow(_ icon: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
@@ -410,19 +388,20 @@ private struct WeekLine: View {
                 PointMark(x: .value("Day", bar.weekday), y: .value("XP", bar.xp))
                     .symbolSize(bar.isToday || bar.weekday == selectedWeekday ? 90 : 45)
                     .foregroundStyle(color(bar))
-                    .annotation(position: .top, spacing: 4) {
-                        if bar.xp > 0 {
-                            Text("\(bar.xp)")
-                                .font(.jakarta(9, 700))
-                                .foregroundStyle(Color.ink.opacity(0.6))
-                        }
-                    }
             }
         }
         // All seven days on the axis, even though the line only covers the past ones.
         .chartXScale(domain: week.bars.map(\.weekday))
         .chartYScale(domain: 0...Double(ProgressTabRules.chartMaxXP(week)) * 1.15)
-        .chartYAxis(.hidden)
+        // A few gridlines with their XP numbers, so a dot's height is easy to read.
+        .chartYAxis {
+            AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { _ in
+                AxisGridLine().foregroundStyle(Color.hairline)
+                AxisValueLabel()
+                    .font(.jakarta(10, 600))
+                    .foregroundStyle(Color.inkMuted)
+            }
+        }
         .chartXAxis {
             AxisMarks { value in
                 AxisValueLabel {
@@ -651,49 +630,5 @@ private struct EmptyWordLog: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 20)
-    }
-}
-
-// MARK: - Rules sheet
-
-/// The "Rules" pill: the whole system in three lines (simplified Dec 4).
-struct ProgressRulesSheet: View {
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                HStack {
-                    Text("How progress works").font(.fraunces(21, 700)).foregroundStyle(Color.ink)
-                    Spacer()
-                    CloseButton { dismiss() }
-                }
-
-                VStack(alignment: .leading, spacing: 14) {
-                    rule("🔥", "Play every day to keep your streak.")
-                    rule("📚", "Get a word right 3 times to know it. Words you know raise your level.")
-                    rule("⭐", "Every activity earns XP for this week's leaderboard.")
-                }
-
-                Button("Got it") { dismiss() }
-                    .buttonStyle(.tactile(.secondary, fullWidth: true))
-            }
-            .padding(24)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
-        .presentationBackground(Color.modal)
-        .presentationCornerRadius(28)
-    }
-
-    private func rule(_ icon: String, _ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(icon).font(.system(size: 18))
-            Text(text)
-                .font(.jakarta(15, 600))
-                .foregroundStyle(Color.ink.opacity(0.85))
-                .fixedSize(horizontal: false, vertical: true)
-        }
     }
 }

@@ -27,51 +27,66 @@ struct TodayCard<Content: View>: View {
     }
 }
 
-/// The compact Play / Continue / Solved button on each game card.
+/// The compact Play / Continue / Review button on each game card.
 struct PlayPill: View {
     enum Kind { case play, resume, solved, done }
 
     let kind: Kind
     var style: Style = .indigo
+    /// Orange instead of dark blue. Today turns it on for the games once the
+    /// Daily Vocab lesson is done, to say "now play these". A finished game
+    /// stays out of it: it's a light "Solved" pill that still opens the game.
+    var highlighted = false
 
     /// `.soft` is the dark blue pill with light text on the game cards.
     enum Style { case indigo, orange, soft }
 
     var body: some View {
         HStack(spacing: 6) {
-            Image(systemName: icon)
-                .font(.system(size: 11, weight: .black))
-                .foregroundStyle(kind == .solved ? Color.success : textColor)
+            if let icon {
+                Image(systemName: icon)
+                    .font(.system(size: 11, weight: .black))
+                    .foregroundStyle(textColor)
+            }
             Text(title).textStyle(style == .soft ? .h3 : .bodyMedium)
         }
         .foregroundStyle(textColor)
         .padding(.horizontal, style == .soft ? 14 : 12)
         .frame(height: style == .soft ? 36 : 30)
         .background(fill, in: RoundedRectangle(cornerRadius: style == .soft ? 12 : 9, style: .continuous))
+        .animation(.easeInOut(duration: 0.8), value: highlighted)
     }
 
-    private var textColor: Color { style == .soft ? .offWhite : .white }
+    /// Dark blue text on the light "Solved" pill, light text on the rest.
+    private var textColor: Color {
+        if isFinished { return Color.ink }
+        return style == .soft ? .offWhite : .white
+    }
 
     private var title: String {
         switch kind {
         case .play: style == .orange ? "Start" : "Play"
         case .resume: "Continue"
-        case .solved: "Solved"
-        case .done: "Review"
+        case .solved, .done: "Solved"
         }
     }
 
-    private var icon: String {
+    /// A finished game shows plain "Solved" text, no check mark.
+    private var icon: String? {
         switch kind {
         case .play, .resume: "play.fill"
-        case .solved, .done: "checkmark"
+        case .solved, .done: nil
         }
     }
 
+    private var isFinished: Bool { kind == .solved || kind == .done }
+
     private var fill: Color {
+        if isFinished { return Color.segmentTrack }
+        if highlighted { return Color.flame }
         switch style {
-        case .orange: .flame
-        case .soft, .indigo: Color(light: 0x1F1B4D, dark: 0x151238)
+        case .orange: return Color.flame
+        case .soft, .indigo: return Color(light: 0x1F1B4D, dark: 0x151238)
         }
     }
 }
@@ -93,10 +108,11 @@ struct GamePlayLink: View {
     let title: String
     let kind: PlayPill.Kind
     let route: TodayRoute?
+    var highlighted = false
 
     var body: some View {
         if let route {
-            NavigationLink(value: route) { PlayPill(kind: kind, style: .soft) }
+            NavigationLink(value: route) { PlayPill(kind: kind, style: .soft, highlighted: highlighted) }
                 .buttonStyle(.plain)
                 .accessibilityLabel("\(kindLabel) \(title)")
         } else {
@@ -120,12 +136,13 @@ struct GamePlayLink: View {
     }
 }
 
-/// A half-width game tile: title on top, the preview, Play at the
-/// bottom right. Two sit side by side on Today.
+/// A half-width game tile: title on top, the preview, Play centred at the
+/// bottom. Two sit side by side on Today.
 struct GameCard<Preview: View>: View {
     let title: String
     let kind: PlayPill.Kind
     let route: TodayRoute?
+    var highlighted = false
     @ViewBuilder var preview: Preview
 
     var body: some View {
@@ -139,7 +156,8 @@ struct GameCard<Preview: View>: View {
             Spacer(minLength: 0)
             HStack {
                 Spacer(minLength: 0)
-                GamePlayLink(title: title, kind: kind, route: route)
+                GamePlayLink(title: title, kind: kind, route: route, highlighted: highlighted)
+                Spacer(minLength: 0)
             }
         }
     }
@@ -150,6 +168,7 @@ struct WideGameCard<Preview: View>: View {
     let title: String
     let kind: PlayPill.Kind
     let route: TodayRoute?
+    var highlighted = false
     @ViewBuilder var preview: Preview
 
     var body: some View {
@@ -162,7 +181,7 @@ struct WideGameCard<Preview: View>: View {
                     .minimumScaleFactor(0.75)
                     .foregroundStyle(Color.ink)
                 Spacer(minLength: 0)
-                GamePlayLink(title: title, kind: kind, route: route)
+                GamePlayLink(title: title, kind: kind, route: route, highlighted: highlighted)
             }
         }
     }

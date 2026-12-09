@@ -4,7 +4,7 @@
 //
 //  Today tab: greeting row, Daily Vocab card (word preview + Start button),
 //  Today's Games (Connections and Mini Crossword side by side, Word Cookies
-//  below) with live previews, "Want more practice?" exercises. Content comes from
+//  below) with live previews, "Exercises" (extra practice). Content comes from
 //  TodayModel; progress (solved games, lesson done, 0/3) comes live from
 //  `appState.todayLog`, so finishing a game updates this screen by itself.
 //
@@ -98,11 +98,6 @@ struct TodayView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Spacer(minLength: 8)
-                if vocabDone {
-                    Text("✓ Done")
-                        .textStyle(.h3)
-                        .foregroundStyle(Color.flame)
-                }
             }
             Text(model.lesson?.title ?? "Today")
                 .textStyle(.h3)
@@ -111,17 +106,21 @@ struct TodayView: View {
             VocabWordPreview(deck: model.deck)
             NavigationLink(value: TodayRoute.vocab) {
                 HStack(spacing: 10) {
-                    Image(systemName: vocabDone ? "checkmark" : "play.fill")
-                        .font(.system(size: 13, weight: .black))
+                    if !vocabDone {
+                        Image(systemName: "play.fill")
+                            .font(.system(size: 13, weight: .black))
+                    }
                     Text(vocabDone ? "Review" : "Start Daily Vocab")
                         .textStyle(.h3)
                 }
-                // Once the lesson is done the orange fades to the soft beige
-                // (and its glow away), so the finished card steps back.
-                .foregroundStyle(vocabDone ? Color.ink : Color.white)
+                // Once the lesson is done the orange fades to the same dark
+                // blue the game buttons had (they turn orange instead), and
+                // the glow goes away. It stays a solid button: you can still
+                // open the lesson to review.
+                .foregroundStyle(Color.white)
                 .frame(maxWidth: .infinity)
                 .frame(height: 50)
-                .background(vocabDone ? Color.segmentTrack : Color.flame,
+                .background(vocabDone ? Color(light: 0x1F1B4D, dark: 0x151238) : Color.flame,
                             in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .shadow(color: Color.flame.opacity(vocabDone ? 0 : 0.35), radius: 10, y: 5)
                 .animation(.easeInOut(duration: 0.8), value: vocabDone)
@@ -154,19 +153,19 @@ struct TodayView: View {
                 // card is left out for a day seeded before Word Cookies existed.
                 HStack(alignment: .top, spacing: 12) {
                     GameCard(title: "Connections", kind: .init(games["connections"]),
-                             route: .connections) {
+                             route: .connections, highlighted: vocabDone) {
                         ConnectionsPreview(groups: puzzle.connections.groups,
                                            solvedGroups: games["connections"]?.solvedGroups ?? [])
                     }
                     GameCard(title: "Mini Crossword", kind: .init(games["crossword"]),
-                             route: .crossword) {
+                             route: .crossword, highlighted: vocabDone) {
                         CrosswordPreview(solution: puzzle.crossword.solution,
                                          completed: games["crossword"]?.status == .completed, cell: 16)
                     }
                 }
                 if let wordCookies = puzzle.wordCookies {
                     WideGameCard(title: "Word Cookies", kind: .init(games["wordCookies"]),
-                                 route: .wordCookies) {
+                                 route: .wordCookies, highlighted: vocabDone) {
                         WordCookiesPreview(puzzle: wordCookies, saved: games["wordCookies"], side: 72)
                             .fixedSize()
                     }
@@ -183,14 +182,14 @@ struct TodayView: View {
         ("definitionMatch", "Definition Match"),
     ]
 
-    /// "Want more practice?": one tinted card holding the difficulty picker and
+    /// "Exercises": one tinted card holding the difficulty picker and
     /// the three exercise rows.
     private var exercisesSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center) {
                 // The title wraps to two lines, as in the mockup; the picker
                 // always keeps its full width.
-                Text("Want more practice?").textStyle(.serifTitle).foregroundStyle(Color.ink)
+                Text("Exercises").textStyle(.serifTitle).foregroundStyle(Color.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 DifficultyPicker(selection: $difficulty)
