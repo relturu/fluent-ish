@@ -20,7 +20,7 @@ const GAME_RESULT = {
   personalGroup: { optional: true, category: "string", words: "string[]", difficulty: "int" },
   foundWords: "string[]?", revealedLetters: "string[]?",
 };
-const CLUE = { number: "int", row: "int", col: "int", clue: "string", answer: "string" };
+const CLUE = { number: "int", row: "int", col: "int", clue: "string", clue_en: "string?", answer: "string" };
 
 const SCHEMAS = {
   users: {
