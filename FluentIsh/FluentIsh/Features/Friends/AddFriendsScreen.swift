@@ -84,7 +84,7 @@ struct AddFriendButton: View {
         Button(action: action) {
             Image(systemName: "person.badge.plus")
                 .font(.system(size: 16, weight: .bold))
-                .foregroundStyle(Color.flame)
+                .foregroundStyle(Color.flameText)
                 .frame(width: 44, height: 44)
                 .background(Color.flame.opacity(0.1), in: Circle())
         }
@@ -112,7 +112,7 @@ struct AddFriendSheet: View {
                 Spacer()
                 Button("Done") { dismiss() }
                     .font(.jakarta(14, 700))
-                    .foregroundStyle(Color.flame)
+                    .foregroundStyle(Color.flameText)
                     .frame(minHeight: 44)
             }
 
@@ -121,7 +121,7 @@ struct AddFriendSheet: View {
             if let message = model.errorMessage {
                 Text(message)
                     .font(.jakarta(12, 600))
-                    .foregroundStyle(Color.coral)
+                    .foregroundStyle(Color.coralText)
             }
 
             ScrollView { resultsContent }
@@ -174,7 +174,7 @@ struct AddFriendSheet: View {
             hint(icon: "at", title: "Find your people",
                  detail: "Type a friend's username to send them a request.")
         case .searching:
-            ProgressView().tint(Color.flame)
+            ProgressView().tint(Color.flameText)
                 .frame(maxWidth: .infinity, minHeight: 140)
         case .failed(let message):
             hint(icon: "exclamationmark.triangle", title: "Something went wrong", detail: message)
@@ -203,7 +203,7 @@ struct AddFriendSheet: View {
         VStack(spacing: 8) {
             Image(systemName: icon)
                 .font(.system(size: 28, weight: .semibold))
-                .foregroundStyle(Color.flame)
+                .foregroundStyle(Color.flameText)
             Text(title).font(.jakarta(16, 800)).foregroundStyle(Color.ink)
             Text(detail)
                 .font(.jakarta(13, 500))
@@ -246,7 +246,7 @@ private struct UserResultRow: View {
                 .font(.jakarta(13, 800))
                 .foregroundStyle(Color.white)
                 .frame(width: 42, height: 42)
-                .background(Color.connPurple, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(Color.connPurpleFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(user.displayName)
@@ -265,7 +265,7 @@ private struct UserResultRow: View {
                 Button(action: onAdd) { Label("Add", systemImage: "plus") }
                     .buttonStyle(.tactile(.primary, size: .small))
             case .sending:
-                ProgressView().tint(Color.flame).frame(width: 64)
+                ProgressView().tint(Color.flameText).frame(width: 64)
             case .requested:
                 Label("Requested", systemImage: "checkmark")
                     .font(.jakarta(12, 700))

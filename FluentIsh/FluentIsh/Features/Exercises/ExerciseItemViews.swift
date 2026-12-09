@@ -55,7 +55,7 @@ struct FillBlankItemView: View {
         } content: {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text("\(number) / \(total)").textStyle(.caption).foregroundStyle(Color.flame)
+                    Text("\(number) / \(total)").textStyle(.caption).foregroundStyle(Color.flameText)
                     Spacer()
                     AudioButton(text: ExerciseRules.filledSentence(item))
                 }
@@ -149,8 +149,8 @@ struct FillBlankItemView: View {
     /// "Yo ______ café." with the blank (or the right answer) in orange.
     private var sentence: Text {
         let fill = Text(solved ? item.answer : "______")
-            .foregroundStyle(Color.flame)
-            .underline(color: .flame)
+            .foregroundStyle(Color.flameText)
+            .underline(color: .flameText)
         guard let parts = ExerciseRules.blankParts(item.prompt) else { return Text(item.prompt) }
         return Text("\(parts.before)\(fill)\(parts.after)")
     }
@@ -191,8 +191,8 @@ struct OptionRow: View {
                 Text(text).font(.jakarta(15, 700))
                 Spacer()
                 switch state {
-                case .correct: Image(systemName: "checkmark").foregroundStyle(Color.success)
-                case .wrong: Image(systemName: "xmark").foregroundStyle(Color.coral)
+                case .correct: Image(systemName: "checkmark").foregroundStyle(Color.successText)
+                case .wrong: Image(systemName: "xmark").foregroundStyle(Color.coralText)
                 default: EmptyView()
                 }
             }
@@ -253,7 +253,7 @@ struct SentenceBuilderItemView: View {
         } content: {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text("Translate · \(number) / \(total)").textStyle(.caption).foregroundStyle(Color.flame)
+                    Text("Translate · \(number) / \(total)").textStyle(.caption).foregroundStyle(Color.flameText)
                     Spacer()
                     AudioButton(text: item.answer)
                 }
@@ -267,7 +267,7 @@ struct SentenceBuilderItemView: View {
             FlowLayout(spacing: 8) {
                 if picked.isEmpty {
                     Text("Tap words below in order…")
-                        .font(.jakarta(13, 700)).foregroundStyle(Color.ink.opacity(0.4))
+                        .font(.jakarta(13, 700)).foregroundStyle(Color.inkMuted)
                 }
                 ForEach(picked, id: \.self) { index in
                     // The Button is only for the look (and VoiceOver); touches
@@ -594,7 +594,7 @@ private struct MatchTile: View {
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
                 .padding(.horizontal, 12)
-                .background(selected ? (isTargetLanguage ? Color.flame : Color.ink) : Color.card,
+                .background(selected ? (isTargetLanguage ? Color.flameFill : Color.ink) : Color.card,
                             in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.hairline))
                 .contentShape(Rectangle())

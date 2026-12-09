@@ -84,7 +84,7 @@ struct StreakIndicator: View {
                     .font(.jakarta(15, 800))
                     .monospacedDigit()
             }
-            .foregroundStyle(Color.flame)
+            .foregroundStyle(Color.flameText)
             .padding(.vertical, 6)
             .contentShape(Rectangle())
         }
@@ -111,7 +111,7 @@ struct LevelPill: View {
                 Text(flag).font(.system(size: 14))
                 Text("Lv \(level)").font(.jakarta(15, 800))
             }
-            .foregroundStyle(Color.connPurple)
+            .foregroundStyle(Color.purpleText)
             .padding(.vertical, 6)
             .contentShape(Rectangle())
         }
@@ -129,11 +129,11 @@ struct PillButton: View {
         Button(action: action) {
             Text(title)
                 .font(.jakarta(13, 700))
-                .foregroundStyle(Color.connPurple)
+                .foregroundStyle(Color.purpleText)
                 .lineLimit(1)
                 .fixedSize()   // never wrap ("Rule / s") when the top bar is tight
                 .padding(.horizontal, 12).padding(.vertical, 6)
-                .background(Color.connPurple.opacity(0.12), in: Capsule())
+                .background(Color.connPurple.opacity(0.08), in: Capsule())
                 .overlay(Capsule().strokeBorder(Color.connPurple.opacity(0.3)))
         }
         .buttonStyle(.plain)

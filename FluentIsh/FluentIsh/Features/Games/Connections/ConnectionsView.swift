@@ -142,7 +142,7 @@ struct ConnectionsView: View {
                     if let saveError {
                         Text(saveError)
                             .font(.jakarta(12, 500))
-                            .foregroundStyle(Color.coral)
+                            .foregroundStyle(Color.coralText)
                     }
                 }
                 .padding(.horizontal, 18)
@@ -195,7 +195,7 @@ struct ConnectionsView: View {
                     .font(.system(size: 13, weight: .heavy))
                     .foregroundStyle(Color.white)
                     .frame(width: 28, height: 28)
-                    .background(Color.flame, in: Circle())
+                    .background(Color.flameFill, in: Circle())
                 Text("Hint · Connections")
                     .font(.jakarta(16, 700))
                     .foregroundStyle(Color.ink)
@@ -304,7 +304,7 @@ struct ConnectionsView: View {
                     } label: {
                         Image(systemName: "questionmark")
                             .font(.system(size: 14, weight: .heavy))
-                            .foregroundStyle(Color.flame)
+                            .foregroundStyle(Color.flameText)
                             .frame(width: 32, height: 32)
                             .background(
                                 Color.flame.opacity(0.15),
@@ -347,7 +347,7 @@ struct ConnectionsView: View {
                         Circle()
                             .fill(
                                 index < model.remainingMistakes
-                                ? Color.flame
+                                ? Color.flameFill
                                 : Color.hairline
                             )
                             .frame(width: 9, height: 9)
@@ -466,7 +466,7 @@ struct ConnectionsView: View {
                 }
                 .buttonStyle(
                     ChunkyButtonStyle(
-                        face: isSelected ? Color.connPurple : Color.card,
+                        face: isSelected ? Color.connPurpleFill : Color.card,
                         edge: isSelected ? purpleEdge : neutralEdge,
                         border: isSelected ? nil : Color.hairline
                     )
@@ -533,7 +533,7 @@ struct ConnectionsView: View {
             }
             .buttonStyle(
                 ChunkyButtonStyle(
-                    face: Color.connPurple,
+                    face: Color.connPurpleFill,
                     edge: purpleEdge,
                     cornerRadius: 16,
                     dimmed: !canSubmit
@@ -668,7 +668,7 @@ struct ConnectionsView: View {
 
                 Text("+\(xp) XP")
                     .font(.jakarta(16, 800))
-                    .foregroundStyle(Color.flame)
+                    .foregroundStyle(Color.flameText)
 
 //                if model.hintsUsed > 0 {
 //                    Text("Includes −\(ProgressRules.hintPenaltyXP * model.hintsUsed) XP for \(model.hintsUsed) hint\(model.hintsUsed == 1 ? "" : "s").")

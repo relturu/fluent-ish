@@ -157,7 +157,7 @@ struct VocabLessonView: View {
                 if mode == .cards, let currentWord {
                     Text(currentWord.isReview ? "Review" : "New")
                         .font(.jakarta(13, 800))
-                        .foregroundStyle(currentWord.isReview ? Color.aqua : Color.flame)
+                        .foregroundStyle(currentWord.isReview ? Color.aquaText : Color.flameText)
                 } else {
                     Text("\(reviewCount) review · \(words.count - reviewCount) new")
                         .font(.jakarta(12, 700))
@@ -167,7 +167,7 @@ struct VocabLessonView: View {
             HStack(spacing: 3) {
                 ForEach(Array(words.enumerated()), id: \.element.id) { wordIndex, word in
                     Capsule()
-                        .fill(mode == .list || wordIndex <= index ? Color.flame : Color.segmentTrack)
+                        .fill(mode == .list || wordIndex <= index ? Color.flameFill : Color.segmentTrack)
                         .frame(height: 7)
                 }
             }
@@ -243,7 +243,7 @@ struct VocabLessonView: View {
                 .frame(width: 34, height: 34)
                 .background {
                     if selected {
-                        RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.flame)
+                        RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.flameFill)
                     }
                 }
                 .contentShape(Rectangle())
@@ -399,14 +399,14 @@ private struct VocabFlipCard: View {
                     if showSymbol, let symbol {
                         Image(systemName: symbol)
                             .font(.system(size: 96, weight: .semibold))
-                            .foregroundStyle(Color.flame)
+                            .foregroundStyle(Color.flameText)
                             .transition(.scale(scale: 0.8).combined(with: .opacity))
                             .accessibilityHidden(true)
                     } else {
                         Text(word.term)
                             .font(.jakarta(34, 800))
                             .tracking(-0.8)
-                            .foregroundStyle(Color.flame)
+                            .foregroundStyle(Color.flameText)
                             .multilineTextAlignment(.center)
                             .minimumScaleFactor(0.6)
                             .transition(.opacity)
@@ -447,7 +447,7 @@ private struct VocabFlipCard: View {
         } label: {
             Image(systemName: showSymbol ? "textformat" : "photo")
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(Color.aqua)
+                .foregroundStyle(Color.aquaText)
                 .frame(width: 32, height: 32)
                 .background(Color.aqua.opacity(0.15),
                             in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -468,7 +468,7 @@ private struct VocabFlipCard: View {
                         HStack(spacing: 10) {
                             Text(word.term)
                                 .font(.jakarta(20, 800))
-                                .foregroundStyle(Color.flame)
+                                .foregroundStyle(Color.flameText)
                                 .fixedSize(horizontal: false, vertical: true)
                             Text(word.partOfSpeech.capitalized)
                                 .font(.jakarta(10, 800))
@@ -595,7 +595,7 @@ private struct VocabWordCard: View {
                     Text(word.term)
                         .font(.jakarta(27, 800))
                         .tracking(-0.7)
-                        .foregroundStyle(Color.flame)
+                        .foregroundStyle(Color.flameText)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 8) {
                         if let phonetic = word.phonetic {
@@ -605,7 +605,7 @@ private struct VocabWordCard: View {
                         } else {
                             Text("IPA transcription unavailable")
                                 .font(.jakarta(12, 600))
-                                .foregroundStyle(Color.coral)
+                                .foregroundStyle(Color.coralText)
                         }
                         Text(word.partOfSpeech.capitalized)
                             .font(.jakarta(10, 800))
@@ -777,7 +777,7 @@ private struct VocabLevelUpSheet: View {
         VStack(spacing: 16) {
             Image(systemName: "sparkles")
                 .font(.system(size: 34, weight: .bold))
-                .foregroundStyle(Color.connPurple)
+                .foregroundStyle(Color.purpleText)
             Text("Level Up!")
                 .font(.fraunces(24, 700))
                 .foregroundStyle(Color.ink)
