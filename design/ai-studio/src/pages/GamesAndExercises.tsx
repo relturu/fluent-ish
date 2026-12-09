@@ -27,7 +27,7 @@ import {
   useTheme,
 } from '../components/common/HiFiElements';
 import {
-  ChurroMascot,
+  TotoMascot,
   MascotEncouragementToast,
   getRandomEncouragingCheer,
 } from '../components/common/Mascot';
@@ -254,7 +254,7 @@ export function GamesAndExercises({
 
         <div className="px-4 py-6 space-y-6 flex-1 flex flex-col justify-between">
           <div className="space-y-5">
-            {/* Clean Result Card with Score Count-Up and Celebrating Churro */}
+            {/* Clean Result Card with Score Count-Up and Celebrating Toto */}
             <div
               className={`p-6 rounded-[26px] border text-center space-y-3 shadow-xs animate-scale-bounce transition-colors ${
                 darkMode
@@ -263,7 +263,7 @@ export function GamesAndExercises({
               }`}
             >
               <div className="flex justify-center -mt-2 mb-1">
-                <ChurroMascot
+                <TotoMascot
                   mood="celebrating"
                   size="md"
                   speech="¡Increíble jugada! ¡Estás que te sales! 🎉"

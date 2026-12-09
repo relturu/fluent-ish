@@ -8,7 +8,7 @@
 //  Three levels:
 //    1. correct: every right answer gets a short praise word
 //    2. combo:  every 3rd right answer in a row gets a stronger word
-//    3. finish:  the activity is done; confetti and dancing Churro
+//    3. finish:  the activity is done; confetti and dancing Toto
 //  A wrong answer resets the combo.
 //
 //  Praise is in the language being learned, with the English underneath.

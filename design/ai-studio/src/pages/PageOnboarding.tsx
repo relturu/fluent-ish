@@ -20,7 +20,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { ActiveViewId } from '../types';
-import { ChurroMascot } from '../components/common/Mascot';
+import { TotoMascot } from '../components/common/Mascot';
 import { playCelebrationSound, playSelectSound, useTheme } from '../components/common/HiFiElements';
 
 export interface OnboardingPreferences {
@@ -165,7 +165,7 @@ export function PageOnboarding({ onComplete }: PageOnboardingProps) {
             <div className="space-y-6 animate-fade-in text-center py-2 flex flex-col items-center">
               {/* Mascot Hero with Language-Neutral Greeting */}
               <div className="pt-2">
-                <ChurroMascot
+                <TotoMascot
                   mood="waving"
                   size="xl"
                   animate
@@ -231,7 +231,7 @@ export function PageOnboarding({ onComplete }: PageOnboardingProps) {
             <div className="space-y-4 animate-fade-in">
               {/* Mascot Dialogue Header */}
               <div className="flex items-center gap-3">
-                <ChurroMascot
+                <TotoMascot
                   mood="thinking"
                   size="md"
                   animate
@@ -304,7 +304,7 @@ export function PageOnboarding({ onComplete }: PageOnboardingProps) {
             <div className="space-y-4 animate-fade-in">
               {/* Mascot Dialogue Header */}
               <div className="flex items-center gap-3">
-                <ChurroMascot
+                <TotoMascot
                   mood="encouraging"
                   size="md"
                   animate
@@ -400,7 +400,7 @@ export function PageOnboarding({ onComplete }: PageOnboardingProps) {
             <div className="space-y-4 animate-fade-in">
               {/* Mascot Dialogue Header */}
               <div className="flex items-center gap-3">
-                <ChurroMascot
+                <TotoMascot
                   mood="encouraging"
                   size="md"
                   animate
@@ -525,7 +525,7 @@ export function PageOnboarding({ onComplete }: PageOnboardingProps) {
             <div className="space-y-4 animate-fade-in">
               {/* Mascot Dialogue Header */}
               <div className="flex items-center gap-3">
-                <ChurroMascot
+                <TotoMascot
                   mood="quest"
                   size="md"
                   animate
@@ -631,7 +631,7 @@ export function PageOnboarding({ onComplete }: PageOnboardingProps) {
             <div className="space-y-4 animate-fade-in">
               {/* Mascot Dialogue Header */}
               <div className="flex items-center gap-3">
-                <ChurroMascot
+                <TotoMascot
                   mood="proud"
                   size="md"
                   animate
@@ -718,7 +718,7 @@ export function PageOnboarding({ onComplete }: PageOnboardingProps) {
             <div className="space-y-5 animate-fade-in text-center py-2">
               {/* Grand Mascot Celebration */}
               <div className="flex flex-col items-center justify-center space-y-3">
-                <ChurroMascot
+                <TotoMascot
                   mood="celebrating"
                   size="xl"
                   animate

@@ -2,10 +2,10 @@
 //  SpeechBubble.swift
 //  FluentIsh
 //
-//  The bubble Churro talks in. Two looks from the design:
+//  The bubble Toto talks in. Two looks from the design:
 //    .dark  - indigo bubble with white text (Today greeting "¡Un cafecito y a jugar!")
 //    .light - card-coloured bubble with an orange outline (onboarding, toasts)
-//  The little pointer triangle sits on the edge facing Churro.
+//  The little pointer triangle sits on the edge facing Toto.
 //
 
 import SwiftUI

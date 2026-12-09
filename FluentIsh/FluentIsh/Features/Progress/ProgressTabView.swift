@@ -634,7 +634,7 @@ private struct StrengthLegend: View {
     }
 }
 
-/// Churro with a speech bubble, for an empty Word Log or a search with no hits.
+/// Toto with a speech bubble, for an empty Word Log or a search with no hits.
 private struct EmptyWordLog: View {
     let mood: MascotMood
     let speech: String

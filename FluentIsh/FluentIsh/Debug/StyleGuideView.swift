@@ -66,7 +66,7 @@ struct StyleGuideView: View {
                     }
                 }
 
-                section("Mascot · Churro el Ajolote", id: "mascot") {
+                section("Mascot · Toto el Ajolote", id: "mascot") {
                     mascotSection
                 }
             }

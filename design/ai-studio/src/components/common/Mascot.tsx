@@ -56,7 +56,7 @@ export function getRandomEncouragingCheer(): string {
  * Lumi wears a dapper teal bandana and believes that being "fluent-ish" with daily play
  * is better than boring perfection.
  */
-export function ChurroMascot({
+export function TotoMascot({
   mood = 'waving',
   size = 'md',
   speech,
@@ -88,9 +88,9 @@ export function ChurroMascot({
   // Determine dynamic animation classes based on mood and idle settings
   const getAnimationClasses = () => {
     if (isWiggling) return 'animate-bounce';
-    if (mood === 'celebrating') return 'animate-churro-dance';
-    if (mood === 'encouraging') return 'animate-churro-encourage';
-    if (idle) return 'animate-churro-breathe animate-churro-tilt';
+    if (mood === 'celebrating') return 'animate-toto-dance';
+    if (mood === 'encouraging') return 'animate-toto-encourage';
+    if (idle) return 'animate-toto-breathe animate-toto-tilt';
     return '';
   };
 
@@ -127,7 +127,7 @@ export function ChurroMascot({
         </div>
       )}
 
-      {/* Churro Vector Graphic with Idle Bobbing, Breathing & Tilting */}
+      {/* Toto Vector Graphic with Idle Bobbing, Breathing & Tilting */}
       <div
         onClick={handleClick}
         style={{ width: px, height: px }}
@@ -145,20 +145,20 @@ export function ChurroMascot({
           {/* DEFINITIONS: Gradients and Shadows */}
           <defs>
             {/* Body skin gradient: Warm Peach to Cream */}
-            <linearGradient id="churroBody" x1="50" y1="20" x2="50" y2="90" gradientUnits="userSpaceOnUse">
+            <linearGradient id="totoBody" x1="50" y1="20" x2="50" y2="90" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#FFEBD2" />
               <stop offset="100%" stopColor="#FFD6A5" />
             </linearGradient>
 
             {/* Belly highlight */}
-            <radialGradient id="churroBelly" cx="50" cy="74" r="16" gradientUnits="userSpaceOnUse">
+            <radialGradient id="totoBelly" cx="50" cy="74" r="16" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stopColor="#FFF8EC" />
               <stop offset="100%" stopColor="#FFEBD2" />
             </radialGradient>
           </defs>
 
           {/* 1. EXTERNAL GILLS (FEATHERED CREST with organic underwater flutter) */}
-          <g className={idle ? 'animate-churro-flutter' : ''}>
+          <g className={idle ? 'animate-toto-flutter' : ''}>
             {/* Left Gills */}
             {/* Top Gill Left (Flame Orange) */}
             <path
@@ -224,14 +224,14 @@ export function ChurroMascot({
           {/* Plump adorable body */}
           <path
             d="M 35 60 C 35 55 42 55 50 55 C 58 55 65 55 65 60 C 67 70 66 84 59 89 C 54 92 46 92 41 89 C 34 84 33 70 35 60 Z"
-            fill="url(#churroBody)"
+            fill="url(#totoBody)"
             stroke="#1F1B4D"
             strokeWidth="2.5"
             strokeLinejoin="round"
           />
 
           {/* Soft creamy belly */}
-          <ellipse cx="50" cy="74" rx="11" ry="12" fill="url(#churroBelly)" />
+          <ellipse cx="50" cy="74" rx="11" ry="12" fill="url(#totoBelly)" />
 
           {/* Tiny Feet */}
           <ellipse cx="40" cy="90" rx="4.5" ry="3" fill="#FFEBD2" stroke="#1F1B4D" strokeWidth="2" />
@@ -241,7 +241,7 @@ export function ChurroMascot({
           {/* Rounded friendly axolotl head */}
           <path
             d="M 50 22 C 34 22 28 32 28 45 C 28 58 35 64 50 64 C 65 64 72 58 72 45 C 72 32 66 22 50 22 Z"
-            fill="url(#churroBody)"
+            fill="url(#totoBody)"
             stroke="#1F1B4D"
             strokeWidth="2.5"
             strokeLinejoin="round"
@@ -283,7 +283,7 @@ export function ChurroMascot({
           ) : mood === 'encouraging' ? (
             <>
               {/* Gentle empathetic eyes with slight tilt */}
-              <g className="animate-churro-blink">
+              <g className="animate-toto-blink">
                 <circle cx="41" cy="42" r="4" fill="#1F1B4D" />
                 <circle cx="39.5" cy="40.5" r="1.5" fill="white" />
                 <circle cx="59" cy="41.5" r="4" fill="#1F1B4D" />
@@ -322,7 +322,7 @@ export function ChurroMascot({
           ) : mood === 'quest' ? (
             <>
               {/* Curious explorer big sparkle eyes with natural blinks */}
-              <g className="animate-churro-blink">
+              <g className="animate-toto-blink">
                 <circle cx="41" cy="41" r="4.5" fill="#1F1B4D" />
                 <circle cx="39.5" cy="39.5" r="1.8" fill="white" />
                 <circle cx="43" cy="43" r="0.9" fill="white" />
@@ -338,7 +338,7 @@ export function ChurroMascot({
           ) : (
             <>
               {/* Default Waving / Friendly big bright eyes with natural idle blinks */}
-              <g className="animate-churro-blink">
+              <g className="animate-toto-blink">
                 <circle cx="41" cy="42" r="4" fill="#1F1B4D" />
                 <circle cx="39.5" cy="40.5" r="1.5" fill="white" />
                 <circle cx="42.5" cy="43.5" r="0.7" fill="white" />
@@ -470,13 +470,13 @@ export function ChurroMascot({
   );
 }
 
-export const LumiMascot = ChurroMascot;
+export const LumiMascot = TotoMascot;
 
 /**
- * ChurroPin — Miniature mascot token used on the 28-Day Quest Path
+ * TotoPin — Miniature mascot token used on the 28-Day Quest Path
  * to mark the current active day node with high game personality.
  */
-export function ChurroPin({
+export function TotoPin({
   label = 'Today',
   active = true,
 }: {
@@ -491,16 +491,16 @@ export function ChurroPin({
         <div className="absolute left-1/2 -bottom-1 -translate-x-1/2 w-1.5 h-1.5 bg-[#FF6B2C] rotate-45" />
       </div>
 
-      {/* Mini Churro Head Avatar */}
+      {/* Mini Toto Head Avatar */}
       <div
         className={`w-7 h-7 rounded-full flex items-center justify-center p-0.5 border-2 shadow-xs transition-transform ${
           active
             ? 'bg-[#FFEBD2] border-[#FF6B2C] ring-2 ring-[#FF6B2C]/40 animate-pulse'
             : 'bg-[#FFEBD2] border-neutral-300'
         }`}
-        title="Churro está aquí · Día 28"
+        title="Toto está aquí · Día 28"
       >
-        <ChurroMascot mood="waving" size="xs" animate={false} idle={false} />
+        <TotoMascot mood="waving" size="xs" animate={false} idle={false} />
       </div>
     </div>
   );
@@ -522,10 +522,10 @@ export function MascotEncouragementToast({
   return (
     <div
       onClick={onClose}
-      className="fixed bottom-20 left-1/2 -translate-x-1/2 z-[8000] px-4 w-full max-w-sm pointer-events-auto cursor-pointer animate-churro-entrance"
+      className="fixed bottom-20 left-1/2 -translate-x-1/2 z-[8000] px-4 w-full max-w-sm pointer-events-auto cursor-pointer animate-toto-entrance"
     >
       <div className="bg-white dark:bg-[#221E52] border-2 border-[#FF6B2C]/40 text-[#1F1B4D] dark:text-[#FFF8EC] shadow-lg rounded-2xl p-3 flex items-center gap-3 backdrop-blur-md">
-        <ChurroMascot mood="encouraging" size="sm" animate={false} idle={false} />
+        <TotoMascot mood="encouraging" size="sm" animate={false} idle={false} />
         <div className="flex-1 min-w-0">
           <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#FF6B2C] block">
             Lumi cheers you on

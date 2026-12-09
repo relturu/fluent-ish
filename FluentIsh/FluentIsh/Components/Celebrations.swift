@@ -10,7 +10,7 @@
 //      …
 //      celebrations.correct()              // a word, a group, a pair…
 //      celebrations.wrong()                // resets the combo, soft "bloop"
-//      celebrations.finish(perfect: true)  // confetti + dancing Churro
+//      celebrations.finish(perfect: true)  // confetti + dancing Toto
 //      …
 //      .celebrations(celebrations)
 //
@@ -385,13 +385,13 @@ enum CelebrationSounds {
     }
 }
 
-// MARK: - Churro peek (preview only)
+// MARK: - Toto peek (preview only)
 
-/// Churro pops up from the bottom corner with the praise, then ducks down.
+/// Toto pops up from the bottom corner with the praise, then ducks down.
 /// **Not used in any game yet:** it's here to try in the preview first.
-struct ChurroPeek: View {
+struct TotoPeek: View {
     let praise: Praise
-    /// Bump this to make Churro peek.
+    /// Bump this to make Toto peek.
     let trigger: Int
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -454,8 +454,8 @@ private struct CelebrationsDemo: View {
     .background(Color.canvas)
 }
 
-/// Churro peek, to decide whether it goes into the games. Tap "Peek".
-private struct ChurroPeekDemo: View {
+/// Toto peek, to decide whether it goes into the games. Tap "Peek".
+private struct TotoPeekDemo: View {
     @State private var peeks = 0
 
     var body: some View {
@@ -464,13 +464,13 @@ private struct ChurroPeekDemo: View {
             Button("Peek") { peeks += 1 }
                 .buttonStyle(.tactile(.primary))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-            ChurroPeek(praise: Celebration.combo(peeks).praise(in: .spanish), trigger: peeks)
+            TotoPeek(praise: Celebration.combo(peeks).praise(in: .spanish), trigger: peeks)
                 .padding(.trailing, 12)
         }
         .clipped()
     }
 }
 
-#Preview("Churro peek") {
-    ChurroPeekDemo()
+#Preview("Toto peek") {
+    TotoPeekDemo()
 }

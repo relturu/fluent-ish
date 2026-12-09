@@ -20,7 +20,7 @@ New files under `FluentIsh/FluentIsh/` are picked up by Xcode automatically (syn
 |---|---|
 | `App/` | `AppState` (who's signed in, their profile, progress and today's log), `RootView` (splash → onboarding → tabs), `MainTabView` (custom tab bar) |
 | `DesignSystem/` | Colours, fonts, text styles, the 3D button, haptics |
-| `Components/` | Shared pieces: top bar, Churro, confetti, speech bubble, option cards, info sheet, filler screens |
+| `Components/` | Shared pieces: top bar, Toto, confetti, speech bubble, option cards, info sheet, filler screens |
 | `Features/<Screen>/` | One folder per screen. Put yours here |
 | `Services/` | `FirestoreService` (all reads and writes), `ProgressRules` and `GameRules` (pure rules, unit tested), `AzureTranslator` |
 | `Models/` | Codable structs that match the Firestore documents exactly |
@@ -41,7 +41,7 @@ New files under `FluentIsh/FluentIsh/` are picked up by Xcode automatically (syn
 
 **Design reference** (`docs/design_screenshots/`, from the AI Studio prototype):
 - [design system 1](design_screenshots/design-system-1.png) and [2](design_screenshots/design-system-2.png): palette, type and buttons
-- [mascot](design_screenshots/mascot.png): Churro's moods
+- [mascot](design_screenshots/mascot.png): Toto's moods
 - onboarding [1](design_screenshots/onboarding-1.png), [2](design_screenshots/onboarding-2.png), [3](design_screenshots/onboarding-3.png), [4](design_screenshots/onboarding-4.png)
 - today [1](design_screenshots/today-1.png), [2](design_screenshots/today-2.png)
 - the tabs: in the table above
@@ -73,12 +73,12 @@ Every colour has a light and dark version already, so dark mode works if you use
 
 | Piece | Use it for |
 |---|---|
-| `MascotView(mood: .celebrating, size: .lg)` | Churro. Moods: waving, celebrating, quest, thinking, proud, encouraging |
+| `MascotView(mood: .celebrating, size: .lg)` | Toto. Moods: waving, celebrating, quest, thinking, proud, encouraging |
 | `GameHeaderBar(title:onHowToPlay:onHint:)` | The Back / title / i (how to play) / ? (hint) header on game and exercise screens |
 | `.shake(count)`, `FlowLayout`, `HowToPlaySheet` | Wrong-answer wobble, wrapping tiles, the "?" sheet (see `Features/Exercises/`) |
 | `AudioButton(text:)`, `Speech.speak(_:)` | Spanish pronunciation (on-device) |
-| `SpeechBubble(text:style:pointer:)` | Churro's lines |
-| `CelebrationOverlay(message:onDone:)` | Confetti and a dancing Churro when something is finished |
+| `SpeechBubble(text:style:pointer:)` | Toto's lines |
+| `CelebrationOverlay(message:onDone:)` | Confetti and a dancing Toto when something is finished |
 | `TodayCard { }` | The white rounded card used on Today |
 | `OptionCard(title:isSelected:...)` | Chunky selectable rows (onboarding; good for Settings) |
 | `InfoSheet(content:onAction:)` | The (i) / "About" explanation sheet |

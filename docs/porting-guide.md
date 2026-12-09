@@ -56,7 +56,7 @@ The prototype is a mockup. Its numbers and some of its logic are placeholders. *
 | Connections with no game over | 4 mistakes ends the game; shuffle the tiles |
 | Exercises that never check answers | Check each answer and show right/wrong |
 | Streak never resets | Already handled by `record` |
-| "Lumi" | The mascot is Churro |
+| "Lumi" | The mascot is Toto |
 | `localStorage`, React state for progress | `appState.record(...)` (saves to Firestore; the Today screen updates by itself) |
 
 ## 3. Translation table
@@ -106,7 +106,7 @@ The prototype is a mockup. Its numbers and some of its logic are placeholders. *
 | `HiFiButton` / `btn-3d-primary` | `Button(...).buttonStyle(.tactile(.primary))`: `.secondary` (indigo), `.purple`, `.yellow`, `.aqua`, `.outline`; `size: .small` |
 | `GameHeaderBar` | `GameHeaderBar` (ported, section 5) |
 | `AudioButton`, `speakSpanish` | `AudioButton(text:)`, `Speech.speak(_:)` |
-| `ChurroMascot mood=… size=…` | `MascotView(mood: .celebrating, size: .lg)` |
+| `TotoMascot mood=… size=…` | `MascotView(mood: .celebrating, size: .lg)` |
 | `speech="…"` on the mascot | `SpeechBubble(text: "…")` above it |
 | `ConfettiBurst` | `CelebrationOverlay(message:onDone:)` |
 | `GameAssistModal`, `RulesModal` | A `.sheet` styled like `InfoSheet` (`Components/InfoSheet.swift`) |

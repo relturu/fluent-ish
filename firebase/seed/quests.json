@@ -31,7 +31,7 @@
       { "day": 25, "title": "Los refranes", "tier": "L3", "rewardXp": 100, "mascotMessage": "Poco a poco se va lejos." },
       { "day": 26, "title": "La recta final", "tier": "L3", "rewardXp": 100, "mascotMessage": "¡Ya casi!" },
       { "day": 27, "title": "Enhorabuena", "tier": "L3", "rewardXp": 100, "mascotMessage": "¡Qué orgulloso estoy de ti!" },
-      { "day": 28, "title": "Churro's Quest", "tier": "L3", "rewardXp": 200, "mascotMessage": "¡28 días invictos!" }
+      { "day": 28, "title": "Toto's Quest", "tier": "L3", "rewardXp": 200, "mascotMessage": "¡28 días invictos!" }
     ]
   }
 ]
