@@ -80,7 +80,8 @@ The UI is rebuilt in SwiftUI from the Google AI Studio prototype (React/Vite, ke
 - [x] 9. Teammate handoff: `docs/app-guide.md` (linked from the README) covers running the app, folders, replacing each filler, styling, `AppState` / `record` / `FirestoreService` / rules, tests and DEBUG launch arguments.
 - [x] 10. Wrap-up: 77 unit tests pass; PR #3 opens `feature/firebase-setup` → `main` (merges cleanly with the Azure PRs).
 - [x] 11. Skill Exercises, easy mode (Sprint 2): `Features/Exercises/` plays Fill in the Blank, Sentence Builder and Definition Match from the `exercises` collection (`ExerciseView` + `ExerciseItemViews`), then saves with `record(.exercise(id:))` and shows a simple recap (Sean's Session Review can replace it). Easy content: `ex_fill_easy_001`, `ex_build_easy_001`, plus the existing `ex_match_001`. New optional `promptEn` on exercise items (English line under a Fill in the Blank sentence). Rules in `Services/ExerciseRules.swift` (unit tested). Shared `ShakeEffect` and `FlowLayout` in `Components/`. The tab bar now sits below the pages instead of in a safe-area inset, so pushed screens' bottom buttons aren't hidden. DEBUG: `-todayOpen fillBlank|sentenceBuilder|definitionMatch` (with `-exerciseDifficulty easy`).
-- [x] 12. Daily Vocab Lesson (Sean): `Features/VocabDeck/VocabLessonView.swift` presents ten curated words in Card and List modes, with IPA, part of speech, definitions, examples and native audio. Completion saves every word through `completeVocabLesson`, awards 30 XP and 100 recap points, and shows Session Review plus a level-up sheet when the CEFR level changes. The Today vocab card starts the lesson directly and has no info button.
+- [x] 12. Daily Vocab Lesson (Sean): `Features/VocabDeck/VocabLessonView.swift` presents ten curated words in Card and List modes, with IPA, part of speech, definitions, examples and native audio. Completion saves every word through `completeVocabLesson`, awards 30 XP, and shows a Session Review (the XP earned and the words practiced) plus a level-up sheet when the level changes. The Today vocab card starts the lesson directly and has no info button.
+  - **Flip cards (Dec 9):** Cards mode is now a swipeable pager (`ScrollView` + `.paging`, `index` stays the source of truth) of `VocabFlipCard`s. The front shows the term; tapping flips (3D, Reduce Motion cross-fades) to the definition and example. Flipping is optional. Words may have an optional `symbol` (an SF Symbol name, `words.symbol` in `schemas.js` and the Swift `Word`): a photo button on the front swaps the term for the symbol for 2 seconds. 75 Spanish words have one; abstract words have none and show no button. **Run `node scripts/seed.js` to push the symbols to Firestore** (the app just hides the button until then). List mode is unchanged.
 
 **Handed off to teammates** (from the sprint timeline):
 
@@ -790,6 +791,7 @@ struct Word: Codable, Identifiable {
     var exampleEn: String?
     var azure: AzureCache?
     var starter: Bool? = nil          // true = a word almost everyone knows (hola, gracias), for new users
+    var symbol: String? = nil         // SF Symbol name for the vocab card's picture hint (concrete words only)
 }
 
 struct VocabLesson: Codable, Identifiable {

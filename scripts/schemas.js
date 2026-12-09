@@ -45,6 +45,7 @@ const SCHEMAS = {
     language: "string", term: "string", lemma: "string", phonetic: "string", gender: "enum?:m|f", partOfSpeech: "string",
     definitionEn: "string", category: `enum:${CATEGORIES.join("|")}`, level: "string", example: "string?",
     exampleEn: "string?", azure: { optional: true, translations: "string[]", fetchedAt: "timestamp" }, starter: "bool?",
+    symbol: "string?",
   },
   vocabLessons: {
     language: "string", date: "day", title: "string", wordCount: "int", newWordIds: "string[]",
