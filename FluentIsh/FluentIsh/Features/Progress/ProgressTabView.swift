@@ -388,13 +388,6 @@ private struct WeekLine: View {
                 PointMark(x: .value("Day", bar.weekday), y: .value("XP", bar.xp))
                     .symbolSize(bar.isToday || bar.weekday == selectedWeekday ? 90 : 45)
                     .foregroundStyle(color(bar))
-                    .annotation(position: .top, spacing: 4) {
-                        if bar.xp > 0 {
-                            Text("\(bar.xp)")
-                                .font(.jakarta(9, 700))
-                                .foregroundStyle(Color.ink.opacity(0.6))
-                        }
-                    }
             }
         }
         // All seven days on the axis, even though the line only covers the past ones.
