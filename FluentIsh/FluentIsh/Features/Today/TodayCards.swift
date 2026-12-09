@@ -35,7 +35,7 @@ struct PlayPill: View {
     var style: Style = .indigo
     /// Orange instead of dark blue. Today turns it on for the games once the
     /// Daily Vocab lesson is done, to say "now play these". A finished game
-    /// stays dark blue: it's a "Review" button, like the finished vocab one.
+    /// stays out of it: it's a light "Solved" pill that still opens the game.
     var highlighted = false
 
     /// `.soft` is the dark blue pill with light text on the game cards.
@@ -57,17 +57,21 @@ struct PlayPill: View {
         .animation(.easeInOut(duration: 0.8), value: highlighted)
     }
 
-    private var textColor: Color { style == .soft ? .offWhite : .white }
+    /// Dark blue text on the light "Solved" pill, light text on the rest.
+    private var textColor: Color {
+        if isFinished { return Color.ink }
+        return style == .soft ? .offWhite : .white
+    }
 
     private var title: String {
         switch kind {
         case .play: style == .orange ? "Start" : "Play"
         case .resume: "Continue"
-        case .solved, .done: "Review"
+        case .solved, .done: "Solved"
         }
     }
 
-    /// A finished game shows plain "Review" text, no check mark.
+    /// A finished game shows plain "Solved" text, no check mark.
     private var icon: String? {
         switch kind {
         case .play, .resume: "play.fill"
@@ -78,7 +82,8 @@ struct PlayPill: View {
     private var isFinished: Bool { kind == .solved || kind == .done }
 
     private var fill: Color {
-        if highlighted && !isFinished { return Color.flame }
+        if isFinished { return Color.segmentTrack }
+        if highlighted { return Color.flame }
         switch style {
         case .orange: return Color.flame
         case .soft, .indigo: return Color(light: 0x1F1B4D, dark: 0x151238)
