@@ -816,6 +816,7 @@ struct CrosswordClue: Codable {
     var row: Int
     var col: Int
     var clue: String
+    var clue_en: String? = nil        // English translation of the clue; the board falls back to `clue`
     var answer: String
 }
 
