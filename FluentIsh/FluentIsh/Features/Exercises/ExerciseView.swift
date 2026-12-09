@@ -8,7 +8,7 @@
 //  with `appState.record(.exercise(id:), words:)` and shows the recap.
 //
 //  Design: design/ai-studio/src/pages/GamesAndExercises.tsx lines 1107–1553,
-//  docs/design_screenshots/fill-blank-playing.png. plan.md overrides the
+//  docs/screenshots/design/fill-blank-playing.png. plan.md overrides the
 //  mockup: +10 XP per exercise (once a day), hints are free in V1, wrong
 //  answers can be retried, accuracy counts first tries only.
 //

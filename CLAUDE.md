@@ -4,7 +4,13 @@ Fluent·ish is an iOS language-learning app with NYT-style games (SwiftUI + Fire
 
 **Before doing anything, read `docs/plan.md`.** It is the source of truth for the data model, rules, indexes and build tasks. Its top section, "Team decisions & progress", shows what's done and who owns what. Check it before starting, and tick boxes as you finish steps.
 
-If you're working on Azure Translator / API, see "Remaining Azure steps" in `docs/plan.md` and the Azure sections of `README.md`.
+Where the other docs are:
+- `README.md`: the public overview of the app (keep developer setup out of it)
+- `docs/design-decisions.md`, `docs/tech-decisions.md`, `docs/testing.md`: the *why* behind the design and the code, how it's tested and known issues. Update them when a decision changes.
+- `docs/guides/`: `getting-started.md` (repo map, secrets, setup, Azure), `app-guide.md` (building a screen), `porting-guide.md` (prototype → SwiftUI)
+- `docs/screenshots/`, `docs/archive/` (finished handoff notes, kept for history)
+
+If you're working on Azure Translator / API, see "Remaining Azure steps" in `docs/plan.md` and the Azure section of `docs/guides/getting-started.md`.
 
 If you're touching how words are picked (vocab deck, games, exercises, `wordProgress`), read "Word bank restructure" in `docs/plan.md` first. In short:
 - the daily theme is the same for everyone, and 7 seeded days loop by weekday
