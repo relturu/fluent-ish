@@ -146,6 +146,7 @@ struct Word: nonisolated Codable, Identifiable {                // words/{wordId
     var exampleEn: String?
     var azure: AzureCache?
     var starter: Bool? = nil          // true = a word almost everyone knows (hola, gracias), for new users
+    var symbol: String? = nil         // SF Symbol name for the vocab card's picture hint (concrete words only)
 }
 
 struct VocabLesson: nonisolated Codable, Identifiable {         // vocabLessons/{lang_date}
