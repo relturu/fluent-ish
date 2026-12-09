@@ -38,8 +38,10 @@ nonisolated struct MiniCrosswordBoard: Equatable {
     let rows: [String]
     let acrossClues: [Int: String]
     let downClues: [Int: String]
-    let acrossCluesEnglish: [Int: String]
-    let downCluesEnglish: [Int: String]
+    /// English translations of the clues; empty when a puzzle has none (the
+    /// game then shows the Spanish clue). `var` so the memberwise init can skip them.
+    var acrossCluesEnglish: [Int: String] = [:]
+    var downCluesEnglish: [Int: String] = [:]
 }
 
 nonisolated struct MiniCrosswordGame: Equatable {
