@@ -307,6 +307,19 @@ nonisolated enum ProgressRules {
         }
     }
 
+    /// Today's exercise order stays as it was at the first load of the day:
+    /// answers given today change `wordProgress`, and re-ranking after a
+    /// relaunch could move a word from one difficulty to another. Words from
+    /// `earlier` keep their place (if still in the bank); words new since
+    /// then follow in `ranked` order. No earlier order → `ranked`.
+    static func keepingEarlierOrder(_ ranked: [String], earlier: [String]?) -> [String] {
+        guard let earlier else { return ranked }
+        let inBank = Set(ranked)
+        let kept = earlier.filter { inBank.contains($0) }
+        let keptSet = Set(kept)
+        return kept + ranked.filter { !keptSet.contains($0) }
+    }
+
     /// Share of answers that were right; 0 for a word never answered.
     static func accuracy(_ word: WordProgress) -> Double {
         word.timesSeen == 0 ? 0 : Double(word.timesCorrect) / Double(word.timesSeen)
@@ -358,7 +371,8 @@ nonisolated enum ProgressRules {
     enum Activity {
         case vocab(score: Double)
         case game(key: String, result: GameResult)      // "connections" | "crossword" | "wordCookies"
-        case exercise(id: String)
+        /// `result` is saved the first time only, for the results screen.
+        case exercise(id: String, result: ExerciseResult? = nil)
     }
 
     /// Empty log for a day with no activity yet.
@@ -376,7 +390,7 @@ nonisolated enum ProgressRules {
         case .game(let key, let result):
             guard log.games[key]?.status != .completed, result.status == .completed else { return 0 }
             return gameXP(score: result.score ?? 0, hintsUsed: result.hintsUsed ?? 0)
-        case .exercise(let id):
+        case .exercise(let id, _):
             return log.exercisesCompleted.contains(id) ? 0 : exerciseXP
         }
     }
@@ -394,8 +408,16 @@ nonisolated enum ProgressRules {
         case .game(let key, let result):
             // A finished game is final; later saves don't overwrite it.
             if log.games[key]?.status != .completed { log.games[key] = result }
-        case .exercise(let id):
-            if !log.exercisesCompleted.contains(id) { log.exercisesCompleted.append(id) }
+        case .exercise(let id, let result):
+            // Like a finished game, the first finish is final.
+            if !log.exercisesCompleted.contains(id) {
+                log.exercisesCompleted.append(id)
+                if let result {
+                    var results = log.exerciseResults ?? [:]
+                    results[id] = result
+                    log.exerciseResults = results
+                }
+            }
         }
         log.xpEarned += xp
         log.minutesSpent += max(0, minutes)

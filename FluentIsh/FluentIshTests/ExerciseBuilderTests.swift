@@ -14,26 +14,29 @@ import Testing
 // MARK: Helpers
 
 private func word(_ id: String, _ term: String, lemma: String? = nil, gender: String? = nil,
-                  pos: String = "noun", definition: String = "", example: String? = nil,
-                  exampleEn: String? = nil) -> Word {
+                  pos: String = "noun", definition: String = "", category: String = "Basics",
+                  example: String? = nil, exampleEn: String? = nil) -> Word {
     var w = Word(language: "es", term: term, lemma: lemma ?? term, gender: gender, partOfSpeech: pos,
                  definitionEn: definition.isEmpty ? "meaning of \(term)" : definition,
-                 category: "Basics", level: "A2", example: example, exampleEn: exampleEn, azure: nil)
+                 category: category, level: "A2", example: example, exampleEn: exampleEn, azure: nil)
     w.id = id
     return w
 }
 
 private let acera = word("w_acera", "la acera", lemma: "acera", gender: "f", definition: "sidewalk",
-                         example: "Camina por la acera, que hay mucho tráfico.",
+                         category: "City", example: "Camina por la acera, que hay mucho tráfico.",
                          exampleEn: "Walk on the sidewalk; there's a lot of traffic.")
 private let esquina = word("w_esquina", "la esquina", lemma: "esquina", gender: "f", definition: "corner",
-                           example: "Hay una panadería en la esquina.", exampleEn: "There's a bakery on the corner.")
+                           category: "City", example: "Hay una panadería en la esquina.",
+                           exampleEn: "There's a bakery on the corner.")
 private let cuesta = word("w_cuesta", "la cuesta", lemma: "cuesta", gender: "f", definition: "slope",
-                          example: "Esta cuesta es dura.", exampleEn: "This hill is tough.")
+                          category: "Nature", example: "Esta cuesta es dura.", exampleEn: "This hill is tough.")
 private let llave = word("w_llave", "la llave", lemma: "llave", gender: "f", definition: "key",
-                         example: "Le dejé una llave a la vecina.", exampleEn: "I left a key with my neighbor.")
+                         category: "Home", example: "Le dejé una llave a la vecina.",
+                         exampleEn: "I left a key with my neighbor.")
 private let banco = word("w_banco", "el banco", lemma: "banco", gender: "m", definition: "bench",
-                         example: "Nos sentamos en un banco del parque.", exampleEn: "We sat on a park bench.")
+                         category: "City", example: "Nos sentamos en un banco del parque.",
+                         exampleEn: "We sat on a park bench.")
 private let hola = word("w_hola", "hola", pos: "interjection", definition: "hello",
                         example: "¡Hola! ¿Qué tal?", exampleEn: "Hi! How's it going?")
 private let gracias = word("w_gracias", "gracias", pos: "interjection", definition: "thanks",
@@ -100,11 +103,30 @@ struct ExerciseItemBuilderTests {
     }
 
     @Test func fillBlankPrefersNounsOfTheSameGender() {
-        // Easy needs 2 wrong choices; esquina, cuesta and llave are feminine nouns.
+        // Easy needs 2 wrong choices; cuesta and llave are the feminine nouns
+        // outside acera's category (esquina is also "City", so it's left out).
         var rng = SeededGenerator(seed: "gender")
         let item = ExerciseBuilder.fillBlank(acera, difficulty: "easy", pool: all, rng: &rng)
         let wrong = (item?.choices ?? []).filter { $0 != "acera" }
-        #expect(wrong.allSatisfy { ["esquina", "cuesta", "llave"].contains($0) })
+        #expect(Set(wrong) == ["cuesta", "llave"])
+    }
+
+    @Test func fillBlankNeverUsesWordsFromTheAnswersCategory() {
+        // esquina and banco are "City" like acera, so they could fit the
+        // sentence too ("Camina por la esquina"). They must never be offered.
+        for difficulty in ["easy", "medium", "hard"] {
+            var rng = SeededGenerator(seed: "category-\(difficulty)")
+            let item = ExerciseBuilder.fillBlank(acera, difficulty: difficulty, pool: all, rng: &rng)
+            #expect(item != nil)
+            #expect(item?.choices?.contains("esquina") == false)
+            #expect(item?.choices?.contains("banco") == false)
+        }
+    }
+
+    @Test func fillBlankSkipsAWordWhenOtherCategoriesRunOut() {
+        // Only City words in the pool: no safe wrong choices, so no item.
+        var rng = SeededGenerator(seed: "empty")
+        #expect(ExerciseBuilder.fillBlank(acera, difficulty: "easy", pool: [acera, esquina, banco], rng: &rng) == nil)
     }
 
     @Test func fillBlankCapitalizesChoicesWhenTheAnswerIs() {
@@ -115,18 +137,19 @@ struct ExerciseItemBuilderTests {
 
     @Test func sentenceBuilderHasEveryWordButNotInOrder() {
         var rng = SeededGenerator(seed: "build")
-        let item = ExerciseBuilder.sentenceBuilder(esquina, difficulty: "easy", pool: all, rng: &rng)
-        #expect(item?.prompt == esquina.exampleEn)
-        #expect(item?.answer == esquina.example)
-        #expect(item?.choices?.sorted() == ExerciseRules.words(esquina.example!).sorted())
-        #expect(item?.choices != ExerciseRules.words(esquina.example!))
+        let item = ExerciseBuilder.sentenceBuilder(cuesta, difficulty: "easy", pool: all, rng: &rng)
+        #expect(item?.prompt == cuesta.exampleEn)
+        #expect(item?.answer == cuesta.example)
+        #expect(item?.choices?.sorted() == ExerciseRules.words(cuesta.example!).sorted())
+        #expect(item?.choices != ExerciseRules.words(cuesta.example!))
     }
 
     @Test func decoyCountGrowsWithDifficulty() {
-        for (difficulty, extra) in [("easy", 0), ("medium", 1), ("hard", 2)] {
+        // cuesta (4 words) is too short for hard, so hard uses esquina (6).
+        for (w, difficulty, extra) in [(cuesta, "easy", 0), (cuesta, "medium", 1), (esquina, "hard", 2)] {
             var rng = SeededGenerator(seed: "decoys")
-            let item = ExerciseBuilder.sentenceBuilder(esquina, difficulty: difficulty, pool: all, rng: &rng)
-            #expect(item?.choices?.count == ExerciseRules.words(esquina.example!).count + extra)
+            let item = ExerciseBuilder.sentenceBuilder(w, difficulty: difficulty, pool: all, rng: &rng)
+            #expect(item?.choices?.count == ExerciseRules.words(w.example!).count + extra)
         }
     }
 
@@ -164,11 +187,33 @@ struct ExerciseItemBuilderTests {
         #expect(ExerciseBuilder.replacingCore(of: "el", with: "la") == "la")
     }
 
-    @Test func easySentenceBuilderSkipsLongSentences() {
+    @Test func sentenceLengthLimitGrowsWithDifficulty() {
         var rng = SeededGenerator(seed: "long")
-        // 8 words: too long for easy (6), fine for medium (8).
-        #expect(ExerciseBuilder.sentenceBuilder(perderse, difficulty: "easy", pool: all, rng: &rng) == nil)
-        #expect(ExerciseBuilder.sentenceBuilder(perderse, difficulty: "medium", pool: all, rng: &rng) != nil)
+        // 6 words: too long for easy (5), fine for medium (7).
+        #expect(ExerciseBuilder.sentenceBuilder(esquina, difficulty: "easy", pool: all, rng: &rng) == nil)
+        #expect(ExerciseBuilder.sentenceBuilder(esquina, difficulty: "medium", pool: all, rng: &rng) != nil)
+        // 8 words: too long for medium (7), fine for hard (9).
+        #expect(ExerciseBuilder.sentenceBuilder(perderse, difficulty: "medium", pool: all, rng: &rng) == nil)
+        #expect(ExerciseBuilder.sentenceBuilder(perderse, difficulty: "hard", pool: all, rng: &rng) != nil)
+    }
+
+    @Test func sentenceMinimumGrowsWithDifficulty() {
+        var rng = SeededGenerator(seed: "short")
+        // 3 words ("¡Hola! ¿Qué tal?"): fine for easy (3+), too short for medium (4+).
+        #expect(ExerciseBuilder.sentenceBuilder(hola, difficulty: "easy", pool: all, rng: &rng) != nil)
+        #expect(ExerciseBuilder.sentenceBuilder(hola, difficulty: "medium", pool: all, rng: &rng) == nil)
+        // 4 words: fine for medium (4+), too short for hard (6+).
+        #expect(ExerciseBuilder.sentenceBuilder(cuesta, difficulty: "medium", pool: all, rng: &rng) != nil)
+        #expect(ExerciseBuilder.sentenceBuilder(cuesta, difficulty: "hard", pool: all, rng: &rng) == nil)
+    }
+
+    @Test func hardSentenceBuilderHasALimitToo() {
+        var rng = SeededGenerator(seed: "long")
+        let ten = word("w_largo", "el parque", lemma: "parque", gender: "m", definition: "park",
+                       example: "Los domingos vamos todos juntos al parque grande del barrio.",
+                       exampleEn: "On Sundays we all go together to the big neighborhood park.")
+        // 10 words: too long even for hard (9).
+        #expect(ExerciseBuilder.sentenceBuilder(ten, difficulty: "hard", pool: all, rng: &rng) == nil)
     }
 
     @Test func definitionMatchPairsTermAndMeaning() {
@@ -220,6 +265,95 @@ struct ExerciseBuildTests {
                                       words: [acera], pool: all, seed: "s") == nil)
         #expect(ExerciseBuilder.build(type: "fillBlank", difficulty: "easy",
                                       words: [], pool: all, seed: "s") == nil)
+    }
+}
+
+// MARK: Easy, medium and hard use different words
+
+/// Enough words for all three Definition Match levels (4 + 5 + 6 pairs).
+private let bigBank = (1...20).map { word("w_\($0)", "palabra\($0)", definition: "meaning \($0)") }
+
+private func levelWordIds(_ levels: [String: BuiltExercise], _ type: String) -> [[String]] {
+    ExerciseBuilder.difficulties.map { levels[ExerciseBuilder.id(type: type, difficulty: $0)]?.wordIds ?? [] }
+}
+
+struct ExerciseLevelsTests {
+    @Test func levelsShareNoWords() {
+        let levels = ExerciseBuilder.buildLevels(type: "definitionMatch", words: bigBank, pool: bigBank, day: "d")
+        let ids = levelWordIds(levels, "definitionMatch")
+        #expect(ids.map(\.count) == [4, 5, 6])
+        #expect(Set(ids.flatMap { $0 }).count == 15)        // 15 different words
+    }
+
+    @Test func levelsTakeTurnsDownTheRanking() {
+        let levels = ExerciseBuilder.buildLevels(type: "definitionMatch", words: bigBank, pool: bigBank, day: "d")
+        let ids = levelWordIds(levels, "definitionMatch")
+        // Easy, medium, hard, easy, … so each level gets one of the top 3 words.
+        #expect(ids[0].prefix(2) == ["w_1", "w_4"])
+        #expect(ids[1].prefix(2) == ["w_2", "w_5"])
+        #expect(ids[2].prefix(2) == ["w_3", "w_6"])
+    }
+
+    @Test func aLevelSkipsWordsThatDontFitItAndLeavesThemForTheOthers() {
+        // Sentence lengths: hola 3, banco 7, esquina 6, cuesta 4, llave 7, acera 8.
+        // Easy takes 3–5 words, medium 4–7, hard 6–9.
+        let words = [hola, banco, esquina, llave, acera, cuesta]
+        let levels = ExerciseBuilder.buildLevels(type: "sentenceBuilder", words: words, pool: all, day: "d")
+        let ids = levelWordIds(levels, "sentenceBuilder")
+        // (Medium and hard then reuse a few words to fill up; easy has none that fit.)
+        #expect(ids[0] == ["w_hola", "w_cuesta"])
+        #expect(ids[1].prefix(2) == ["w_banco", "w_llave"])
+        #expect(ids[2].prefix(2) == ["w_esquina", "w_acera"])
+    }
+
+    @Test func aSmallBankReusesWordsInsteadOfFallingShort() {
+        // 10 words, but the three Definition Match levels need 15.
+        let levels = ExerciseBuilder.buildLevels(type: "definitionMatch", words: all, pool: all, day: "d")
+        let ids = levelWordIds(levels, "definitionMatch")
+        #expect(ids.map(\.count) == [4, 5, 6])
+        // Fresh words are handed out first; reuse only fills the gaps.
+        #expect(ids[0] == ["w_acera", "w_llave", "w_gracias", "w_perderse"])
+        #expect(ids[1].prefix(3) == ["w_esquina", "w_banco", "w_adios"])
+        #expect(ids[2].prefix(3) == ["w_cuesta", "w_hola", "w_por_favor"])
+    }
+
+    @Test func eachLevelKeepsItsIdAndDifficulty() {
+        let levels = ExerciseBuilder.buildLevels(type: "fillBlank", words: all, pool: all, day: "d")
+        for difficulty in ExerciseBuilder.difficulties {
+            let exercise = levels[ExerciseBuilder.id(type: "fillBlank", difficulty: difficulty)]?.exercise
+            #expect(exercise?.difficulty == difficulty)
+            #expect(exercise?.items.first?.choices?.count == ExerciseBuilder.choiceCount(difficulty: difficulty))
+        }
+    }
+
+    @Test func sameDaySameLevels() {
+        let a = ExerciseBuilder.buildLevels(type: "fillBlank", words: all, pool: all, day: "2026-12-09")
+        let b = ExerciseBuilder.buildLevels(type: "fillBlank", words: all, pool: all, day: "2026-12-09")
+        for id in a.keys {
+            #expect(a[id]?.wordIds == b[id]?.wordIds)
+            #expect(a[id]?.exercise.items.map(\.choices) == b[id]?.exercise.items.map(\.choices))
+        }
+    }
+
+    @Test func noWordsGivesNoLevels() {
+        #expect(ExerciseBuilder.buildLevels(type: "fillBlank", words: [], pool: all, day: "d").isEmpty)
+    }
+}
+
+// MARK: The day's order stays put
+
+struct ExerciseDayOrderTests {
+    @Test func firstLoadOfTheDayUsesTheRanking() {
+        #expect(ProgressRules.keepingEarlierOrder(["a", "b", "c"], earlier: nil) == ["a", "b", "c"])
+    }
+
+    @Test func laterLoadsKeepTheMorningOrder() {
+        // After playing, "a" moved down the ranking; today's order doesn't change.
+        #expect(ProgressRules.keepingEarlierOrder(["b", "c", "a"], earlier: ["a", "b", "c"]) == ["a", "b", "c"])
+    }
+
+    @Test func wordsNewSinceThenGoLastAndGoneWordsAreDropped() {
+        #expect(ProgressRules.keepingEarlierOrder(["d", "b", "a"], earlier: ["a", "b", "c"]) == ["a", "b", "d"])
     }
 }
 

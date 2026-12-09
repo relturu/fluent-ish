@@ -93,8 +93,28 @@ struct DailyLog: nonisolated Codable, Identifiable {            // users/{uid}/d
     var exercisesCompleted: [String]
     var xpEarned: Int
     var minutesSpent: Int
+    /// How each finished exercise went, by exercise ID, so reopening it shows
+    /// the results. Optional: logs saved before Dec 8 don't have it.
+    var exerciseResults: [String: ExerciseResult]? = nil
 
     var gamesCompleted: Int { games.values.filter { $0.status == .completed }.count }
+}
+
+/// A finished exercise, saved once with the first finish (dailyLog.exerciseResults).
+struct ExerciseResult: nonisolated Codable, Equatable {
+    var hintsUsed: Int
+    var items: [ExerciseItemResult]
+
+    var firstTryCount: Int { items.filter(\.firstTry).count }
+}
+
+/// One question as it was played. The question itself is saved too: built
+/// exercises can change once the word bank updates.
+struct ExerciseItemResult: nonisolated Codable, Equatable {
+    var prompt: String                // same meaning as ExerciseItem.prompt
+    var answer: String
+    var promptEn: String? = nil       // fillBlank only
+    var firstTry: Bool                // right on the first try, without a hint
 }
 
 struct Friend: nonisolated Codable, Identifiable {              // users/{uid}/friends/{friendId}

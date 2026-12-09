@@ -116,6 +116,9 @@ User testing of V1 is due **Nov 16**. Break: Nov 25–29. Items marked _(added N
 | Nov 24 | Churro's outline in dark mode _(added Nov 9)_ | Jessica | `Components/MascotView.swift` |
 | Nov 24 | Sound in silent mode _(added Nov 9)_ | Jessica | Set the `AVAudioSession` category to `.playback` so the speaker button and sounds play with the ringer off (`Components/AudioButton.swift`) |
 | Nov 24 | Azure Translator in the app _(added Nov 9)_ | Sean | The unticked "Remaining Azure steps" above: key in `Secrets.xcconfig`, then hints and "translate" on posts |
+| Dec 8 | Exercises once a day + tap for English | Sai | Done Dec 8 (branch `feature/exercise-results`): a finished exercise opens on its results (✓/✗ per question, saved in `dailyLog.exerciseResults`); Today shows "Results" on done rows. Each difficulty is separate. Fill in the Blank: "Tap to see English translation" reveals the English, free; it stays on Easy/Medium, and on Hard opens as a pop-up that must be closed before answering (`ExerciseRules.englishStaysOpen`). Tests: `ExerciseOnceADayTests`, `FillBlankRulesTests`. Wrong choices now come from other categories, so only one fits (`ExerciseItemBuilderTests`) |
+| Dec 9 | Exercises: different words per difficulty | Sai | Done Dec 9 (branch `feature/exercise-results`): easy/medium/hard of a type no longer share words; levels take turns down the ranked list, and the day's order is kept after a relaunch (see "Word bank restructure" step 3). Tests: `ExerciseLevelsTests`, `ExerciseDayOrderTests` |
+| Dec 8 | Definition Match: quieter right answers | Sai | From user testing: no pop-up per pair (chime only), and matched pairs move to the top in green instead (see "Definition Match feedback" under Celebrations). Steps: [x] 1. plan.md [x] 2. no mid-game pop-ups [x] 3. pairs move to the top [x] 4. VoiceOver announcement (built, not tested with VoiceOver) |
 | Dec 3 | Stretch: Sign in with Apple (link the anonymous account) _(added Nov 9)_ | Jessica | Anonymous accounts are lost if the app is deleted |
 | Dec 3 | Stretch: adding friends, achievement posts, reporting posts _(added Nov 9)_ | Sean | Adding friends needs a rules change (see "Security rules") |
 | Dec 3 | ~~Stretch: Word Guess real-word check~~ _(added Nov 9; dropped Nov 28, Word Guess was removed)_ | Jessica | |
@@ -146,9 +149,11 @@ How words are picked across the app. There are two word banks:
 - [x] 3. Exercises built from the least familiar words: `Services/ExerciseBuilder.swift`, with tests in `ExerciseBuilderTests.swift`.
   - **Where the words come from:** `TodayModel` ranks the user's `wordProgress` with `leastFamiliarFirst`, then adds starter words, and builds all 9 exercises (3 types × easy/medium/hard).
   - **Definition Match:** `term` ↔ `definitionEn`.
-  - **Fill in the Blank:** the word is blanked out of its `example`, with `exampleEn` as the English line. Words that only appear conjugated in their example are skipped. Wrong choices use the same part of speech, and the same gender for nouns.
-  - **Sentence Builder:** build `example` from shuffled tiles. Medium adds 1 decoy tile and hard adds 2. Decoys are close wrong words, closest first: a swapped article or pronoun ("la" for "el", "tú" for "yo"), then the item's word swapped for one of the same part of speech (same gender for nouns), then any word. They keep the punctuation of the tile they copy ("yo." → "tú.") and never repeat a word in the sentence.
-  - **Size by difficulty:** easy/medium/hard have 3/4/5 items (Definition Match: 4/5/6 pairs). Fill in the Blank has 3 choices on easy and 4 otherwise. Sentence Builder sentences are at most 6/8/any words.
+  - **Fill in the Blank:** the word is blanked out of its `example`, with `exampleEn` as the English line. Words that only appear conjugated in their example are skipped. Wrong choices use the same part of speech, and the same gender for nouns, but always come from a **different `category`** than the answer, so only one choice makes sense even with the English hidden (Dec 8). If there aren't enough, any single word from another category is used. If there still aren't enough, the word is skipped.
+  - **Sentence Builder:** build `example` from shuffled tiles. Medium adds 1 decoy tile and hard adds 2. Decoys are close wrong words, closest first: a swapped article or pronoun ("la" for "el", "tú" for "yo"), then the item's word swapped for one of the same part of speech (same gender for nouns), then any word. They keep the punctuation of the tile they copy ("¿Dónde" → "¿Cuándo") and never repeat a word in the sentence. Tiles have no end marks (". ! ? …"), so the full stop doesn't give away the last word; opening "¿ ¡" and commas stay.
+  - **Size by difficulty:** easy/medium/hard have 3/4/5 items (Definition Match: 4/5/6 pairs). Fill in the Blank has 3 choices on easy and 4 otherwise. Sentence Builder sentences are 3–5 / 4–7 / 6–9 words (the ranges overlap so every level has enough sentences, and hard never gets a 3-word sentence).
+  - **Different words per difficulty (Dec 9):** easy, medium and hard of a type never share a word, so playing one doesn't give away the answers of the next (`ExerciseBuilder.buildLevels`). The levels take turns down the ranked list (easy, medium, hard, easy, …), each taking its next unused word that fits it (e.g. a sentence of the right length), so every level gets one of the 3 least familiar words. If a level runs out of unused words (a small bank, like a new user's starter words), it reuses words from the other levels rather than falling back to the seeded exercise. Different *types* can still share a word (it tests a different skill). Wrong choices and decoys still come from the whole pool.
+  - **Same order all day (Dec 9):** answers change `wordProgress`, so re-ranking after a relaunch could move words between levels. The first load of the day saves the order on the device (`UserDefaults` `exerciseOrderDay` / `exerciseOrderIds`); later loads that day keep it, with words new since then added last (`ProgressRules.keepingEarlierOrder`). DEBUG: `-printWordRanking YES` prints the order with each word's status and accuracy to the Xcode console.
   - **Same all day:** shuffles are seeded by day, type and difficulty.
   - **IDs:** `gen_{type}_{difficulty}` (e.g. `gen_fillBlank_easy`); these go into `dailyLog.exercisesCompleted`.
   - **Word bank:** `ExerciseView` sends each item's first-try result through `record(..., words:)`. Hinted items count as wrong. Definition Match now reports per pair.
@@ -290,9 +295,12 @@ Sounds, praise and confetti for every game and exercise, branch `animations`. Pr
 | Connections | 4 groups | 1 | 1 |
 | Word Cookies | each word | ~1 per 3 words | 1 |
 | Mini Crossword | each across/down word | ~1 per 3 words | 1 |
-| Definition Match | 4 / 5 / 6 pairs | 1–2 | 1 |
 | Fill in the Blank / Sentence Builder | 3 / 4 / 5 items | 0–1 | 1 |
 | Daily Vocab | none (a lesson, not a quiz) | none | 1 |
+
+_Definition Match left this table on Dec 8 (it was 4 / 5 / 6 pairs, 1–2 combos, 1 finish). It has no praise levels now, only the finish; see below._
+
+**Definition Match feedback (Dec 8, Sai):** user testing said the pop-ups were too much here, so there are no praise levels: a right pair gets no pop-up, no "well done" and no combo, only the two-note chime (`CelebrationSounds.play(.correct)`, so the Sound Effects switch still mutes it). The pair itself is the feedback: the word and its meaning slide together into one full-width row at the top of the board, shown in green (`success` at 25% with a `successEdge` border), and the tiles still to match close the gaps below. Solved rows stack in the order they were matched (newest just above the tiles still in play). Taps are off during the short slide so nothing moves under a finger. A hinted pair moves the same way, but with no chime, no success haptic and a neutral (`raised`) row instead of green, since hints are neutral. VoiceOver announces "*word* matched with *meaning*". Wrong answers are unchanged (board shake, error haptic, bloop). Confetti and Churro still play once on the last pair.
 
 **Praise words** (`Services/CelebrationRules.swift`). They rotate in order, starting at a random point each game so games don't all open with the same word. Reworked Dec 1: correct words are short (1–3 words) and about the answer, so they're said before the pop-up fades; "keep it up" belongs to combos; "you've got this"-style lines were dropped because after a right answer they sound like doubt.
 
@@ -525,6 +533,11 @@ The design has a `users` collection with 4 subcollections, plus 8 top-level cont
     "crossword":   { "status": "notStarted", "filledCells": [], "score": null }
   },
   "exercisesCompleted": ["ex_fill_001"],
+  "exerciseResults": {              // optional (Dec 8): saved once, with the first finish
+    "ex_fill_001": { "hintsUsed": 0, "items": [
+      { "prompt": "Yo ___ café.", "answer": "bebo", "promptEn": "I drink coffee.", "firstTry": true }
+    ] }
+  },
   "xpEarned": 95,
   "minutesSpent": 12
 }
@@ -740,9 +753,13 @@ struct DailyLog: Codable, Identifiable {            // users/{uid}/dailyLog/{lan
     var exercisesCompleted: [String]
     var xpEarned: Int
     var minutesSpent: Int
+    var exerciseResults: [String: ExerciseResult]? = nil   // by exercise ID; logs before Dec 8 don't have it
 
     var gamesCompleted: Int { games.values.filter { $0.status == .completed }.count }
 }
+
+struct ExerciseResult: Codable { var hintsUsed: Int; var items: [ExerciseItemResult] }
+struct ExerciseItemResult: Codable { var prompt: String; var answer: String; var promptEn: String?; var firstTry: Bool }
 
 struct Friend: Codable, Identifiable {              // users/{uid}/friends/{friendId}
     @DocumentID var id: String?
@@ -1176,7 +1193,7 @@ These are reasonable starting values so building isn't blocked. The team can cha
 | Connections score | `max(0, 1 − mistakes ÷ 4)` |
 | Crossword score | `max(0, 1 − 0.1 × hintsUsed)` |
 | Minutes | Time on a game, lesson or exercise screen, rounded up, added to `minutesSpent` |
-| Exercises | Hints are free in V1. A wrong answer can be retried. Accuracy = items right on the first try ÷ items (a hinted item doesn't count). Easy content is A2: short present-tense sentences, 3 choices, no decoy tiles |
+| Exercises | Hints are free in V1. A wrong answer can be retried. Accuracy = items right on the first try ÷ items (a hinted item doesn't count). Easy content is A2: short present-tense sentences, 3 choices, no decoy tiles. Each exercise (type + difficulty) is played once a day; reopening it shows the saved results (`dailyLog.exerciseResults`). Fill in the Blank hides the English until "Tap to see English translation" is tapped; tapping is free (not a hint). On Easy and Medium it then stays; on Hard it opens as a pop-up over the question that must be closed ("Tap to close") before answering |
 
 ### What the team does first
 Claude Code can't do these steps itself, because they need your accounts or Xcode's interface.

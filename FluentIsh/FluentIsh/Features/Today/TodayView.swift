@@ -215,7 +215,7 @@ struct TodayView: View {
     @ViewBuilder
     private func exerciseRow(type: String, title: String) -> some View {
         let exercise = model.exercise(type: type, difficulty: difficulty)
-        let done = exercise.flatMap(\.id).map { log?.exercisesCompleted.contains($0) ?? false } ?? false
+        let done = ExerciseRules.isFinished(exercise?.id, in: log)
         NavigationLink(value: TodayRoute.exercise(id: exercise?.id ?? type)) {
             HStack(spacing: 8) {
                 Text(title).textStyle(.h3).foregroundStyle(Color.ink)
@@ -224,9 +224,20 @@ struct TodayView: View {
                         .accessibilityLabel("done today")
                 }
                 Spacer()
-                Image(systemName: "arrow.right")
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(Color.inkMuted)
+                // Outlined so it reads as something to tap: a circle around the
+                // arrow, stretching into a pill when "Results" sits beside it.
+                HStack(spacing: 6) {
+                    // Done today: the row opens the results, not a replay.
+                    if done {
+                        Text("Results").font(.jakarta(13, 700)).foregroundStyle(Color.inkMuted)
+                    }
+                    Image(systemName: "arrow.right")
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(Color.inkMuted)
+                }
+                .padding(.horizontal, done ? 12 : 0)
+                .frame(minWidth: 34, minHeight: 34)
+                .overlay(Capsule().strokeBorder(Color.inkMuted.opacity(0.5), lineWidth: 1.5))
             }
             .padding(.vertical, 16)
             .contentShape(Rectangle())
@@ -448,7 +459,10 @@ struct TodayDestination: View {
             }
         case .exercise(let id):
             if let exercise = exercises.first(where: { $0.id == id }), !exercise.items.isEmpty {
-                ExerciseView(exercise: exercise, wordIds: exerciseWordIds(id))
+                // Once a day: a finished exercise opens on its results.
+                ExerciseView(exercise: exercise, wordIds: exerciseWordIds(id),
+                             finishedEarlier: ExerciseRules.isFinished(id, in: appState.todayLog),
+                             savedResult: appState.todayLog?.exerciseResults?[id])
             } else {
                 FillerScreen(title: "Skill Exercise", owner: "Arielle", mood: .proud,
                              summary: "Fill in the Blank, Sentence Builder and Definition Match, from the exercises collection. Finishing calls record(.exercise(id:)).") {
