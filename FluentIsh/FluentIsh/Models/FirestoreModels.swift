@@ -119,8 +119,10 @@ struct ExerciseItemResult: nonisolated Codable, Equatable {
 struct Friend: nonisolated Codable, Identifiable {              // users/{uid}/friends/{friendId}
     @DocumentID var id: String?
     var friendId: String
-    var status: String                // "pending" | "accepted"
-    var since: Date
+    var status: String                // "pending" | "incoming" | "accepted"
+    /// Optional so friend requests sent before Dec 10 (saved with
+    /// `createdAt` instead) still decode instead of failing the Friends tab.
+    var since: Date? = nil
 }
 
 // MARK: - Content

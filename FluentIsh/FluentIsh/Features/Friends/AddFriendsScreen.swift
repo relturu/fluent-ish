@@ -306,9 +306,10 @@ extension FirestoreService {
         let db = Firestore.firestore()
         let batch = db.batch()
         let now = FieldValue.serverTimestamp()
-        batch.setData(["friendId": friendId, "status": "pending", "createdAt": now],
+        // `since` matches the Friend model (docs/plan.md); `createdAt` made Friends fail to load.
+        batch.setData(["friendId": friendId, "status": "pending", "since": now],
                       forDocument: db.document("users/\(uid)/friends/\(friendId)"))
-        batch.setData(["friendId": uid, "status": "incoming", "createdAt": now],
+        batch.setData(["friendId": uid, "status": "incoming", "since": now],
                       forDocument: db.document("users/\(friendId)/friends/\(uid)"))
         try await batch.commit()
     }
