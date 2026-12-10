@@ -12,6 +12,20 @@ service cloud.firestore {
         allow write: if isMe(uid);
       }
       match /{sub=**} { allow read, write: if isMe(uid); }
+      match /friends/{friendId} {
+        // Someone can drop an incoming request into my list, but only as themselves.
+        allow create: if signedIn()
+          && request.auth.uid == friendId
+          && request.resource.data.friendId == request.auth.uid
+          && request.resource.data.status == "incoming";
+
+        // The person I asked can flip my pending request to accepted.
+        allow update: if signedIn()
+          && request.auth.uid == friendId
+          && resource.data.status == "pending"
+          && request.resource.data.status == "accepted"
+          && request.resource.data.friendId == resource.data.friendId;
+      }
     }
     match /{path=**}/progress/{lang} {     // collection-group leaderboard query
       allow read: if signedIn();

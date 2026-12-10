@@ -124,7 +124,8 @@ struct SettingsView: View {
         .task {
             if dailyReminder { await configureReminder() }
         }
-        .task {
+        // Reloads when a request is sent from the Friends tab too.
+        .task(id: appState.friendsVersion) {
             await friendsModel.load(uid: currentUid)
         }
         .onChange(of: reminderMinuteOfDay) { _, _ in

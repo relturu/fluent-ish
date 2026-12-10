@@ -32,6 +32,18 @@ final class AddFriendModel {
     private(set) var requestedIds: Set<String> = []
     private(set) var sendingIds: Set<String> = []
     private(set) var errorMessage: String?
+    /// friendId → status ("pending" | "incoming" | "accepted") for everyone
+    /// already in my friends list, read fresh each time the sheet opens.
+    private(set) var existingStatus: [String: String] = [:]
+
+    /// The pages that open this sheet only know some of the list (Friends:
+    /// accepted only; Settings: as of launch). Re-adding someone already in
+    /// it is denied by the rules, so the sheet reads the list itself.
+    func loadExisting(currentUid: String, service: FirestoreService) async {
+        guard let friends = try? await service.friends(uid: currentUid) else { return }
+        existingStatus = Dictionary(friends.map { ($0.friendId, $0.status) },
+                                    uniquingKeysWith: { first, _ in first })
+    }
 
     /// Strips whitespace and a leading "@" so "@Jess" and "jess" search the same.
     var normalizedQuery: String {
@@ -102,6 +114,7 @@ struct AddFriendSheet: View {
     let onRequestSent: () -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(AppState.self) private var appState
     @State private var model = AddFriendModel()
     @FocusState private var searchFocused: Bool
 
@@ -135,6 +148,9 @@ struct AddFriendSheet: View {
         .presentationCornerRadius(28)
         .task(id: model.query) {
             await model.search(currentUid: currentUid, service: service)
+        }
+        .task {
+            await model.loadExisting(currentUid: currentUid, service: service)
         }
         .onAppear { searchFocused = true }
     }
@@ -216,8 +232,10 @@ struct AddFriendSheet: View {
     }
 
     private func rowState(for user: UserSearchResult) -> UserResultRow.RowState {
-        if friendIds.contains(user.id) { return .friends }
-        if model.requestedIds.contains(user.id) { return .requested }
+        let existing = model.existingStatus[user.id]
+        if model.requestedIds.contains(user.id) || existing == "pending" { return .requested }
+        // "incoming" shows Friends too until there's an Accept button.
+        if friendIds.contains(user.id) || existing != nil { return .friends }
         if model.sendingIds.contains(user.id) { return .sending }
         return .available
     }
@@ -225,6 +243,7 @@ struct AddFriendSheet: View {
     private func add(_ user: UserSearchResult) {
         Task {
             if await model.sendRequest(to: user, currentUid: currentUid, service: service) {
+                appState.friendRequestSent()
                 onRequestSent()
             }
         }
@@ -304,13 +323,19 @@ extension FirestoreService {
 
     func sendFriendRequest(from uid: String, to friendId: String) async throws {
         let db = Firestore.firestore()
-        let batch = db.batch()
         let now = FieldValue.serverTimestamp()
+        // Two separate writes, not one batch. The rules only let me *create*
+        // my "incoming" doc in their list, so if it's already there (e.g. I
+        // reset my account, which only clears my own `friends`), writing it
+        // again is denied. That means they already have my request: carry on.
+        do {
+            try await db.document("users/\(friendId)/friends/\(uid)")
+                .setData(["friendId": uid, "status": "incoming", "since": now])
+        } catch let error as FirestoreErrorCode where error.code == .permissionDenied {
+            // Already requested before; their side is fine as it is.
+        }
         // `since` matches the Friend model (docs/plan.md); `createdAt` made Friends fail to load.
-        batch.setData(["friendId": friendId, "status": "pending", "since": now],
-                      forDocument: db.document("users/\(uid)/friends/\(friendId)"))
-        batch.setData(["friendId": uid, "status": "incoming", "since": now],
-                      forDocument: db.document("users/\(friendId)/friends/\(uid)"))
-        try await batch.commit()
+        try await db.document("users/\(uid)/friends/\(friendId)")
+            .setData(["friendId": friendId, "status": "pending", "since": now])
     }
 }

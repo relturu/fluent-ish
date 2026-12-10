@@ -448,6 +448,20 @@ service cloud.firestore {
         allow write: if isMe(uid);
       }
       match /{sub=**} { allow read, write: if isMe(uid); }
+      match /friends/{friendId} {
+        // Someone can drop an incoming request into my list, but only as themselves.
+        allow create: if signedIn()
+          && request.auth.uid == friendId
+          && request.resource.data.friendId == request.auth.uid
+          && request.resource.data.status == "incoming";
+
+        // The person I asked can flip my pending request to accepted.
+        allow update: if signedIn()
+          && request.auth.uid == friendId
+          && resource.data.status == "pending"
+          && request.resource.data.status == "accepted"
+          && request.resource.data.friendId == resource.data.friendId;
+      }
     }
     match /{path=**}/progress/{lang} {     // collection-group leaderboard query
       allow read: if signedIn();
@@ -476,7 +490,7 @@ service cloud.firestore {
 }
 ```
 
-Shared content is read-only in the app. The seed scripts write it with the Firebase Admin SDK, which bypasses these rules, so Azure results get cached into content at seed time rather than from the app. V1 friend lists are seeded the same way. Letting users add each other is a V2 rule change, because adding a friend means writing to the other person's friends list.
+Shared content is read-only in the app. The seed scripts write it with the Firebase Admin SDK, which bypasses these rules, so Azure results get cached into content at seed time rather than from the app. V1 friend lists are seeded the same way. Users can also add each other from Add Friends (Friends tab or Settings): a request writes `pending` into my own `friends` and `incoming` into the other person's. The `friends/{friendId}` rule (added in the console, copied here Dec 10) allows only *creating* that `incoming` doc as myself, and flipping `pending` → `accepted` (no Accept button yet). Sending the same request twice is an update, so it's denied; the Add sheet reads my `friends` list when it opens and shows Following / Friends instead of Add for anyone already in it. Reset only clears my own `friends`, so the other person's `incoming` doc can outlive it: `sendFriendRequest` writes the two docs separately and treats "permission denied" on theirs as "already requested", then writes my `pending`.
 
 ## Collection structure
 
