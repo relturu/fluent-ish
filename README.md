@@ -6,6 +6,15 @@ Fluent·ish is an iOS app for learning Spanish, French, Italian or Portuguese th
 
 Built by a four-person team for **CMU 67-443 (Mobile Application Design & Development), Fall 2026**.
 
+> **📋 For graders: project documentation**
+> | Deliverable | Where |
+> |---|---|
+> | Design decisions | [`docs/design-decisions.md`](docs/design-decisions.md) |
+> | Tech decisions | [`docs/tech-decisions.md`](docs/tech-decisions.md) |
+> | Testing & known issues | [`docs/testing.md`](docs/testing.md) |
+> | Data model, Firestore sample data & screenshots | [`docs/plan.md`](docs/plan.md), [`docs/sample-data.json`](docs/sample-data.json), [`docs/screenshots/firestore/`](docs/screenshots/firestore/) |
+> | Azure Translator API screenshots | [`docs/screenshots/api/`](docs/screenshots/api/) |
+
 | Today | Connections | Exercises | Toto |
 |---|---|---|---|
 | ![Today screen](docs/screenshots/design/today-1.png) | ![Connections game](docs/screenshots/design/connections-1-playing.png) | ![Fill in the blank exercise](docs/screenshots/design/fill-blank-playing.png) | ![Toto the mascot](docs/screenshots/design/mascot.png) |
