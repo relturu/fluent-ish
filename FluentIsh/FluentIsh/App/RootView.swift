@@ -21,6 +21,10 @@ struct RootView: View {
     var body: some View {
         content
             .preferredColorScheme(darkMode ? .dark : .light)
+            // Text follows the user's size setting up to the first accessibility
+            // size. Beyond that some fixed-size layouts would need rework; raise
+            // this once they've been checked on a device.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     @ViewBuilder
