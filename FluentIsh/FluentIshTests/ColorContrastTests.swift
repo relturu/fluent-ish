@@ -174,10 +174,12 @@ struct ColorContrastTests {
         #expect(contrast(.flame, on: .sunny, mode) < aa)
     }
 
-    /// "Level 4" pills: purple text on a light purple wash (8%).
+    /// "Level 4" pills: purple text on a light purple wash (8%). The pill sits
+    /// on the page background, cards and sheets (never on the beige segment track).
     @Test(arguments: ContrastMode.allCases)
     func theLevelPillTextIsReadable(mode: ContrastMode) {
-        for (name, surface) in surfaces {
+        let pillSurfaces = surfaces.filter { ["canvas", "card", "modal"].contains($0.name) }
+        for (name, surface) in pillSurfaces {
             let wash = rgb(Color.connPurple.opacity(0.08), mode, over: surface)
             let value = ratio(rgb(.purpleText, mode), wash)
             #expect(value >= aa, "purple pill on \(name): \(value)")
