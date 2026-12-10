@@ -216,17 +216,33 @@ final class FirestoreService {
     /// Words by ID, in the order asked for. Firestore's `in` filter takes at
     /// most 30 values, so longer lists are fetched in chunks.
     func words(ids: [String]) async throws -> [Word] {
-        var byId: [String: Word] = [:]
-        for chunk in ids.chunked(into: 30) {
-            let snapshot = try await db.collection("words")
-                .whereField(FieldPath.documentID(), in: chunk)
-                .getDocuments()
-            for doc in snapshot.documents {
-                byId[doc.documentID] = try doc.data(as: Word.self)
+        // Only ask for what isn't cached, split into Firestore's 30-ID limit,
+        // and send the chunks at the same time instead of one after another.
+        let missing = Array(Set(ids.filter { wordCache[$0] == nil }))
+        if !missing.isEmpty {
+            let db = self.db
+            try await withThrowingTaskGroup(of: [Word].self) { group in
+                for chunk in missing.chunked(into: 30) {
+                    group.addTask { @MainActor in
+                        let snapshot = try await db.collection("words")
+                            .whereField(FieldPath.documentID(), in: chunk)
+                            .getDocuments()
+                        return try snapshot.documents.map { try $0.data(as: Word.self) }
+                    }
+                }
+                for try await fetched in group {
+                    for word in fetched { if let id = word.id { wordCache[id] = word } }
+                }
             }
         }
-        return ids.compactMap { byId[$0] }
+        return ids.compactMap { wordCache[$0] }
     }
+
+    /// Words already read this session, by ID. Word content is only written by
+    /// the seed script, so it can't change while the app runs; Today and
+    /// Progress both ask for the same words on every reload. (After re-seeding
+    /// `words`, relaunch the app to see the change.)
+    private var wordCache: [String: Word] = [:]
 
     /// Words almost everyone knows (hola, gracias…), marked `starter: true`.
     /// They stand in for the all-time bank until a new user has one.
@@ -265,11 +281,18 @@ final class FirestoreService {
     func lessonDeck(uid: String, language: String, lesson: VocabLesson) async throws -> LessonDeck {
         var seen: Set<String> = []
         let progressRef = db.collection("users/\(uid)/wordProgress")
-        for chunk in lesson.newWordIds.chunked(into: 30) {
-            let snapshot = try await progressRef
-                .whereField(FieldPath.documentID(), in: chunk)
-                .getDocuments()
-            seen.formUnion(snapshot.documents.map(\.documentID))
+        // The chunks go out together; a 10-word lesson is one chunk today, but
+        // this keeps it from adding a round trip per 30 words if lessons grow.
+        try await withThrowingTaskGroup(of: [String].self) { group in
+            for chunk in lesson.newWordIds.chunked(into: 30) {
+                group.addTask { @MainActor in
+                    let snapshot = try await progressRef
+                        .whereField(FieldPath.documentID(), in: chunk)
+                        .getDocuments()
+                    return snapshot.documents.map(\.documentID)
+                }
+            }
+            for try await ids in group { seen.formUnion(ids) }
         }
         let deck = ProgressRules.dailyDeck(newWordIds: lesson.newWordIds, alreadySeen: seen)
         guard deck.wordIds.count == lesson.wordCount else {
