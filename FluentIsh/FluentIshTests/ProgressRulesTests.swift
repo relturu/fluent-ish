@@ -238,10 +238,10 @@ struct ScoreTests {
     }
 
     @Test func gameXPMatchesSeededLog() {
-        // Sofía, Oct 22: vocab 30 + connections 0.75 + word guess 0.83 + crossword 1.0 = 108 XP.
+        // Sofía, Oct 22: vocab 30 + connections 0.75 + crossword 1.0 = 83 XP.
         let total = ProgressRules.vocabLessonXP
-            + ProgressRules.gameXP(score: 0.75) + ProgressRules.gameXP(score: 0.83) + ProgressRules.gameXP(score: 1)
-        #expect(total == 108)
+            + ProgressRules.gameXP(score: 0.75) + ProgressRules.gameXP(score: 1)
+        #expect(total == 83)
     }
 
     @Test func hintsCostXPButNeverBelowZero() {

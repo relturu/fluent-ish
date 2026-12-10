@@ -61,7 +61,7 @@ Each game is worth up to 30 XP, and every hint costs 5. A How to Play sheet open
 | Backend | Firebase Firestore, Firebase Anonymous Auth |
 | Language data | Azure AI Translator (dictionary lookups, examples, translation) |
 | Content pipeline | Node.js scripts that validate and upload handwritten seed data |
-| Tests | About 425 unit tests (Swift Testing and XCTest), plus seed, security-rule and live-database checks |
+| Tests | Over 500 unit tests (Swift Testing and XCTest), plus seed, security-rule and live-database checks |
 | Design | Prototyped in Google AI Studio (React), then rebuilt natively |
 
 ## Learn more

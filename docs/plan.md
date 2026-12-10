@@ -275,7 +275,8 @@ Word Cookies replaced Word Guess, so Word Guess is removed from the app on branc
 - [x] 6. Onboarding (Arielle's screen, agreed): the favourite-games step offers Word Cookies instead of Word Guess, and it's preselected. (`25a0d3f`)
 - [x] 7. Docs: this section, `CLAUDE.md`, `app-guide.md`, `porting-guide.md`, `word-cookies-handoff.md`.
 - [x] Final check: all tests pass (260 on Nov 29), then play Connections and Word Cookies and check the Crossword preview on the simulator.
-- [ ] Later, once everyone has merged: remove `wordGuess` from `dailyPuzzles.json`, `schemas.js` and `check-seed.js`, then re-seed. Ask Sai first.
+- [x] Dec 10 (branch `cleanup/word-guess-leftovers`): removed `wordGuess` from `dailyPuzzles.json`, `dailyLog.json` (with `xpEarned` lowered to match), `schemas.js` and `check-seed.js`; Word Guess screenshots and doc mentions; the `wordGuess` comments and test key in Swift. `GameResult.guesses` is kept.
+- [ ] Re-seed `dailyPuzzles` and `dailyLog` so the live database matches. Not done yet: ask Sai first.
 
 ### Celebrations (started Dec 1, 2026, Sai)
 Sounds, praise and confetti for every game and exercise, branch `animations`. Praise is in the language being learned, with the English underneath, so it teaches a little too.
@@ -769,7 +770,7 @@ struct DailyLog: Codable, Identifiable {            // users/{uid}/dailyLog/{lan
     var language: String
     var vocabCompleted: Bool
     var vocabScore: Double?
-    var games: [String: GameResult]   // "connections", "crossword", "wordCookies" (older logs may have "wordGuess")
+    var games: [String: GameResult]   // "connections", "crossword", "wordCookies"
     var exercisesCompleted: [String]
     var xpEarned: Int
     var minutesSpent: Int

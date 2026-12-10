@@ -89,7 +89,7 @@ struct DailyLog: nonisolated Codable, Identifiable {            // users/{uid}/d
     var language: String
     var vocabCompleted: Bool
     var vocabScore: Double?
-    var games: [String: GameResult]   // "connections", "crossword", "wordCookies" (older logs may have "wordGuess")
+    var games: [String: GameResult]   // "connections", "crossword", "wordCookies"
     var exercisesCompleted: [String]
     var xpEarned: Int
     var minutesSpent: Int

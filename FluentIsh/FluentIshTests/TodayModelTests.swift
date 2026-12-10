@@ -197,8 +197,8 @@ struct TodayCounterTests {
         #expect(V1Games.completed(in: log(["connections": game(.inProgress), "wordCookies": game(.notStarted)])) == 0)
     }
 
-    @Test func oldWordGuessLogsDontCount() {
-        let games = ["wordGuess": game(.completed)]
+    @Test func unknownGameKeysDontCount() {
+        let games = ["retiredGame": game(.completed)]
         #expect(V1Games.completed(in: log(games)) == 0)
     }
 }

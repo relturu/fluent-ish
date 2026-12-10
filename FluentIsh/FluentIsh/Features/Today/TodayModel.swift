@@ -183,8 +183,8 @@ enum TodayRoute: Hashable {
     case exercise(id: String)
 }
 
-/// The games that count toward "x/3" on Today. Word Cookies replaced Word
-/// Guess (docs/plan.md "Word Cookies"); old logs may still have "wordGuess".
+/// The games that count toward "x/3" on Today. Any other key in a log is
+/// ignored.
 enum V1Games {
     static let keys = ["connections", "crossword", "wordCookies"]
 
