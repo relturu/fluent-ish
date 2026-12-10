@@ -16,14 +16,14 @@
       "size": 5,
       "solution": ["TARDE", "A#I#N", "COSTE", "O#A#R", "SUSTO"],
       "cluesAcross": [
-        { "number": 1, "row": 0, "col": 0, "clue": "Parte del día después del mediodía", "answer": "TARDE" },
-        { "number": 4, "row": 2, "col": 0, "clue": "Lo que cuesta algo", "answer": "COSTE" },
-        { "number": 5, "row": 4, "col": 0, "clue": "Lo que sientes al ver un fantasma", "answer": "SUSTO" }
+        { "number": 1, "row": 0, "col": 0, "clue": "Parte del día después del mediodía", "clue_en": "Part of the day after noon", "answer": "TARDE" },
+        { "number": 4, "row": 2, "col": 0, "clue": "Lo que cuesta algo", "clue_en": "What something costs", "answer": "COSTE" },
+        { "number": 5, "row": 4, "col": 0, "clue": "Lo que sientes al ver un fantasma", "clue_en": "What you feel when you see a ghost", "answer": "SUSTO" }
       ],
       "cluesDown": [
-        { "number": 1, "row": 0, "col": 0, "clue": "Comida mexicana con tortilla", "answer": "TACOS" },
-        { "number": 2, "row": 0, "col": 2, "clue": "Nunca faltan en la sobremesa", "answer": "RISAS" },
-        { "number": 3, "row": 0, "col": 4, "clue": "Primer mes del año", "answer": "ENERO" }
+        { "number": 1, "row": 0, "col": 0, "clue": "Comida mexicana con tortilla", "clue_en": "Mexican food made with a tortilla", "answer": "TACOS" },
+        { "number": 2, "row": 0, "col": 2, "clue": "Nunca faltan en la sobremesa", "clue_en": "They're never missing after a meal at the table", "answer": "RISAS" },
+        { "number": 3, "row": 0, "col": 4, "clue": "Primer mes del año", "clue_en": "First month of the year", "answer": "ENERO" }
       ]
     },
     "wordCookies": {
@@ -56,14 +56,14 @@
       "size": 5,
       "solution": ["PLATO", "A#B#R", "NORTE", "E#I#J", "SALSA"],
       "cluesAcross": [
-        { "number": 1, "row": 0, "col": 0, "clue": "Donde se sirve la comida", "answer": "PLATO" },
-        { "number": 4, "row": 2, "col": 0, "clue": "Lo contrario del sur", "answer": "NORTE" },
-        { "number": 5, "row": 4, "col": 0, "clue": "Va encima de la pasta... y también se baila", "answer": "SALSA" }
+        { "number": 1, "row": 0, "col": 0, "clue": "Donde se sirve la comida", "clue_en": "Where food is served", "answer": "PLATO" },
+        { "number": 4, "row": 2, "col": 0, "clue": "Lo contrario del sur", "clue_en": "The opposite of south", "answer": "NORTE" },
+        { "number": 5, "row": 4, "col": 0, "clue": "Va encima de la pasta... y también se baila", "clue_en": "It goes on top of pasta... and it's also danced", "answer": "SALSA" }
       ],
       "cluesDown": [
-        { "number": 1, "row": 0, "col": 0, "clue": "Se compran en la panadería", "answer": "PANES" },
-        { "number": 2, "row": 0, "col": 2, "clue": "Mes entre marzo y mayo", "answer": "ABRIL" },
-        { "number": 3, "row": 0, "col": 4, "clue": "Parte del cuerpo para oír", "answer": "OREJA" }
+        { "number": 1, "row": 0, "col": 0, "clue": "Se compran en la panadería", "clue_en": "You buy them at the bakery", "answer": "PANES" },
+        { "number": 2, "row": 0, "col": 2, "clue": "Mes entre marzo y mayo", "clue_en": "Month between March and May", "answer": "ABRIL" },
+        { "number": 3, "row": 0, "col": 4, "clue": "Parte del cuerpo para oír", "clue_en": "Part of the body used for hearing", "answer": "OREJA" }
       ]
     },
     "wordCookies": {
@@ -96,14 +96,14 @@
       "size": 5,
       "solution": ["VISTA", "A#I#P", "CIELO", "A#T#Y", "SUELO"],
       "cluesAcross": [
-        { "number": 1, "row": 0, "col": 0, "clue": "Lo que ves desde un mirador", "answer": "VISTA" },
-        { "number": 4, "row": 2, "col": 0, "clue": "Arriba, azul y con nubes", "answer": "CIELO" },
-        { "number": 5, "row": 4, "col": 0, "clue": "Lo que pisas al caminar", "answer": "SUELO" }
+        { "number": 1, "row": 0, "col": 0, "clue": "Lo que ves desde un mirador", "clue_en": "What you see from a lookout point", "answer": "VISTA" },
+        { "number": 4, "row": 2, "col": 0, "clue": "Arriba, azul y con nubes", "clue_en": "Up above, blue and with clouds", "answer": "CIELO" },
+        { "number": 5, "row": 4, "col": 0, "clue": "Lo que pisas al caminar", "clue_en": "What you step on when you walk", "answer": "SUELO" }
       ],
       "cluesDown": [
-        { "number": 1, "row": 0, "col": 0, "clue": "Animales del campo que dan leche", "answer": "VACAS" },
-        { "number": 2, "row": 0, "col": 2, "clue": "Número de días de la semana", "answer": "SIETE" },
-        { "number": 3, "row": 0, "col": 4, "clue": "La ayuda que te da un amigo", "answer": "APOYO" }
+        { "number": 1, "row": 0, "col": 0, "clue": "Animales del campo que dan leche", "clue_en": "Farm animals that give milk", "answer": "VACAS" },
+        { "number": 2, "row": 0, "col": 2, "clue": "Número de días de la semana", "clue_en": "Number of days in the week", "answer": "SIETE" },
+        { "number": 3, "row": 0, "col": 4, "clue": "La ayuda que te da un amigo", "clue_en": "The help a friend gives you", "answer": "APOYO" }
       ]
     },
     "wordCookies": {
@@ -136,14 +136,14 @@
       "size": 5,
       "solution": ["LOCAL", "I#A#L", "SILLA", "T#L#M", "ACERA"],
       "cluesAcross": [
-        { "number": 1, "row": 0, "col": 0, "clue": "Tienda o bar en la planta baja de un edificio", "answer": "LOCAL" },
-        { "number": 4, "row": 2, "col": 0, "clue": "Mueble para sentarse", "answer": "SILLA" },
-        { "number": 5, "row": 4, "col": 0, "clue": "Parte de la calle para los peatones", "answer": "ACERA" }
+        { "number": 1, "row": 0, "col": 0, "clue": "Tienda o bar en la planta baja de un edificio", "clue_en": "Shop or bar on the ground floor of a building", "answer": "LOCAL" },
+        { "number": 4, "row": 2, "col": 0, "clue": "Mueble para sentarse", "clue_en": "Furniture for sitting", "answer": "SILLA" },
+        { "number": 5, "row": 4, "col": 0, "clue": "Parte de la calle para los peatones", "clue_en": "Part of the street for pedestrians", "answer": "ACERA" }
       ],
       "cluesDown": [
-        { "number": 1, "row": 0, "col": 0, "clue": "La escribes antes de ir a la compra", "answer": "LISTA" },
-        { "number": 2, "row": 0, "col": 2, "clue": "Tiene nombre, número y muchos vecinos", "answer": "CALLE" },
-        { "number": 3, "row": 0, "col": 4, "clue": "Animal de los Andes... o el fuego de una vela", "answer": "LLAMA" }
+        { "number": 1, "row": 0, "col": 0, "clue": "La escribes antes de ir a la compra", "clue_en": "You write it before going grocery shopping", "answer": "LISTA" },
+        { "number": 2, "row": 0, "col": 2, "clue": "Tiene nombre, número y muchos vecinos", "clue_en": "It has a name, a number and many neighbors", "answer": "CALLE" },
+        { "number": 3, "row": 0, "col": 4, "clue": "Animal de los Andes... o el fuego de una vela", "clue_en": "Animal of the Andes... or the flame of a candle", "answer": "LLAMA" }
       ]
     },
     "wordCookies": {
@@ -176,14 +176,14 @@
       "size": 5,
       "solution": ["VELAS", "E#A#A", "NIVEL", "T#A#I", "ABRIR"],
       "cluesAcross": [
-        { "number": 1, "row": 0, "col": 0, "clue": "Las soplas en la tarta de cumpleaños", "answer": "VELAS" },
-        { "number": 4, "row": 2, "col": 0, "clue": "A1, B1 o C1, por ejemplo", "answer": "NIVEL" },
-        { "number": 5, "row": 4, "col": 0, "clue": "Lo que haces con los regalos", "answer": "ABRIR" }
+        { "number": 1, "row": 0, "col": 0, "clue": "Las soplas en la tarta de cumpleaños", "clue_en": "You blow them out on the birthday cake", "answer": "VELAS" },
+        { "number": 4, "row": 2, "col": 0, "clue": "A1, B1 o C1, por ejemplo", "clue_en": "A1, B1 or C1, for example", "answer": "NIVEL" },
+        { "number": 5, "row": 4, "col": 0, "clue": "Lo que haces con los regalos", "clue_en": "What you do with gifts", "answer": "ABRIR" }
       ],
       "cluesDown": [
-        { "number": 1, "row": 0, "col": 0, "clue": "Lo contrario de compra", "answer": "VENTA" },
-        { "number": 2, "row": 0, "col": 2, "clue": "Lo que haces con los platos después de la fiesta", "answer": "LAVAR" },
-        { "number": 3, "row": 0, "col": 4, "clue": "Ir de fiesta: ___ de noche", "answer": "SALIR" }
+        { "number": 1, "row": 0, "col": 0, "clue": "Lo contrario de compra", "clue_en": "The opposite of purchase", "answer": "VENTA" },
+        { "number": 2, "row": 0, "col": 2, "clue": "Lo que haces con los platos después de la fiesta", "clue_en": "What you do with the dishes after the party", "answer": "LAVAR" },
+        { "number": 3, "row": 0, "col": 4, "clue": "Ir de fiesta: ___ de noche", "clue_en": "Going out partying: ___ at night", "answer": "SALIR" }
       ]
     },
     "wordCookies": {
@@ -216,14 +216,14 @@
       "size": 5,
       "solution": ["PLAZO", "A#V#C", "PRISA", "E#O#S", "LENTO"],
       "cluesAcross": [
-          { "number": 1, "row": 0, "col": 0, "clue": "Fecha límite para entregar un trabajo", "answer": "PLAZO" },
-          { "number": 4, "row": 2, "col": 0, "clue": "La tienes cuando llegas tarde a una reunión", "answer": "PRISA" },
-          { "number": 5, "row": 4, "col": 0, "clue": "Lo contrario de rápido", "answer": "LENTO" }
+        { "number": 1, "row": 0, "col": 0, "clue": "Fecha límite para entregar un trabajo", "clue_en": "Deadline for turning in a piece of work", "answer": "PLAZO" },
+        { "number": 4, "row": 2, "col": 0, "clue": "La tienes cuando llegas tarde a una reunión", "clue_en": "You have it when you're running late to a meeting", "answer": "PRISA" },
+        { "number": 5, "row": 4, "col": 0, "clue": "Lo contrario de rápido", "clue_en": "The opposite of fast", "answer": "LENTO" }
       ],
       "cluesDown": [
-          { "number": 1, "row": 0, "col": 0, "clue": "Lo usa la impresora de la oficina", "answer": "PAPEL" },
-          { "number": 2, "row": 0, "col": 2, "clue": "Lo tomas para un viaje de negocios", "answer": "AVION" },
-          { "number": 3, "row": 0, "col": 4, "clue": "Cuando se pone el sol (sinónimo de atardecer)", "answer": "OCASO" }
+        { "number": 1, "row": 0, "col": 0, "clue": "Lo usa la impresora de la oficina", "clue_en": "The office printer uses it", "answer": "PAPEL" },
+        { "number": 2, "row": 0, "col": 2, "clue": "Lo tomas para un viaje de negocios", "clue_en": "You take it for a business trip", "answer": "AVION" },
+        { "number": 3, "row": 0, "col": 4, "clue": "Cuando se pone el sol (sinónimo de atardecer)", "clue_en": "When the sun goes down (synonym of sunset)", "answer": "OCASO" }
       ]
     },
     "wordCookies": {
@@ -256,14 +256,14 @@
       "size": 5,
       "solution": ["NOCHE", "O#A#N", "TARDE", "A#N#R", "SUEÑO"],
       "cluesAcross": [
-          { "number": 1, "row": 0, "col": 0, "clue": "El viernes por la ___ salimos a cenar", "answer": "NOCHE" },
-          { "number": 4, "row": 2, "col": 0, "clue": "Entre el mediodía y la noche", "answer": "TARDE" },
-          { "number": 5, "row": 4, "col": 0, "clue": "Tener ___: querer dormir", "answer": "SUEÑO" }
+        { "number": 1, "row": 0, "col": 0, "clue": "El viernes por la ___ salimos a cenar", "clue_en": "On Friday ___ we go out to dinner", "answer": "NOCHE" },
+        { "number": 4, "row": 2, "col": 0, "clue": "Entre el mediodía y la noche", "clue_en": "Between noon and night", "answer": "TARDE" },
+        { "number": 5, "row": 4, "col": 0, "clue": "Tener ___: querer dormir", "clue_en": "To feel ___: wanting to sleep", "answer": "SUEÑO" }
       ],
       "cluesDown": [
-          { "number": 1, "row": 0, "col": 0, "clue": "Las apuntas en una libreta para no olvidar nada", "answer": "NOTAS" },
-          { "number": 2, "row": 0, "col": 2, "clue": "Se pone en la parrilla en una barbacoa", "answer": "CARNE" },
-          { "number": 3, "row": 0, "col": 4, "clue": "El mes de los propósitos de Año Nuevo", "answer": "ENERO" }
+        { "number": 1, "row": 0, "col": 0, "clue": "Las apuntas en una libreta para no olvidar nada", "clue_en": "You jot them down in a notebook so you don't forget anything", "answer": "NOTAS" },
+        { "number": 2, "row": 0, "col": 2, "clue": "Se pone en la parrilla en una barbacoa", "clue_en": "It goes on the grill at a barbecue", "answer": "CARNE" },
+        { "number": 3, "row": 0, "col": 4, "clue": "El mes de los propósitos de Año Nuevo", "clue_en": "The month of New Year's resolutions", "answer": "ENERO" }
       ]
     },
     "wordCookies": {
@@ -295,8 +295,8 @@
     "crossword": {
       "size": 3,
       "solution": ["AMI", "I##", "R##"],
-      "cluesAcross": [{ "number": 1, "row": 0, "col": 0, "clue": "Une personne qu'on aime bien", "answer": "AMI" }],
-      "cluesDown": [{ "number": 1, "row": 0, "col": 0, "clue": "L'atmosphère qu'on respire", "answer": "AIR" }]
+      "cluesAcross": [{ "number": 1, "row": 0, "col": 0, "clue": "Une personne qu'on aime bien", "clue_en": "A person you're fond of", "answer": "AMI" }],
+      "cluesDown": [{ "number": 1, "row": 0, "col": 0, "clue": "L'atmosphère qu'on respire", "clue_en": "The atmosphere we breathe", "answer": "AIR" }]
     },
     "wordCookies": {
       "baseWordId": "w_fr_maison",
@@ -327,8 +327,8 @@
     "crossword": {
       "size": 4,
       "solution": ["CIAO", "A###", "S###", "A###"],
-      "cluesAcross": [{ "number": 1, "row": 0, "col": 0, "clue": "Un saluto informale", "answer": "CIAO" }],
-      "cluesDown": [{ "number": 1, "row": 0, "col": 0, "clue": "Dove si vive", "answer": "CASA" }]
+      "cluesAcross": [{ "number": 1, "row": 0, "col": 0, "clue": "Un saluto informale", "clue_en": "An informal greeting", "answer": "CIAO" }],
+      "cluesDown": [{ "number": 1, "row": 0, "col": 0, "clue": "Dove si vive", "clue_en": "Where one lives", "answer": "CASA" }]
     },
     "wordCookies": {
       "baseWordId": "w_it_mercato",
@@ -359,8 +359,8 @@
     "crossword": {
       "size": 3,
       "solution": ["OLA", "P##", "A##"],
-      "cluesAcross": [{ "number": 1, "row": 0, "col": 0, "clue": "Uma saudação", "answer": "OLA" }],
-      "cluesDown": [{ "number": 1, "row": 0, "col": 0, "clue": "Uma exclamação informal", "answer": "OPA" }]
+      "cluesAcross": [{ "number": 1, "row": 0, "col": 0, "clue": "Uma saudação", "clue_en": "A greeting", "answer": "OLA" }],
+      "cluesDown": [{ "number": 1, "row": 0, "col": 0, "clue": "Uma exclamação informal", "clue_en": "An informal exclamation", "answer": "OPA" }]
     },
     "wordCookies": {
       "baseWordId": "w_pt_amigos",
