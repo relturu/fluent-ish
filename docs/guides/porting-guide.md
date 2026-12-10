@@ -1,14 +1,14 @@
 # Porting an AI Studio screen to SwiftUI
 
-How to turn a screen from the AI Studio prototype (React + Tailwind) into a SwiftUI screen in this app. Written so you can hand it to your own AI agent along with `docs/app-guide.md`. Section 6 is a prompt to paste in.
+How to turn a screen from the AI Studio prototype (React + Tailwind) into a SwiftUI screen in this app. Written so you can hand it to your own AI agent along with `docs/guides/app-guide.md`. Section 6 is a prompt to paste in.
 
 **Inputs**
 
 | What | Where |
 |---|---|
 | Prototype source (read-only reference) | `design/ai-studio/src/` |
-| Screenshots | `docs/design_screenshots/` |
-| How the Swift app works (styling, data, `record`) | `docs/app-guide.md` |
+| Screenshots | `docs/screenshots/design/` |
+| How the Swift app works (styling, data, `record`) | `docs/guides/app-guide.md` |
 | Data model and game rules (source of truth) | `docs/plan.md` |
 | A finished port to copy | `FluentIsh/FluentIsh/Components/GameHeaderBar.swift` (section 5) |
 
@@ -130,7 +130,7 @@ The prototype is a mockup. Its numbers and some of its logic are placeholders. *
 
 ## 4. Steps
 
-1. Read your rows in sections 1 and 2, the screenshots, and `docs/app-guide.md`.
+1. Read your rows in sections 1 and 2, the screenshots, and `docs/guides/app-guide.md`.
 2. Create `Features/<Screen>/` with:
    - `<Screen>View.swift`: the UI.
    - `<Screen>Model.swift`, if it loads data: an `@Observable` class, like `TodayModel`.
@@ -226,11 +226,11 @@ You are porting one screen of the Fluent·ish iOS app from a React/Tailwind prot
 
 Screen: [Connections]
 Prototype code: design/ai-studio/src/[pages/GamesAndExercises.tsx lines 446–681]
-Screenshots: docs/design_screenshots/[connections-1-playing.png, connections-2-group-solved.png]
+Screenshots: docs/screenshots/design/[connections-1-playing.png, connections-2-group-solved.png]
 
 Read these first, in order:
-1. docs/porting-guide.md (how to translate the prototype, and what NOT to copy from it)
-2. docs/app-guide.md (the app's structure, styling components and data APIs)
+1. docs/guides/porting-guide.md (how to translate the prototype, and what NOT to copy from it)
+2. docs/guides/app-guide.md (the app's structure, styling components and data APIs)
 3. docs/plan.md, "Defaults to implement" (scoring, XP and rule values; these override the prototype)
 4. FluentIsh/FluentIsh/Components/GameHeaderBar.swift (a finished port to imitate)
 5. FluentIsh/FluentIsh/Features/Today/TodayView.swift: TodayDestination (my filler screen

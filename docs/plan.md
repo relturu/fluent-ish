@@ -25,7 +25,7 @@ _Created Oct 23, 2026. This doc is the source of truth. If a field name changes,
 - [x] 5. Seed JSON for every collection + `scripts/check-seed.js` passes (≈4,300 checks; see "Seed data format" below)
 - [x] 6. `scripts/seed.js` writes everything; second run changes nothing (114 docs). Setup: `cd scripts && npm install`. Run: `node seed.js --dry-run`, then `node seed.js`. It runs `check-seed.js` first, writes only changed docs and never deletes.
 - [x] 7. `scripts/verify.js` + in-app DEBUG smoke test pass. `node scripts/verify.js` checks the live DB and the 3 indexed queries. `node scripts/demo-user.js <uid>` copies Sofía's data to your simulator's anonymous uid, then run the app and look for 🧪 lines (`Debug/DataSmokeTest.swift`, 16 checks). Models use `nonisolated Codable` because the project defaults to MainActor isolation.
-- [x] 8. `docs/sample-data.json` (regenerate with `node scripts/export-sample.js`) + console screenshots in `docs/firestore_screenshots/` (collections list, `users/u_sofia`, progress, dailyLog, dailyPuzzles, posts, rules, indexes). The TA doesn't need Viewer access to the Firebase project; the screenshots are the deliverable.
+- [x] 8. `docs/sample-data.json` (regenerate with `node scripts/export-sample.js`) + console screenshots in `docs/screenshots/firestore/` (collections list, `users/u_sofia`, progress, dailyLog, dailyPuzzles, posts, rules, indexes). The TA doesn't need Viewer access to the Firebase project; the screenshots are the deliverable.
 
 ### Seed data format (`firebase/seed/`)
 - **One JSON array per collection; the file name is the collection name** (e.g. `words.json`, `dailyLog.json`). `scripts/enrich-azure.js` reads `words.json` and `dailyPrompts.json` in this format.
@@ -78,7 +78,7 @@ The UI is rebuilt in SwiftUI from the Google AI Studio prototype (React/Vite, ke
 - [x] 7. Today (`Features/Today/`): greeting with a daily Toto line, Daily Vocab card (deck from `lessonDeck`: aqua review / orange new chips), Today's Games with live previews from `todayLog` (solved Connections rows in group colours, last Word Guess colours with letters hidden, real crossword grid), Skill Exercises with Easy/Medium/Hard (`@AppStorage("exerciseDifficulty")`, falls back to the one seeded exercise per type). Game and exercise (i)/About buttons open `InfoSheet`; the vocab card starts the lesson directly. The level pill opens `LevelProgressSheet`. `Services/GameRules.swift`: Word Guess colouring (repeated letters, accents ignored, Ñ kept) + crossword black squares. Play buttons push placeholders until steps 8, 10–13. DEBUG: `-todaySheet …`, `-scrollBottom YES`.
 **Scope change (Nov 4):** Arielle's part is the styling integration (AI Studio → Xcode) and Firebase. The remaining screens belong to teammates (see the sprint timeline), so steps 8–10 only leave styled filler and a handoff for them.
 - [x] 8. Filler screens (`Components/FillerScreen.swift`): Play/Start on Today opens a `FillerScreen` naming the owner (vocab Sean, Connections Jessica, Word Guess Sai, exercises Arielle). Its DEBUG "Finish (test)" button makes the same `appState.record(...)` call the real screen should make, then shows the celebration (+XP, or +0 on a replay). Progress, Friends and Settings tabs show `FillerSection` cards per section; Settings keeps the dark mode switch. Crossword card shows "Soon" and the games counter is x/2 (`V1Games`). The top bar never squeezes its right-hand actions. DEBUG: `-todayOpen vocab|connections|wordGuess|exercise`.
-- [x] 9. Teammate handoff: `docs/app-guide.md` (linked from the README) covers running the app, folders, replacing each filler, styling, `AppState` / `record` / `FirestoreService` / rules, tests and DEBUG launch arguments.
+- [x] 9. Teammate handoff: `docs/guides/app-guide.md` (linked from the README) covers running the app, folders, replacing each filler, styling, `AppState` / `record` / `FirestoreService` / rules, tests and DEBUG launch arguments.
 - [x] 10. Wrap-up: 77 unit tests pass; PR #3 opens `feature/firebase-setup` → `main` (merges cleanly with the Azure PRs).
 - [x] 11. Skill Exercises, easy mode (Sprint 2): `Features/Exercises/` plays Fill in the Blank, Sentence Builder and Definition Match from the `exercises` collection (`ExerciseView` + `ExerciseItemViews`), then saves with `record(.exercise(id:))` and shows a simple recap (Sean's Session Review can replace it). Easy content: `ex_fill_easy_001`, `ex_build_easy_001`, plus the existing `ex_match_001`. New optional `promptEn` on exercise items (English line under a Fill in the Blank sentence). Rules in `Services/ExerciseRules.swift` (unit tested). Shared `ShakeEffect` and `FlowLayout` in `Components/`. The tab bar now sits below the pages instead of in a safe-area inset, so pushed screens' bottom buttons aren't hidden. DEBUG: `-todayOpen fillBlank|sentenceBuilder|definitionMatch` (with `-exerciseDifficulty easy`).
 - [x] 12. Daily Vocab Lesson (Sean): `Features/VocabDeck/VocabLessonView.swift` presents ten curated words in Card and List modes, with IPA, part of speech, definitions, examples and native audio. Completion saves every word through `completeVocabLesson`, awards 30 XP, and shows a Session Review (the XP earned and the words practiced) plus a level-up sheet when the level changes. The Today vocab card starts the lesson directly and has no info button.
@@ -259,7 +259,7 @@ A new daily game on branch `add-word-cookie`. It replaced Word Guess (see "Word 
 - [x] 3. Rules: `Features/Games/WordCookies/WordCookiesGame.swift`, `ProgressRules.wordCookiesScore`, `GameMix.wordCookiesAnswers(rows:foundWords:hintedWords:)`, 23 tests in `WordCookiesGameTests.swift` (Nov 27, 286/286 pass).
 - [x] 4. Screen (Nov 27): `WordCookiesView.swift` + `WordCookiesBoard.swift` (layout math, 11 tests in `WordCookiesBoardTests.swift`). Laid out like the real game: the base word alone on top, the other words in two columns below, same-size slots sized to fit so the board never scrolls. An indigo pan of 3D tiles with drag, round Shuffle (bottom-left) and Hint with hints-left badge (bottom-right). A found word's English shows in the pill above the pan (tap a found row to see it again); the end card lists every word with its English. Animations: found slots pop left to right, a rejected word shakes in coral and fades, a re-spelled row flashes; Reduce Motion drops the movement. Tap fallback for VoiceOver. It saves through an `onSave` closure.
 - [x] 5. Today (Nov 27): `TodayRoute.wordCookies`, a card with `WordCookiesPreview` (the same top + two-column layout, letterless), `TodayInfo.wordCookies`, `"wordCookies"` added to `V1Games.keys` (counter x/3), DEBUG `-todayOpen` / `-todaySheet wordCookies`.
-- [ ] 6. Docs: `docs/app-guide.md` (done Nov 27: screens table, data + seeding, DEBUG arguments). Still to do: tell Arielle (Today, word bank) and relturu (seed) before merging.
+- [ ] 6. Docs: `docs/guides/app-guide.md` (done Nov 27: screens table, data + seeding, DEBUG arguments). Still to do: tell Arielle (Today, word bank) and relturu (seed) before merging.
 - [ ] 7. Easier (Dec 6, branch `feature/word-cookies-clues-hints`): tap an unfound row for its English clue, and 5 hints instead of 3. Screen and rules only, no seed change.
 
 ### Word Guess removal (Nov 28, 2026, Sai)
@@ -390,6 +390,13 @@ The app's text now follows the user's text-size setting (Settings → Display & 
 - **Not scaled:** SF Symbol sizes (`.font(.system(size:))`).
 - `UIFont.brand` caches its fonts (`NSCache`), since views ask for the same few combinations on every redraw.
 
+### Docs tidy (Dec 9, 2026, Arielle)
+Branch `docs/repo-tidy`. Docs and file moves only, no app logic.
+- [x] README rewritten as a public overview; developer setup and the Azure instructions moved to `docs/guides/getting-started.md`
+- [x] New `docs/design-decisions.md`, `docs/tech-decisions.md`, `docs/testing.md` (testing layers, user testing, known issues)
+- [x] Moved `app-guide.md` and `porting-guide.md` to `docs/guides/`, screenshots to `docs/screenshots/{design,firestore,api}/`, the finished Word Cookies handoff to `docs/archive/`, and the root `Tests/` Azure scripts to `Playgrounds/azure-checks/`
+- [x] Removed junk: a stray `git diff` dump at the root, the duplicate root `package.json`/`package-lock.json` (use `scripts/`), and an empty `FluentIsh copy/` workspace
+
 ---
 
 ## Overview
@@ -417,7 +424,7 @@ The free Spark plan covers everything below. Azure is billed separately, so you 
 5. **Turn on Authentication.** Enable Anonymous sign-in for now, and add Email or Sign in with Apple later. Use the signed-in user's uid as the document ID in `users`.
 6. **Seed the content.** Add one real record per collection by hand in the console, or with a one-off seed script. The rubric requires at least one populated record in each collection.
 7. **Add indexes when asked.** The leaderboard query (below) needs a composite index. Firestore's error message includes a link that creates it in one click.
-8. **Show the TA the data.** Take a screenshot of each populated collection (saved in `docs/firestore_screenshots/`). The TA doesn't need Viewer access to the project.
+8. **Show the TA the data.** Take a screenshot of each populated collection (saved in `docs/screenshots/firestore/`). The TA doesn't need Viewer access to the project.
 
 ## Starter security rules
 
@@ -1168,7 +1175,7 @@ Task {
 - [x] Add at least one record to every collection in the table above, including the 4 user subcollections
 - [x] Paste in the security rules
 - [x] Write the JSON document with one clean sample per collection, without `//` comments (`docs/sample-data.json`)
-- [x] Take screenshots of each populated collection (`docs/firestore_screenshots/`; the TA doesn't need Viewer access)
+- [x] Take screenshots of each populated collection (`docs/screenshots/firestore/`; the TA doesn't need Viewer access)
 - [ ] Put all structs (Firestore and Azure) in one Models.swift file for the team
 
 ### Shared deliverables
@@ -1220,28 +1227,30 @@ Claude Code can't do these steps itself, because they need your accounts or Xcod
 - [ ] Install Node.js and the Firebase CLI (`npm install -g firebase-tools`, then `firebase login`)
 
 ### Repo layout
+_Updated Dec 9, 2026 to match the repo. `docs/guides/getting-started.md` has the same map with one line per folder._
 ```
-FluentIsh/                         Xcode project (team creates it)
-  FluentIsh/Models/FirestoreModels.swift
-  FluentIsh/Models/AzureModels.swift
-  FluentIsh/Services/AzureTranslator.swift
-  FluentIsh/Secrets.xcconfig       gitignored: AZURE_KEY, AZURE_REGION
-Playgrounds/AzureTranslator.playground
+FluentIsh/
+  FluentIsh/                       the app: App, Components, DesignSystem, Features/<Screen>, Models, Services, Debug
+  FluentIshTests/                  unit tests (Swift Testing + one XCTest file)
+  Secrets.xcconfig                 gitignored: AZURE_KEY, AZURE_REGION
+Playgrounds/
+  AzureTranslator.playground       Azure deliverable (key from the environment)
+  azure-checks/                    standalone Swift scripts for the Azure models
 firebase/
-  firebase.json
-  firestore.rules
-  firestore.indexes.json
+  firebase.json, firestore.rules, firestore.indexes.json
   seed/*.json                      one file per collection
   serviceAccount.json              gitignored
-scripts/
-  enrich-azure.js
-  seed.js
-  check-seed.js
-  verify.js
+scripts/                           Node: check-seed, seed, verify, test-rules, enrich-azure, demo-user, export-sample
   .env                             gitignored: AZURE_KEY, AZURE_REGION
+design/ai-studio/src/              the React prototype (read-only reference)
 docs/
   plan.md                          this doc
+  design-decisions.md, tech-decisions.md, testing.md
+  guides/                          getting-started, app-guide, porting-guide
+  screenshots/                     design/, firestore/, api/
+  archive/                         finished handoff notes
   sample-data.json                 rubric deliverable
+README.md                          project overview
 CLAUDE.md                          auto-loaded context for Claude Code
 ```
 
