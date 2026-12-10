@@ -386,7 +386,7 @@ private struct WeekLine: View {
                     .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
                     .foregroundStyle(Color.flameText)
                 PointMark(x: .value("Day", bar.weekday), y: .value("XP", bar.xp))
-                    .symbolSize(bar.isToday || bar.weekday == selectedWeekday ? 90 : 45)
+                    .symbolSize(pointSize(bar))
                     .foregroundStyle(color(bar))
             }
         }
@@ -395,20 +395,16 @@ private struct WeekLine: View {
         .chartYScale(domain: 0...Double(ProgressTabRules.chartMaxXP(week)) * 1.15)
         // A few gridlines with their XP numbers, so a dot's height is easy to read.
         .chartYAxis {
-            AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { _ in
+            AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { value in
                 AxisGridLine().foregroundStyle(Color.hairline)
-                AxisValueLabel()
-                    .font(.jakarta(10, 600))
-                    .foregroundStyle(Color.inkMuted)
+                AxisValueLabel { xpLabel(value) }
             }
         }
         .chartXAxis {
             AxisMarks { value in
                 AxisValueLabel {
                     if let day = value.as(String.self) {
-                        Text(day)
-                            .font(.jakarta(10, isToday(day) ? 800 : 600))
-                            .foregroundStyle(isToday(day) ? Color.flameText : Color.inkMuted)
+                        dayLabel(day)
                     }
                 }
             }
@@ -418,6 +414,29 @@ private struct WeekLine: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(week.label): \(week.totalXP) XP. " +
             visible.map { "\($0.weekday) \($0.xp)" }.joined(separator: ", "))
+    }
+
+    /// A number on the y axis ("0", "25", "50").
+    private func xpLabel(_ value: AxisValue) -> some View {
+        let xp = value.as(Double.self) ?? 0
+        return Text("\(Int(xp))")
+            .font(.jakarta(10, 600))
+            .foregroundStyle(Color.inkMuted)
+    }
+
+    /// Today's and the selected day's dots are bigger.
+    private func pointSize(_ bar: DayBar) -> Double {
+        (bar.isToday || bar.weekday == selectedWeekday) ? 90 : 45
+    }
+
+    /// "Mon" under the chart; today's is bold and orange.
+    private func dayLabel(_ day: String) -> some View {
+        let today = isToday(day)
+        let weight = today ? 800 : 600
+        let color = today ? Color.flameText : Color.inkMuted
+        return Text(day)
+            .font(.jakarta(10, weight))
+            .foregroundStyle(color)
     }
 
     private func isToday(_ weekday: String) -> Bool {

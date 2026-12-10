@@ -52,7 +52,7 @@ struct PlayPill: View {
         }
         .foregroundStyle(textColor)
         .padding(.horizontal, style == .soft ? 14 : 12)
-        .frame(height: style == .soft ? 36 : 30)
+        .frame(minHeight: style == .soft ? 36 : 30)
         .background(fill, in: RoundedRectangle(cornerRadius: style == .soft ? 12 : 9, style: .continuous))
         .animation(.easeInOut(duration: 0.8), value: highlighted)
     }

@@ -152,10 +152,8 @@ struct MiniCrosswordView: View {
             } label: {
                 Group {
                     if let slot = game.activeSlot {
-                        Text("\(slot.number) \(slot.direction.title): ")
-                            .font(.jakarta(13, 800)).foregroundStyle(Color.flameText)
-                        + Text(showEnglishClue ? game.clueEnglish(for: slot) : game.clue(for: slot))
-                            .font(.jakarta(13, 600)).foregroundStyle(Color.ink)
+                        ClueLine(label: "\(slot.number) \(slot.direction.title): ",
+                                 text: showEnglishClue ? game.clueEnglish(for: slot) : game.clue(for: slot))
                     } else {
                         Text("Tap a square")
                             .font(.jakarta(13, 600)).foregroundStyle(Color.inkMuted)
@@ -787,4 +785,20 @@ extension MiniCrosswordBoard {
 #Preview("Dark mode") {
     MiniCrosswordView(puzzle: .sample)
         .preferredColorScheme(.dark)
+}
+
+/// "1 Across: Parte del día…": a bold label and the clue in one `Text`, so they
+/// wrap together. It reads the text-size setting itself because a joined `Text`
+/// can't use the `.font(.jakarta(…))` modifier.
+private struct ClueLine: View {
+    let label: String
+    let text: String
+    @ScaledMetric(relativeTo: .footnote) private var size: CGFloat = 13
+
+    var body: some View {
+        Text(label)
+            .font(AppFont.jakarta(13, 800).font(at: size)).foregroundStyle(Color.flameText)
+        + Text(text)
+            .font(AppFont.jakarta(13, 600).font(at: size)).foregroundStyle(Color.ink)
+    }
 }

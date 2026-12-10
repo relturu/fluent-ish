@@ -146,6 +146,7 @@ How words are picked across the app. There are two word banks:
   - `record(_:minutes:words:)` (FirestoreService and AppState) takes per-word results (`[VocabAnswer]`) and updates `wordProgress` in the same transaction as XP. `ProgressRules.mergedAnswers` keeps one answer per word: a word is correct only if every answer about it was. Send results once, when an activity finishes.
   - `ProgressRules.leastFamiliarFirst` orders the bank: due words first, then lower status, lower accuracy, seen fewer times, longest since last review, then word ID.
   - 24 starter words (`starter: true`, category "Basics", A1) and `FirestoreService.starterWords`. `check-seed.js` keeps starter words out of the daily decks.
+  - **Word reads are parallel and cached (Dec 9):** `FirestoreService.words(ids:)` sends its 30-ID chunks together (it used to wait for each in turn: about 5 round trips for 149 words, on every Progress reload and Today load) and keeps the words it has read in `wordCache`, since word content only changes when the seed script runs. After re-seeding `words`, relaunch the app. `lessonDeck` sends its chunks together too.
   - Tests are in `WordBankTests`. DEBUG `-smokeWrite YES` also records a right answer for `w_hola` and checks that it reaches the word bank.
   - **Not wired into screens yet:** each game and exercise starts sending `words:` when it's reworked in Phases 3–4.
 - [x] 2. Daily deck = the day's 10 themed words, the same for everyone (`ProgressRules.dailyDeck`, tests in `DailyDeckTests`). There's no review mix any more; reviewing moves to exercises (Phase 3). Deck words the user has seen before (the same weekday last week) still show the aqua "Review" chip. `lessonDeck(uid:language:lesson:)` no longer takes `today`. `reviewRatio` is removed from `VocabLesson`, `schemas.js` and the seed. `dueReviews` stays for Phase 3. **Seed only after this branch is merged:** the app on `main` still expects `reviewRatio`, so Today would fail to load for teammates.
@@ -381,6 +382,15 @@ One look and one rule for when the How to Play popup opens by itself. Branch `fe
 - **Rule:** `.howToPlayOnFirstVisit(game, skip:)` opens it the first time each activity is opened on this phone, after the 350 ms slide-in wait. After that only "i" opens it. Flags are device-only `UserDefaults` keys `seenHowToPlay.<game>` (`connections`, `miniCrossword`, `wordCookies`, `fillBlank`, `sentenceBuilder`, `definitionMatch`). The three daily games skip a finished board without marking it seen. The old `seenWordCookiesHowToPlay` key is no longer read.
 - **Reset:** Settings' Start From Scratch (`AppState.clearDeviceSettings`) calls `HowToPlaySheet.forgetSeen()`, so every popup shows again. Load Demo keeps the flags. Tests: `HowToPlayTests`.
 - **Connections and Mini Crossword** switched to the shared rule on Dec 7 (Jessica agreed); they keep their own popup views, which already had the same look.
+
+### Dynamic Type (Dec 9, 2026)
+The app's text now follows the user's text-size setting (Settings → Display & Brightness → Text Size, and Accessibility → Larger Text). Before, all 268 `.font(.jakarta(…))` calls had a fixed size.
+
+- **`AppFont`** (`DesignSystem/Fonts.swift`) replaces `Font.jakarta` / `Font.fraunces`. Write it as before: `.font(.jakarta(15, 700))`. The size is the one at the default setting; a view modifier scales it with `@ScaledMetric`, following the curve of the nearest Apple text style (`AppFont.scalesLike`), so headings grow less than small text. `TextStyle.font` (Typography) is an `AppFont` too.
+- **Joined `Text`:** `Text(…) + Text(…)` can't use the modifier. Read `@ScaledMetric` yourself and call `AppFont.font(at:)` (see `ClueLine` in `MiniCrosswordView`), or use `AppFont.fixed` where scaling doesn't matter.
+- **Cap:** `RootView` limits scaling to `.accessibility1` (`.dynamicTypeSize(...DynamicTypeSize.accessibility1)`). Raise it after checking layouts at the larger sizes on a device. `TactileButtonStyle`, the Play pills and the vocab button grow with the text (`minHeight`, two lines) instead of clipping; other fixed-height controls (about 40 `.frame(height:)` calls) still need checking at the larger sizes.
+- **Not scaled:** SF Symbol sizes (`.font(.system(size:))`).
+- `UIFont.brand` caches its fonts (`NSCache`), since views ask for the same few combinations on every redraw.
 
 ### Docs tidy (Dec 9, 2026, Arielle)
 Branch `docs/repo-tidy`. Docs and file moves only, no app logic.

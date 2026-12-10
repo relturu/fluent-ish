@@ -119,7 +119,7 @@ struct TodayView: View {
                 // open the lesson to review.
                 .foregroundStyle(Color.white)
                 .frame(maxWidth: .infinity)
-                .frame(height: 50)
+                .frame(minHeight: 50)
                 .background(vocabDone ? Color(light: 0x1F1B4D, dark: 0x151238) : Color.flameFill,
                             in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .shadow(color: Color.flame.opacity(vocabDone ? 0 : 0.35), radius: 10, y: 5)
