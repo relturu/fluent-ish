@@ -33,6 +33,7 @@ struct SettingsView: View {
     @State private var demoBusy = false
     @State private var friendsModel = SettingsFriendsModel()
     @State private var showAddFriend = false
+    @State private var friendListTab: FriendListSheet.Tab?
 
     // MARK: - Data
 
@@ -91,6 +92,15 @@ struct SettingsView: View {
                     friendsModel.noteRequestSent()
                     Task { await friendsModel.load(uid: currentUid) }
                 }
+            )
+        }
+        .sheet(item: $friendListTab) { tab in
+            FriendListSheet(
+                tab: tab,
+                followingIds: friendsModel.followingIds,
+                followerIds: friendsModel.followerIds,
+                friendIds: Set(friendsModel.statusById.filter { $0.value == "accepted" }.map(\.key)),
+                service: appState.service
             )
         }
         .alert("Load demo data?", isPresented: $confirmDemo) {
@@ -187,8 +197,10 @@ struct SettingsView: View {
 
             HStack(spacing: 0) {
                 HStack(spacing: 0) {
-                    profileStat(value: friendsModel.following, label: "Following")
-                    profileStat(value: friendsModel.followers, label: "Followers")
+                    profileStatButton(.following, value: friendsModel.following,
+                                      hint: "Shows who you follow")
+                    profileStatButton(.followers, value: friendsModel.followers,
+                                      hint: "Shows who follows you")
                 }
             }
 
@@ -208,6 +220,19 @@ struct SettingsView: View {
         var line = "@\(handle)"
         if let year = friendsModel.joinedYear { line += " · Joined \(year)" }
         return line.uppercased()
+    }
+
+    /// Tapping Following / Followers opens the list behind the number.
+    private func profileStatButton(_ tab: FriendListSheet.Tab, value: Int, hint: String) -> some View {
+        Button {
+            Haptics.tap()
+            friendListTab = tab
+        } label: {
+            profileStat(value: value, label: tab.rawValue)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(hint)
     }
 
     private func profileStat(value: Int, label: String) -> some View {
@@ -634,7 +659,11 @@ final class SettingsFriendsModel {
     private(set) var invites = 0     // status "incoming" (they sent it)
     var following: Int { friends + requested }
     var followers: Int { friends + invites }
-    
+    /// Who's behind the two numbers, for the Following / Followers sheet.
+    private(set) var statusById: [String: String] = [:]
+    var followingIds: [String] { statusById.filter { $0.value == "accepted" || $0.value == "pending" }.map(\.key) }
+    var followerIds: [String] { statusById.filter { $0.value == "accepted" || $0.value == "incoming" }.map(\.key) }
+
     /// Called right after a request is sent, so Following goes up
     /// immediately instead of waiting for the reload.
     func noteRequestSent() { requested += 1 }
@@ -651,10 +680,13 @@ final class SettingsFriendsModel {
 
             let snapshot = try await db.collection("users/\(uid)/friends").getDocuments()
             var ids = Set<String>()
+            var statuses: [String: String] = [:]
             var accepted = 0, pending = 0, incoming = 0
             for doc in snapshot.documents {
                 ids.insert(doc.documentID)
-                switch doc.data()["status"] as? String {
+                let status = doc.data()["status"] as? String
+                statuses[doc.documentID] = status
+                switch status {
                 case "accepted": accepted += 1
                 case "pending":  pending += 1
                 case "incoming": incoming += 1
@@ -662,6 +694,7 @@ final class SettingsFriendsModel {
                 }
             }
             friendIds = ids
+            statusById = statuses
             friends = accepted
             requested = pending
             invites = incoming
