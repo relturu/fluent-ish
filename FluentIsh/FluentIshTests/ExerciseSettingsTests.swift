@@ -61,9 +61,11 @@ struct ExerciseSettingsTests {
     }
 
     @Test func sentenceLengthLimitGrowsWithDifficulty() {
-        #expect(ExerciseBuilder.maxSentenceWords(difficulty: "easy") == 6)
-        #expect(ExerciseBuilder.maxSentenceWords(difficulty: "medium") == 8)
-        #expect(ExerciseBuilder.maxSentenceWords(difficulty: "hard") == .max)
+        // Sentence Builder sentences are 3–5 / 4–7 / 6–9 words (docs/plan.md,
+        // "Size by difficulty"); this is the longest each level allows.
+        #expect(ExerciseBuilder.maxSentenceWords(difficulty: "easy") == 5)
+        #expect(ExerciseBuilder.maxSentenceWords(difficulty: "medium") == 7)
+        #expect(ExerciseBuilder.maxSentenceWords(difficulty: "hard") == 9)
     }
 
     @Test func itemCountsByTypeAndDifficulty() {
