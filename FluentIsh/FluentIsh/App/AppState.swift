@@ -30,6 +30,11 @@ final class AppState {
     /// Goes up after demo mode replaces or deletes the user's data. Tabs that
     /// load their content once (Today, Progress, Friends) reload when it changes.
     private(set) var contentVersion = 0
+    /// Goes up after a friend request is sent from either Add Friends sheet,
+    /// so Settings (loaded once, since tabs stay alive) refreshes its counts.
+    private(set) var friendsVersion = 0
+
+    func friendRequestSent() { friendsVersion += 1 }
 
     /// True once the first profile and progress snapshots have arrived
     /// (even if the documents don't exist). Until then RootView shows a
