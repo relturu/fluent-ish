@@ -592,7 +592,7 @@ private struct MiniCrosswordSquare: View {
         // light and dark mode alike (dark text on every light square).
         case .plain:    (.offWhite, .clear, .indigo)
         case .inWord:   (Color(hex: 0xBFEFE9), Color.aqua, .indigo)
-        case .selected: (.flame, Color.flame, .white)
+        case .selected: (.flameFill, Color.flameFill, .white)
         case .solved:   (.aqua, Color.aqua, .indigo)
         }
     }

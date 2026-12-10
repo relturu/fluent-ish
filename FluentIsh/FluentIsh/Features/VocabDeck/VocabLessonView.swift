@@ -697,7 +697,7 @@ private struct VocabSessionReviewView: View {
                 }
 
                 stat(value: outcome.xpAwarded > 0 ? "+\(outcome.xpAwarded)" : "+0",
-                     label: "XP Earned", color: .flame)
+                     label: "XP Earned", color: .flameText)
 
                 VStack(alignment: .leading, spacing: 10) {
                     Text("WORDS PRACTICED")

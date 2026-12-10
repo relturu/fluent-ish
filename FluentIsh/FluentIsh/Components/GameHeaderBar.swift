@@ -75,8 +75,8 @@ struct GameHeaderBar<Badge: View>: View {
                                      action: onHowToPlay)
                 }
                 if let onHint {
-                    SquareIconButton(systemImage: "questionmark", tint: .flame, fill: Color.flame.opacity(0.12),
-                                     border: Color.flame.opacity(0.35), label: "Get a hint",
+                    SquareIconButton(systemImage: "questionmark", tint: .flameFill, fill: Color.flameFill.opacity(0.12),
+                                     border: Color.flameFill.opacity(0.35), label: "Get a hint",
                                      action: onHint)
                 }
             }

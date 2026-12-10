@@ -135,7 +135,7 @@ struct ProgressTabView: View {
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.ink.opacity(0.1))
                     Capsule()
-                        .fill(Color.flame)
+                        .fill(Color.flameFill)
                         .padding(2)
                         .frame(width: max(10, geo.size.width * min(1, max(0, level.fraction))))
                 }
@@ -379,7 +379,7 @@ private struct WeekLine: View {
             ForEach(visible) { bar in
                 AreaMark(x: .value("Day", bar.weekday), y: .value("XP", bar.xp))
                     .interpolationMethod(.monotone)
-                    .foregroundStyle(LinearGradient(colors: [Color.flame.opacity(0.22), Color.flame.opacity(0)],
+                    .foregroundStyle(LinearGradient(colors: [Color.flameFill.opacity(0.22), Color.flameFill.opacity(0)],
                                                     startPoint: .top, endPoint: .bottom))
                 LineMark(x: .value("Day", bar.weekday), y: .value("XP", bar.xp))
                     .interpolationMethod(.monotone)
@@ -445,7 +445,7 @@ private struct WeekLine: View {
 
     private func color(_ bar: DayBar) -> Color {
         if bar.weekday == selectedWeekday { return Color.connPurple }
-        return bar.isToday ? Color.flame : Color.flame.opacity(0.7)
+        return bar.isToday ? Color.flameFill : Color.flameFill.opacity(0.7)
     }
 }
 
@@ -501,7 +501,7 @@ private struct CategoryChips: View {
                             .lineLimit(1)
                             .foregroundStyle(active ? Color.white : Color.ink.opacity(0.75))
                             .padding(.horizontal, 12).padding(.vertical, 7)
-                            .background(active ? Color.flame : Color.ink.opacity(0.08),
+                            .background(active ? Color.flameFill : Color.ink.opacity(0.08),
                                         in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                             .frame(minHeight: 36)
                             .contentShape(Rectangle())
@@ -571,7 +571,7 @@ private struct WordPager: View {
                     HStack(spacing: 5) {
                         ForEach(0..<pages, id: \.self) { index in
                             Circle()
-                                .fill(index == page ? Color.flame : Color.ink.opacity(0.15))
+                                .fill(index == page ? Color.flameFill : Color.ink.opacity(0.15))
                                 .frame(width: 6, height: 6)
                         }
                     }

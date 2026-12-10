@@ -90,7 +90,7 @@ final class ConfettiSimulation {
     private var stepsDone = 0
     private var wavesSpawned = 0
 
-    private static let colors: [Color] = [.flame, .connPurple, .aqua, .indigo, .offWhite, .sunny]
+    private static let colors: [Color] = [.flameFill, .connPurple, .aqua, .indigo, .offWhite, .sunny]
 
     /// 0…1 opacity: fades out over the last 0.9s.
     func fade(total: TimeInterval) -> Double {
@@ -223,8 +223,8 @@ struct CelebrationOverlay: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 20).padding(.vertical, 10)
                     .background(Color.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.flame, lineWidth: 2))
-                    .shadow(color: Color.flame.opacity(0.35), radius: 16, y: 12)
+                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.flameFill, lineWidth: 2))
+                    .shadow(color: Color.flameFill.opacity(0.35), radius: 16, y: 12)
 
                 if let detail {
                     Text(detail)
@@ -246,7 +246,7 @@ struct CelebrationOverlay: View {
                     .foregroundStyle(Color.ink)
                     .padding(.horizontal, 20).padding(.vertical, 9)
                     .background(Color.card, in: Capsule())
-                    .overlay(Capsule().strokeBorder(Color.flame.opacity(0.4)))
+                    .overlay(Capsule().strokeBorder(Color.flameFill.opacity(0.4)))
                     .shadow(color: .black.opacity(0.12), radius: 6, y: 3)
                 }
                 .buttonStyle(.plain)
@@ -306,7 +306,7 @@ struct MascotToast: View {
         }
         .padding(12)
         .background(Color.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.flame.opacity(0.4), lineWidth: 2))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.flameFill.opacity(0.4), lineWidth: 2))
         .shadow(color: .black.opacity(0.12), radius: 12, y: 6)
         .padding(.horizontal, 16)
         .onTapGesture(perform: onTap)

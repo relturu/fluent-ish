@@ -205,13 +205,13 @@ private struct TotoDrawing {
         g.scaleBy(x: 1 + 0.02 * flutter, y: 1 + 0.02 * flutter)
         g.translateBy(x: -50, y: -42)
 
-        shape(&g, "M 32 36 C 20 28 8 32 10 20 C 14 16 26 24 33 30", fill: .flame, line: 2)
+        shape(&g, "M 32 36 C 20 28 8 32 10 20 C 14 16 26 24 33 30", fill: .flameFill, line: 2)
         line(&g, "M 12 21 C 16 22 22 26 28 29", Color(hex: 0xFFA07A), 1.5)
         shape(&g, "M 28 46 C 14 42 6 48 8 38 C 12 34 22 40 28 43", fill: .connPurple, line: 2)
         line(&g, "M 10 39 C 14 40 20 42 26 43", Color(hex: 0xB8A5FF), 1.5)
         shape(&g, "M 30 56 C 18 56 12 66 14 58 C 16 54 24 54 29 53", fill: .aqua, line: 2)
 
-        shape(&g, "M 68 36 C 80 28 92 32 90 20 C 86 16 74 24 67 30", fill: .flame, line: 2)
+        shape(&g, "M 68 36 C 80 28 92 32 90 20 C 86 16 74 24 67 30", fill: .flameFill, line: 2)
         line(&g, "M 88 21 C 84 22 78 26 72 29", Color(hex: 0xFFA07A), 1.5)
         shape(&g, "M 72 46 C 86 42 94 48 92 38 C 88 34 78 40 72 43", fill: .connPurple, line: 2)
         line(&g, "M 90 39 C 86 40 80 42 74 43", Color(hex: 0xB8A5FF), 1.5)
@@ -294,7 +294,7 @@ private struct TotoDrawing {
         case .celebrating:
             shape(&ctx, "M 35 62 C 28 56 22 46 26 42 C 29 39 34 46 34 54", fill: skin, line: 2.2, cap: .round)
             shape(&ctx, "M 65 62 C 72 56 78 46 74 42 C 71 39 66 46 66 54", fill: skin, line: 2.2, cap: .round)
-            shape(&ctx, "M 43 23 L 50 7 L 57 23 Z", fill: .flame, line: 2)       // party hat
+            shape(&ctx, "M 43 23 L 50 7 L 57 23 Z", fill: .flameFill, line: 2)       // party hat
             line(&ctx, "M 45 19 L 55 19", .sunny, 2)
             line(&ctx, "M 47 13 L 53 13", .aqua, 1.8)
             circle(&ctx, 50, 6, 3, .sunny); strokeCircle(&ctx, 50, 6, 3, 1.5)
@@ -306,7 +306,7 @@ private struct TotoDrawing {
             ellipse(&ctx, cx: 64, cy: 66, rx: 4, ry: 3.5, fill: skin, line: 2)
 
         case .quest:
-            circle(&ctx, 50, 19, 3, .flame); strokeCircle(&ctx, 50, 19, 3, 1.5)   // map pin
+            circle(&ctx, 50, 19, 3, .flameFill); strokeCircle(&ctx, 50, 19, 3, 1.5)   // map pin
             ellipse(&ctx, cx: 50, cy: 68, rx: 5, ry: 4, fill: .sunny, line: 1.8)  // badge
             line(&ctx, "M 50 65 L 50 71", ink, 1.2)
             line(&ctx, "M 47 68 L 53 68", ink, 1.2)

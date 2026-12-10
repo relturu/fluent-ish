@@ -32,7 +32,7 @@ struct SpeechBubble: View {
             .background(bubbleFill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay {
                 if style == .light {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.flame.opacity(0.3))
+                    RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.flameFill.opacity(0.3))
                 }
             }
             .overlay(alignment: pointerAlignment) {

@@ -29,7 +29,7 @@ struct GainLine: View {
                 .foregroundStyle(Color.flameText)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 14).padding(.vertical, 7)
-                .background(Color.flame.opacity(0.1), in: Capsule())
+                .background(Color.flameFill.opacity(0.1), in: Capsule())
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityLabel(summary.replacingOccurrences(of: "🔥", with: "streak"))
         }

@@ -254,7 +254,7 @@ struct OnboardingView: View {
             .padding(.top, 8)
 
             VStack(spacing: 8) {
-                Text("Welcome to Fluent\(Text("•").foregroundStyle(Color.flameText))ish")
+                Text("Welcome to Fluent\(Text("•").foregroundStyle(Color.flame))ish")
                     .font(.jakarta(26, 800))
                     .foregroundStyle(Color.ink)
                 Text("A little daily play is all it takes to get fluent-ish.")
@@ -264,7 +264,7 @@ struct OnboardingView: View {
             }
 
             VStack(spacing: 10) {
-                featureRow("gamecontroller", .flame, "Daily 3-game word progression sets")
+                featureRow("gamecontroller", .flameFill, "Daily 3-game word progression sets")
                 featureRow("clock", .connPurple, "Just 10 minutes a day to build habit")
                 featureRow("trophy", .aqua, "Friendly streaks and weekly leaderboards")
             }
@@ -321,7 +321,7 @@ struct OnboardingView: View {
                    title: "How often do you want to practice?") {
             ForEach([5, 10, 15, 20], id: \.self) { minutes in
                 OptionCard(title: "\(minutes) min / day", isSelected: choices.dailyMinutes == minutes) {
-                    IconTile(systemName: "clock", color: .flame)
+                    IconTile(systemName: "clock", color: .flameFill)
                 } action: {
                     choices.dailyMinutes = minutes
                 }
@@ -412,7 +412,7 @@ struct OnboardingView: View {
                     .background(Color.optionCard, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .overlay {
                         RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .strokeBorder(nameFocused ? Color.flame : Color.ink.opacity(0.15), lineWidth: 2)
+                            .strokeBorder(nameFocused ? Color.flameFill : Color.ink.opacity(0.15), lineWidth: 2)
                     }
                     .onChange(of: choices.name) { _, new in
                         if new.count > OnboardingChoices.maxNameLength {
@@ -422,7 +422,7 @@ struct OnboardingView: View {
             }
 
             VStack(spacing: 0) {
-                summaryRow("Target Language", value: languageName, color: .flame)
+                summaryRow("Target Language", value: languageName, color: .flameText)
                 Divider().overlay(Color.hairline)
                 summaryRow("Daily Pace", value: "\(choices.dailyMinutes) min / day", color: .connPurple, icon: "clock")
                 Divider().overlay(Color.hairline)
@@ -447,9 +447,9 @@ struct OnboardingView: View {
             .foregroundStyle(Color.flameText)
             .frame(maxWidth: .infinity)
             .padding(12)
-            .background(Color.flame.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(Color.flameFill.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.flame.opacity(0.2))
+                RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.flameFill.opacity(0.2))
             }
         }
     }
@@ -505,7 +505,7 @@ private struct OnboardingProgressBar: View {
     var body: some View {
         GeometryReader { geo in
             Capsule()
-                .fill(LinearGradient(colors: [.flame, Color(hex: 0xFF8A50)], startPoint: .leading, endPoint: .trailing))
+                .fill(LinearGradient(colors: [.flameFill, Color(hex: 0xDD6A38)], startPoint: .leading, endPoint: .trailing))
                 .frame(width: max(10, (geo.size.width - 4) * fraction))
                 .padding(2)
                 .animation(.spring(duration: 0.4), value: fraction)
@@ -533,7 +533,7 @@ private enum OnboardingOptions {
     ]
 
     static let motivations = [
-        Motivation(id: "travel", label: "Travel and adventures abroad", icon: "safari", color: .flame),
+        Motivation(id: "travel", label: "Travel and adventures abroad", icon: "safari", color: .flameFill),
         Motivation(id: "brain", label: "Brain workout & mental sharpness", icon: "brain", color: .connPurple),
         Motivation(id: "culture", label: "Music, cinema & food culture", icon: "music.note", color: .aqua),
         Motivation(id: "friends", label: "Connect with family & friends", icon: "person.2", color: .sunny),
@@ -544,7 +544,7 @@ private enum OnboardingOptions {
         Game(id: "connections", name: "Conexiones", tag: "Group 4 related words", icon: "square.grid.3x3", color: .connPurple),
         Game(id: "wordCookies", name: "Word Cookies", tag: "Spell words from the day's letters", icon: "textformat.abc", color: .sunny),
         Game(id: "crossword", name: "Mini Crossword", tag: "Bite-sized crossword with hints", icon: "questionmark.circle", color: .aqua),
-        Game(id: "fillBlank", name: "Rapid Fill-In", tag: "Context & recall drills", icon: "doc.text", color: .flame),
+        Game(id: "fillBlank", name: "Rapid Fill-In", tag: "Context & recall drills", icon: "doc.text", color: .flameFill),
         Game(id: "sentenceBuilder", name: "Sentence Builder", tag: "Piece together natural phrasing", icon: "speaker.wave.2", color: .success),
     ]
 }

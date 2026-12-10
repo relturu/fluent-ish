@@ -325,7 +325,7 @@ struct VocabChip: View {
                     in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .strokeBorder((isReview ? Color.aqua : Color.flame).opacity(0.35))
+                .strokeBorder((isReview ? Color.aqua : Color.flameFill).opacity(0.35))
         }
         .accessibilityLabel("\(term), \(isReview ? "review" : "new")")
     }

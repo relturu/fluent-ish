@@ -149,10 +149,10 @@ struct StyleGuideView: View {
                 .font(.jakarta(11, 800))
                 .foregroundStyle(.white)
                 .padding(.horizontal, 10).padding(.vertical, 5)
-                .background(Color.flame, in: Capsule())
+                .background(Color.flameFill, in: Capsule())
             HStack(spacing: 0) {
                 Text("Fluent")
-                Circle().fill(Color.flame).frame(width: 6, height: 6).padding(.horizontal, 2)
+                Circle().fill(Color.flameFill).frame(width: 6, height: 6).padding(.horizontal, 2)
                 Text("ish Style Guide")
             }
             .font(.jakarta(18, 800))
@@ -197,7 +197,7 @@ struct StyleGuideView: View {
     private func typeRow(_ row: (TextStyle, String, String, String)) -> some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(row.1).font(.jakarta(14, 700)).foregroundStyle(Color.flame)
+                Text(row.1).font(.jakarta(14, 700)).foregroundStyle(Color.flameFill)
                 Text(row.2).font(.jakarta(11, 500)).foregroundStyle(Color.inkMuted)
             }
             Spacer(minLength: 12)
@@ -217,7 +217,7 @@ struct StyleGuideView: View {
             Text(title)
                 .font(.jakarta(12, 800))
                 .tracking(0.6)
-                .foregroundStyle(scheme == .dark ? Color.flame : Color.inkMuted)
+                .foregroundStyle(scheme == .dark ? Color.flameFill : Color.inkMuted)
             Button("Play Game (Flame)") {}.buttonStyle(.tactile(.primary, fullWidth: true))
             HStack(spacing: 10) {
                 Button("Purple") {}.buttonStyle(.tactile(.purple, size: .small, fullWidth: true))
