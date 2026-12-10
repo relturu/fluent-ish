@@ -53,13 +53,6 @@
           3
         ]
       },
-      "wordGuess": {
-        "status": "inProgress",
-        "guesses": [
-          "CHARLO"
-        ],
-        "score": null
-      },
       "crossword": {
         "status": "notStarted",
         "filledCells": [],
@@ -160,11 +153,6 @@
           "difficulty": 4
         }
       ]
-    },
-    "wordGuess": {
-      "answer": "CHARLA",
-      "length": 6,
-      "definitionEn": "a chat, a talk"
     },
     "crossword": {
       "size": 5,
