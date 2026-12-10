@@ -6,6 +6,110 @@
 import Foundation
 import Observation
 
+// MARK: - Sample puzzle reactions (local only, nothing is saved yet)
+
+enum PuzzleGame: String, CaseIterable {
+    case crossword, connections, wordGuess, wordCookies
+
+    var title: String {
+        switch self {
+        case .crossword: "Mini Crossword"
+        case .connections: "Connections"
+        case .wordGuess: "Word Guess"
+        case .wordCookies: "Word Cookies"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .crossword: "square.grid.3x3"
+        case .connections: "square.grid.2x2"
+        case .wordGuess: "textformat.abc"
+        case .wordCookies: "a.circle"
+        }
+    }
+}
+
+struct PuzzleComment: Identifiable, Equatable {
+    let id: String
+    let authorName: String
+    let text: String
+    let minutesAgo: Int
+    let isMe: Bool
+
+    init(id: String = UUID().uuidString, authorName: String, text: String,
+         minutesAgo: Int, isMe: Bool = false) {
+        self.id = id
+        self.authorName = authorName
+        self.text = text
+        self.minutesAgo = minutesAgo
+        self.isMe = isMe
+    }
+}
+
+struct PuzzleReaction: Identifiable, Equatable {
+    let id: String
+    let authorId: String
+    let authorName: String
+    let authorHandle: String
+    let game: PuzzleGame
+    /// 1 (easy) to 5 (very hard), as rated by the friend.
+    let difficulty: Int
+    let hintsUsed: Int
+    let note: String?
+    let minutesAgo: Int
+    var likes: Int
+    var likedByMe = false
+    var comments: [PuzzleComment]
+}
+
+/// "now", "12m", "3h"
+func puzzleTimeAgo(_ minutes: Int) -> String {
+    if minutes < 1 { return "now" }
+    if minutes < 60 { return "\(minutes)m" }
+    return "\(minutes / 60)h"
+}
+
+extension PuzzleReaction {
+    static let samples: [PuzzleReaction] = [
+        PuzzleReaction(
+            id: "r_elena_crossword",
+            authorId: "u_elena", authorName: "Elena Rossi", authorHandle: "elena",
+            game: .crossword, difficulty: 3, hintsUsed: 2,
+            note: "Spent ages on the down clues 😅",
+            minutesAgo: 6, likes: 3,
+            comments: [
+                PuzzleComment(authorName: "Maya Lin", text: "Same, the down clues were rough!", minutesAgo: 4),
+                PuzzleComment(authorName: "Lucas Ferreira", text: "Two hints is still a win 💪", minutesAgo: 2),
+            ]),
+        PuzzleReaction(
+            id: "r_maya_connections",
+            authorId: "u_maya", authorName: "Maya Lin", authorHandle: "maya",
+            game: .connections, difficulty: 4, hintsUsed: 0,
+            note: "That last group tricked me. Finished with one mistake.",
+            minutesAgo: 25, likes: 5,
+            comments: [
+                PuzzleComment(authorName: "Elena Rossi", text: "I haven't dared try this one yet 😬", minutesAgo: 18),
+            ]),
+        PuzzleReaction(
+            id: "r_lucas_cookies",
+            authorId: "u_lucas", authorName: "Lucas Ferreira", authorHandle: "lucas",
+            game: .wordCookies, difficulty: 2, hintsUsed: 0,
+            note: "Found the long word on my first try!",
+            minutesAgo: 70, likes: 2,
+            comments: []),
+        PuzzleReaction(
+            id: "r_maya_wordguess",
+            authorId: "u_maya", authorName: "Maya Lin", authorHandle: "maya",
+            game: .wordGuess, difficulty: 5, hintsUsed: 1,
+            note: nil,
+            minutesAgo: 130, likes: 1,
+            comments: []),
+    ]
+}
+
+// MARK: - Model
+
 @Observable
 final class FriendsModel {
     enum Phase: Equatable {
@@ -21,13 +125,11 @@ final class FriendsModel {
 
     private(set) var phase: Phase = .loading
     private(set) var friendIds: Set<String> = []
+    private(set) var leaderboardFriendIds: Set<String> = []
     private(set) var leaderboard: [LeaderboardEntry] = []
-    private(set) var prompt: DailyPrompt?
-    private(set) var posts: [Post] = []
-    private(set) var likedPostIds: Set<String> = []
-    private(set) var togglingPostIds: Set<String> = []
-    private(set) var isSubmitting = false
     private(set) var errorMessage: String?
+    /// Sample data for now. Likes and comments only live in memory.
+    private(set) var reactions: [PuzzleReaction] = PuzzleReaction.samples
     var leaderboardScope: LeaderboardScope = .friends
 
     private var loadedKey: String?
@@ -48,17 +150,13 @@ final class FriendsModel {
                 language: language,
                 weekId: ProgressRules.weekId(forKey: today) ?? ProgressRules.weekId()
             )
-            async let contentDayRequest = service.contentDay(language: language, today: today)
 
             let fetchedFriends = try await friendRequest
-            let friends = fetchedFriends.filter { $0.status == "accepted" }
-            let ids = friends.map(\.friendId)
-            async let feedRequest = service.friendPosts(authorIds: ids)
             let leaderboard = try await leaderboardRequest
-            let fetchedPosts = try await feedRequest
-            let contentDay = try await contentDayRequest
 
-            self.friendIds = Set(ids)
+            let friends = fetchedFriends.filter { $0.status == "accepted" }
+            self.friendIds = Set(friends.map(\.friendId))
+            self.leaderboardFriendIds = Set(fetchedFriends.map(\.friendId))
             if demo, let learning = LearningLanguage.supported(language) {
                 let week = ProgressRules.weekId(forKey: today) ?? ProgressRules.weekId()
                 self.leaderboard = DemoData.mergedLeaderboard(
@@ -66,19 +164,6 @@ final class FriendsModel {
             } else {
                 self.leaderboard = leaderboard
             }
-            self.posts = fetchedPosts.filter { $0.language == language }
-            if let contentDay {
-                self.prompt = try await service.dailyPrompt(language: language, day: contentDay)
-            } else {
-                self.prompt = nil
-            }
-
-            var liked = Set<String>()
-            for post in self.posts {
-                guard let postId = post.id else { continue }
-                if try await service.hasLiked(postId: postId, uid: uid) { liked.insert(postId) }
-            }
-            likedPostIds = liked
             loadedKey = key
             phase = .loaded
         } catch {
@@ -88,46 +173,22 @@ final class FriendsModel {
 
     func visibleLeaderboard(currentUserId: String) -> [LeaderboardEntry] {
         guard leaderboardScope == .friends else { return leaderboard }
-        return leaderboard.filter { $0.userId == currentUserId || friendIds.contains($0.userId) }
+        return leaderboard.filter { $0.userId == currentUserId || leaderboardFriendIds.contains($0.userId) }
     }
 
-    func submitPromptResponse(_ answer: String, uid: String, user: AppUser, service: FirestoreService) async -> Bool {
-        let answer = answer.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !answer.isEmpty, let prompt else { return false }
-        isSubmitting = true
-        errorMessage = nil
-        defer { isSubmitting = false }
+    // MARK: Puzzle reactions
 
-        let completedText = prompt.text.replacingOccurrences(of: "________", with: answer)
-        do {
-            let post = try await service.createPromptPost(uid: uid, user: user, prompt: prompt, text: completedText)
-            posts.insert(post, at: 0)
-            return true
-        } catch {
-            errorMessage = "Couldn't share your response: \(error.localizedDescription)"
-            return false
-        }
+    func toggleLike(reactionId: String) {
+        guard let index = reactions.firstIndex(where: { $0.id == reactionId }) else { return }
+        reactions[index].likedByMe.toggle()
+        reactions[index].likes += reactions[index].likedByMe ? 1 : -1
     }
 
-    func toggleLike(postId: String, uid: String, service: FirestoreService) async {
-        guard !togglingPostIds.contains(postId), posts.contains(where: { $0.id == postId }) else { return }
-        togglingPostIds.insert(postId)
-        errorMessage = nil
-        defer { togglingPostIds.remove(postId) }
-
-        let wasLiked = likedPostIds.contains(postId)
-        do {
-            let isLiked = try await service.toggleLike(postId: postId, uid: uid)
-            if isLiked {
-                likedPostIds.insert(postId)
-            } else {
-                likedPostIds.remove(postId)
-            }
-            if isLiked != wasLiked, let index = posts.firstIndex(where: { $0.id == postId }) {
-                posts[index].likesCount = max(0, posts[index].likesCount + (isLiked ? 1 : -1))
-            }
-        } catch {
-            errorMessage = "Couldn't update this like: \(error.localizedDescription)"
-        }
+    func addComment(_ text: String, to reactionId: String, authorName: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty,
+              let index = reactions.firstIndex(where: { $0.id == reactionId }) else { return }
+        reactions[index].comments.append(
+            PuzzleComment(authorName: authorName, text: trimmed, minutesAgo: 0, isMe: true))
     }
 }
