@@ -49,7 +49,12 @@ struct PlayPill: View {
                     .foregroundStyle(textColor)
             }
             Text(title).textStyle(style == .soft ? .h3 : .bodyMedium)
+                .lineLimit(1)
         }
+        // Always as wide as its label ("Continue" is the longest), never
+        // squeezed onto two lines by a neighbour, such as the Word Cookies
+        // card's title; the title gives way instead.
+        .fixedSize(horizontal: true, vertical: false)
         .foregroundStyle(textColor)
         .padding(.horizontal, style == .soft ? 14 : 12)
         .frame(minHeight: style == .soft ? 36 : 30)
