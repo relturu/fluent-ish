@@ -423,7 +423,7 @@ nonisolated struct MiniCrosswordGame: Equatable {
         GameResult(
             status: isOver ? .completed : .inProgress,
             score: isOver ? score : nil,
-            mistakes: nil, solvedGroups: nil, guesses: nil,
+            mistakes: nil, solvedGroups: nil,
             filledCells: encodedRows,
             hintsUsed: hintsUsed,
             foundWords: nil,

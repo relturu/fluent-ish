@@ -1189,14 +1189,14 @@ private let samplePuzzle = WordCookiesPuzzle(
 #Preview("Halfway, one hint") {
     WordCookiesView(puzzle: samplePuzzle, saved: GameResult(
         status: .inProgress, score: nil, mistakes: nil, solvedGroups: nil,
-        guesses: nil, filledCells: nil, hintsUsed: 1,
+        filledCells: nil, hintsUsed: 1,
         foundWords: ["AREA", "RATA", "TAREA"], revealedLetters: ["ARTE:0"]))
 }
 
 #Preview("Finished") {
     WordCookiesView(puzzle: samplePuzzle, saved: GameResult(
         status: .completed, score: 1, mistakes: nil, solvedGroups: nil,
-        guesses: nil, filledCells: nil, hintsUsed: 1,
+        filledCells: nil, hintsUsed: 1,
         foundWords: ["AREA", "ARTE", "RATA", "TAREA", "TRAGAR", "REGATEAR"],
         revealedLetters: ["ARTE:0"]))
 }
@@ -1204,7 +1204,7 @@ private let samplePuzzle = WordCookiesPuzzle(
 #Preview("Dark mode") {
     WordCookiesView(puzzle: samplePuzzle, saved: GameResult(
         status: .inProgress, score: nil, mistakes: nil, solvedGroups: nil,
-        guesses: nil, filledCells: nil, hintsUsed: 0,
+        filledCells: nil, hintsUsed: 0,
         foundWords: ["ARTE", "TRAGAR"], revealedLetters: []))
         .preferredColorScheme(.dark)
 }

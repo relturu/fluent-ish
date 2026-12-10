@@ -66,7 +66,7 @@ Tests run in parallel, so never share mutable `static var` state between them (u
 | **Seeded friends' XP is stuck in October** (the app can't write other users' data) | the leaderboard looks empty for normal accounts | demo accounts show generated weekly XP; otherwise edit the friends' `progress` docs in the console |
 | **French, Italian and Portuguese have one content day each** (Spanish has seven) | the same day repeats | more seed content |
 | **Remaining Azure steps**: enriching the real seed, wiring the key into Xcode, running the playground | no live translation in the app yet | see "Remaining Azure steps" in [plan.md](plan.md) |
-| **`wordGuess` is still in the seed data** after Word Guess was removed | none (the app ignores it) | remove it once every branch has merged the removal |
+| **`wordGuess` is still in the live database** (removed from the seed files Dec 10, not re-seeded yet) | none (the app ignores it) | re-seed `dailyPuzzles` and `dailyLog` |
 | **Posts and likes survive a demo reset** (they live outside the user's document) | old posts stay in the feed | delete them in the console |
 | **Light-mode contrast** in places is below WCAG AA | readability | PR #49 |
 

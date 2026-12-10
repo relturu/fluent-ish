@@ -35,7 +35,7 @@ _Created Oct 23, 2026. This doc is the source of truth. If a field name changes,
 - Crossword `filledCells`: one string per row; `"#"` = black square, `"."` = empty cell.
 - **Run `node scripts/check-seed.js` after any edit to seed data.** It checks fields against the Swift models, every ID reference, crossword grids vs. clues, Connections (4×4, unique tiles), and that scores, XP, levels and review dates follow the defaults in this doc.
 - Decisions made while seeding:
-  - `words` contains every word **referenced by ID** (lesson words, Word Guess answers, `wordProgress`): 35 words. Connections tiles are plain strings and don't need a `words` doc.
+  - `words` contains every word **referenced by ID** (lesson words, `wordProgress`): 35 words. Connections tiles are plain strings and don't need a `words` doc.
   - Demo scores follow the scoring defaults exactly, so they differ from the illustrative sample above (e.g. Connections with 1 mistake = 0.75, not 0.96). `likesCount` equals the number of `likes` docs.
   - Demo users are `u_sofia`, `u_maya`, `u_lucas`, `u_elena`. The app's own anonymous uid has no seeded data yet.
 
@@ -64,7 +64,7 @@ The UI is rebuilt in SwiftUI from the Google AI Studio prototype (React/Vite, ke
 - **Onboarding** writes `users/{uid}`, `progress/{selectedLanguage}`, and `friends/{u_maya,u_lucas,u_elena}`, so a new anonymous user has a leaderboard and a feed.
 - **The mascot is "Toto el Ajolote"** (the prototype also calls it "Lumi" in places).
 - **Not copied from the prototype:**
-  - Pre-filled Word Guess and Crossword boards
+  - Pre-filled Crossword boards
   - Connections with no game-over
   - Exercises that never check answers
   - A streak that never resets
@@ -166,7 +166,7 @@ How words are picked across the app. There are two word banks:
   - **Connections:** keeps the day's 3 themed groups and swaps the easiest (yellow) group for a **personal group**: 4 words from one category of the user's bank, with a Spanish label such as "En casa" or "De compras". New users get starter words ("Palabras básicas"). 12 daily + 4 known tiles is the closest whole-group split to ⅔ / ⅓.
   - **What the personal group avoids:** today's deck words, categories in today's deck, and tiles already in the other groups. It's seeded by day.
   - **Saved with the game:** `GameResult.personalGroup`, so a game in progress never changes. Games saved before this keep the seeded puzzle.
-  - **Word Guess** kept the shared daily answer (a deck word). It was removed on Nov 28 (see "Word Guess removal"); Word Cookies is the same for everyone.
+  - **Word Cookies** is the same for everyone.
   - **Word bank:** both games send results when they first finish. In Connections, a tile counts as right if its group was found without a hint; only tiles with a word doc are tracked. Word Cookies sends found words too (see "Word Cookies").
   - **Not changed:** Crossword stays handwritten. It's Jessica's V2 game.
 
@@ -275,7 +275,8 @@ Word Cookies replaced Word Guess, so Word Guess is removed from the app on branc
 - [x] 6. Onboarding (Arielle's screen, agreed): the favourite-games step offers Word Cookies instead of Word Guess, and it's preselected. (`25a0d3f`)
 - [x] 7. Docs: this section, `CLAUDE.md`, `app-guide.md`, `porting-guide.md`, `word-cookies-handoff.md`.
 - [x] Final check: all tests pass (260 on Nov 29), then play Connections and Word Cookies and check the Crossword preview on the simulator.
-- [ ] Later, once everyone has merged: remove `wordGuess` from `dailyPuzzles.json`, `schemas.js` and `check-seed.js`, then re-seed. Ask Sai first.
+- [x] Dec 10 (branch `cleanup/word-guess-leftovers`): removed `wordGuess` from `dailyPuzzles.json`, `dailyLog.json` (with `xpEarned` lowered to match), `schemas.js` and `check-seed.js`; Word Guess screenshots and doc mentions; the `wordGuess` comments and test key in Swift; `GameResult.guesses` (old logs in Firestore still decode, since unknown fields are skipped); the sample Word Guess card in `FriendsModel`.
+- [ ] Re-seed `dailyPuzzles` and `dailyLog` so the live database matches. Not done yet: ask Sai first.
 
 ### Celebrations (started Dec 1, 2026, Sai)
 Sounds, praise and confetti for every game and exercise, branch `animations`. Praise is in the language being learned, with the English underneath, so it teaches a little too.
@@ -551,7 +552,6 @@ The design has a `users` collection with 4 subcollections, plus 8 top-level cont
   "vocabScore": 0.9,
   "games": {
     "connections": { "status": "completed", "score": 0.96, "mistakes": 1, "solvedGroups": [0, 1, 2, 3] },
-    "wordGuess":   { "status": "inProgress", "guesses": ["CHARLO"], "score": null },   // older logs only: Word Guess was removed
     "crossword":   { "status": "notStarted", "filledCells": [], "score": null }
   },
   "exercisesCompleted": ["ex_fill_001"],
@@ -608,7 +608,6 @@ The design has a `users` collection with 4 subcollections, plus 8 top-level cont
       { "category": "Momentos del día", "words": ["merienda", "siesta", "madrugada", "sobremesa"], "difficulty": 4 }
     ]
   },
-  "wordGuess": { "answer": "CHARLA", "length": 6, "definitionEn": "a chat, a talk" },   // still seeded, ignored by the app (see "Word Guess removal")
   "crossword": {
     "size": 5,
     "solution": ["TARDE", "A#I#N", "COSTE", "O#A#R", "SUSTO"],
@@ -757,7 +756,6 @@ struct GameResult: Codable {
     var score: Double?
     var mistakes: Int?
     var solvedGroups: [Int]?          // Connections
-    var guesses: [String]?            // Word Guess (removed); kept so older daily logs still decode
     var filledCells: [String]?        // Crossword
     var hintsUsed: Int?
     var personalGroup: ConnectionsGroup? = nil   // Connections: the group from the user's word bank (GameMix)
@@ -771,7 +769,7 @@ struct DailyLog: Codable, Identifiable {            // users/{uid}/dailyLog/{lan
     var language: String
     var vocabCompleted: Bool
     var vocabScore: Double?
-    var games: [String: GameResult]   // "connections", "crossword", "wordCookies" (older logs may have "wordGuess")
+    var games: [String: GameResult]   // "connections", "crossword", "wordCookies"
     var exercisesCompleted: [String]
     var xpEarned: Int
     var minutesSpent: Int
@@ -961,8 +959,7 @@ Defaults for streaks, levels, review intervals and scoring are set in the Claude
 - **The 70/30 review mix.** This needs spaced-repetition fields per word (`status`, `nextReview`) and a rule for when a word becomes "familiar" or "mastered."
 - **In-progress games.** If a user leaves Connections halfway through, where do their guesses go? Save partial state in `dailyLog.games`.
 - **Game scoring.** Recent Activity shows 96%, 91% and 88%. Define how each game turns into a percentage (mistakes, guesses used, hints taken).
-- **Puzzle content itself.** Someone has to write a Connections set, a Word Guess answer and a crossword grid with clues for every day and every language. Seed about 5 days per game for the demo.
-- **Word Guess validation.** Checking whether a guess is a real word needs a word list per language. Bundle it in the app rather than storing it in Firestore.
+- **Puzzle content itself.** Someone has to write a Connections set and a crossword grid with clues for every day and every language. Seed about 5 days per game for the demo.
 - **Skill exercise content.** The boxes map the exercise title and difficulty, but not the actual questions, answers and choices inside each exercise.
 - **Word categories.** The filter chips (Connector, Café & Dining, Daily Verb, Culture & Idioms, plus one topic per daily theme since Nov 22: Shopping, Around Town, Home, Celebrations, Work, Free Time) need a `category` field on each word and a fixed list of categories.
 - **Quest Path state.** Map where each day's tier color (L1/L2/L3/Mastered) comes from. This plan derives it from `dailyLog`, plus quest definitions in `quests`.

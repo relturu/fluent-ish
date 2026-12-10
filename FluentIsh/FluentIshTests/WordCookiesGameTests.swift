@@ -239,7 +239,7 @@ struct WordCookiesGameTests {
 
     @Test func restoreIgnoresWordsAndCellsNotInThePuzzle() {
         let saved = GameResult(status: .inProgress, score: nil, mistakes: nil, solvedGroups: nil,
-                               guesses: nil, filledCells: nil, hintsUsed: 1,
+                               filledCells: nil, hintsUsed: 1,
                                foundWords: ["GATA", "tarea", "TAREA"],
                                revealedLetters: ["GATA:0", "AREA:9", "nonsense", "AREA:1"])
         let game = WordCookiesGame(puzzle: regatear, restoring: saved)
@@ -249,7 +249,7 @@ struct WordCookiesGameTests {
 
     @Test func aCompletedGameStaysLocked() {
         let saved = GameResult(status: .completed, score: 1.0, mistakes: nil, solvedGroups: nil,
-                               guesses: nil, filledCells: nil, hintsUsed: 1,
+                               filledCells: nil, hintsUsed: 1,
                                foundWords: ["ARTE"], revealedLetters: ["AREA:0"])
         let game = WordCookiesGame(puzzle: regatear, restoring: saved)
         #expect(game.isOver)

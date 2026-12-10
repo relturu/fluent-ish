@@ -19,7 +19,6 @@ How to turn a screen from the AI Studio prototype (React + Tailwind) into a Swif
 | Daily Vocab deck (Sean) | `pages/Page03Daily.tsx` lines 69–340 | (none, see the Today screenshots) |
 | Session Review, after any activity (Sean) | `pages/GamesAndExercises.tsx` lines 217–445; `components/LevelUpModal.tsx`; `components/RulesModal.tsx` | `session-review.png` |
 | Connections (Jessica) | `pages/GamesAndExercises.tsx` lines 446–681 | `connections-1-playing.png`, `connections-2-group-solved.png` |
-| ~~Word Guess (Sai)~~ removed Nov 28, replaced by Word Cookies | `pages/GamesAndExercises.tsx` lines 682–908 | `word-guess-1-playing.png`, `word-guess-2-hint-popup.png` |
 | Fill in the Blank (Arielle) | `pages/GamesAndExercises.tsx` lines 1107–1254 | `fill-blank-playing.png`, `exercise-info-sheet.png` |
 | Sentence Builder (Arielle) | `pages/GamesAndExercises.tsx` lines 1255–1388 | (none) |
 | Definition Match (Arielle) | `pages/GamesAndExercises.tsx` lines 1389–1553 | (none) |

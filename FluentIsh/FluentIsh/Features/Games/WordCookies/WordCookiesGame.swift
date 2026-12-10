@@ -254,7 +254,7 @@ nonisolated struct WordCookiesGame: Equatable {
         GameResult(
             status: isOver ? .completed : .inProgress,
             score: isOver ? score : nil,
-            mistakes: nil, solvedGroups: nil, guesses: nil, filledCells: nil,
+            mistakes: nil, solvedGroups: nil, filledCells: nil,
             hintsUsed: hintsUsed,
             foundWords: foundWords,
             revealedLetters: revealedCells.map(\.saved))

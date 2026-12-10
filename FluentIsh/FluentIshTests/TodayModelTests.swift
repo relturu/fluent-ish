@@ -47,7 +47,7 @@ private func dailyPuzzle(_ connections: ConnectionsPuzzle) -> DailyPuzzle {
 }
 
 private func game(_ status: GameStatus, personal: ConnectionsGroup? = nil) -> GameResult {
-    GameResult(status: status, score: nil, mistakes: nil, solvedGroups: nil, guesses: nil,
+    GameResult(status: status, score: nil, mistakes: nil, solvedGroups: nil,
                filledCells: nil, hintsUsed: nil, personalGroup: personal)
 }
 
@@ -197,8 +197,8 @@ struct TodayCounterTests {
         #expect(V1Games.completed(in: log(["connections": game(.inProgress), "wordCookies": game(.notStarted)])) == 0)
     }
 
-    @Test func oldWordGuessLogsDontCount() {
-        let games = ["wordGuess": game(.completed)]
+    @Test func unknownGameKeysDontCount() {
+        let games = ["retiredGame": game(.completed)]
         #expect(V1Games.completed(in: log(games)) == 0)
     }
 }

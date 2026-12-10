@@ -16,7 +16,7 @@ const CATEGORIES = ["Connector", "Café & Dining", "Daily Verb", "Culture & Idio
 
 const GAME_RESULT = {
   status: "enum:notStarted|inProgress|completed", score: "number?", mistakes: "int?",
-  solvedGroups: "int[]?", guesses: "string[]?", filledCells: "string[]?", hintsUsed: "int?",
+  solvedGroups: "int[]?", filledCells: "string[]?", hintsUsed: "int?",
   personalGroup: { optional: true, category: "string", words: "string[]", difficulty: "int" },
   foundWords: "string[]?", revealedLetters: "string[]?",
 };
@@ -53,7 +53,6 @@ const SCHEMAS = {
   dailyPuzzles: {
     language: "string", date: "day",
     connections: { groups: [{ category: "string", words: "string[]", difficulty: "int" }] },
-    wordGuess: { answer: "string", length: "int", definitionEn: "string" },
     crossword: { size: "int", solution: "string[]", cluesAcross: [CLUE], cluesDown: [CLUE] },
     wordCookies: {
       optional: true, baseWordId: "string", letters: "string",

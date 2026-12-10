@@ -9,13 +9,12 @@ import Observation
 // MARK: - Sample puzzle reactions (local only, nothing is saved yet)
 
 enum PuzzleGame: String, CaseIterable {
-    case crossword, connections, wordGuess, wordCookies
+    case crossword, connections, wordCookies
 
     var title: String {
         switch self {
         case .crossword: "Mini Crossword"
         case .connections: "Connections"
-        case .wordGuess: "Word Guess"
         case .wordCookies: "Word Cookies"
         }
     }
@@ -24,7 +23,6 @@ enum PuzzleGame: String, CaseIterable {
         switch self {
         case .crossword: "square.grid.3x3"
         case .connections: "square.grid.2x2"
-        case .wordGuess: "textformat.abc"
         case .wordCookies: "a.circle"
         }
     }
@@ -97,13 +95,6 @@ extension PuzzleReaction {
             game: .wordCookies, difficulty: 2, hintsUsed: 0,
             note: "Found the long word on my first try!",
             minutesAgo: 70, likes: 2,
-            comments: []),
-        PuzzleReaction(
-            id: "r_maya_wordguess",
-            authorId: "u_maya", authorName: "Maya Lin", authorHandle: "maya",
-            game: .wordGuess, difficulty: 5, hintsUsed: 1,
-            note: nil,
-            minutesAgo: 130, likes: 1,
             comments: []),
     ]
 }

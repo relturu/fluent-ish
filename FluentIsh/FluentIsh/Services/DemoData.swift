@@ -174,7 +174,7 @@ nonisolated enum DemoData {
 
     private static func log(language: LearningLanguage, day: String, variant: Int) -> DailyLog {
         func done(_ score: Double, mistakes: Int? = nil, hints: Int? = nil, solved: [Int]? = nil) -> GameResult {
-            GameResult(status: .completed, score: score, mistakes: mistakes, solvedGroups: solved, guesses: nil,
+            GameResult(status: .completed, score: score, mistakes: mistakes, solvedGroups: solved,
                        filledCells: nil, hintsUsed: hints)
         }
         var games: [String: GameResult] = [:]

@@ -13,7 +13,7 @@ import Testing
 struct PlayPillKindTests {
 
     private func result(_ status: GameStatus, score: Double? = nil) -> GameResult {
-        GameResult(status: status, score: score, mistakes: nil, solvedGroups: nil, guesses: nil,
+        GameResult(status: status, score: score, mistakes: nil, solvedGroups: nil,
                    filledCells: nil, hintsUsed: nil)
     }
 

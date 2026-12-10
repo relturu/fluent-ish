@@ -346,7 +346,7 @@ struct ConnectionsRevealTests {
 
     @Test func restoredLostGameRevealsTheSameGroups() {
         let saved = GameResult(status: .completed, score: 0, mistakes: 4,
-                               solvedGroups: [2], guesses: nil,
+                               solvedGroups: [2],
                                filledCells: nil, hintsUsed: nil)
         let model = ConnectionsModel(puzzle: TestPuzzle.make(), restoring: saved)
         #expect(model.isGameOver)
@@ -356,7 +356,7 @@ struct ConnectionsRevealTests {
 
     @Test func restoredGameInProgressRevealsNothing() {
         let saved = GameResult(status: .inProgress, score: nil, mistakes: 2,
-                               solvedGroups: [0], guesses: nil,
+                               solvedGroups: [0],
                                filledCells: nil, hintsUsed: nil)
         let model = ConnectionsModel(puzzle: TestPuzzle.make(), restoring: saved)
         #expect(!model.isFinished)
