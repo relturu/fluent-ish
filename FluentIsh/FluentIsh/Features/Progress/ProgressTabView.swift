@@ -377,14 +377,18 @@ private struct WeekLine: View {
     var body: some View {
         Chart {
             ForEach(visible) { bar in
+                // Straight segments from one day to the next (not a smoothed
+                // curve, which would dip or bulge between days), in the deeper
+                // orange: calmer than the brand orange and still 3:1 or more
+                // against the card in light and dark mode.
                 AreaMark(x: .value("Day", bar.weekday), y: .value("XP", bar.xp))
-                    .interpolationMethod(.monotone)
-                    .foregroundStyle(LinearGradient(colors: [Color.flame.opacity(0.22), Color.flame.opacity(0)],
+                    .interpolationMethod(.linear)
+                    .foregroundStyle(LinearGradient(colors: [Color.flameFill.opacity(0.14), Color.flameFill.opacity(0)],
                                                     startPoint: .top, endPoint: .bottom))
                 LineMark(x: .value("Day", bar.weekday), y: .value("XP", bar.xp))
-                    .interpolationMethod(.monotone)
-                    .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-                    .foregroundStyle(Color.flameText)
+                    .interpolationMethod(.linear)
+                    .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                    .foregroundStyle(Color.flameFill)
                 PointMark(x: .value("Day", bar.weekday), y: .value("XP", bar.xp))
                     .symbolSize(pointSize(bar))
                     .foregroundStyle(color(bar))
@@ -444,8 +448,8 @@ private struct WeekLine: View {
     }
 
     private func color(_ bar: DayBar) -> Color {
-        if bar.weekday == selectedWeekday { return Color.connPurple }
-        return bar.isToday ? Color.flame : Color.flame.opacity(0.7)
+        if bar.weekday == selectedWeekday { return Color.purpleText }
+        return Color.flameFill
     }
 }
 
