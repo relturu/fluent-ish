@@ -74,7 +74,7 @@ extension Color {
     static let aquaText = Color(light: 0x0F776C, dark: 0x19C3B1)
     static let successText = Color(light: 0x227949, dark: 0x3DDC84)
     static let coralText = Color(light: 0xB5414D, dark: 0xFF5C6C)
-    static let sunnyText = Color(light: 0x82671F, dark: 0xFFC93C)
+    static let sunnyText = Color(light: 0x7F641E, dark: 0xFFC93C)
     static let purpleText = Color(light: 0x6C51E0, dark: 0xA593FF)
 
     // MARK: Semantic (adapt to light / dark)
