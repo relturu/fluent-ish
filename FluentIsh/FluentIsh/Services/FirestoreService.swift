@@ -133,6 +133,32 @@ final class FirestoreService {
             .documents.map { try $0.data(as: Friend.self) }
     }
 
+    /// Name, @username and avatar for each ID, sorted by name (Settings'
+    /// Following / Followers lists). Firestore's `in` takes 30 IDs at most,
+    /// so the IDs go in chunks. Read by hand so a profile with a missing
+    /// field still shows up instead of failing the whole list.
+    func profiles(ids: [String]) async throws -> [FriendProfile] {
+        var found: [FriendProfile] = []
+        for start in stride(from: 0, to: ids.count, by: 30) {
+            let chunk = Array(ids[start..<min(start + 30, ids.count)])
+            let snapshot = try await db.collection("users")
+                .whereField(FieldPath.documentID(), in: chunk)
+                .getDocuments()
+            found += snapshot.documents.map { doc in
+                let data = doc.data()
+                let handle = data["username"] as? String ?? "unknown"
+                return FriendProfile(
+                    id: doc.documentID,
+                    displayName: data["displayName"] as? String ?? handle,
+                    handle: handle,
+                    initials: data["avatarInitials"] as? String,
+                    avatarColor: data["avatarColor"] as? String
+                )
+            }
+        }
+        return found.sorted { $0.displayName.localizedCaseInsensitiveCompare($1.displayName) == .orderedAscending }
+    }
+
     func leaderboard(language: String, weekId: String) async throws -> [LeaderboardEntry] {
         let snapshot = try await db.collectionGroup("progress")
             .whereField("language", isEqualTo: language)
