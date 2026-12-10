@@ -4,7 +4,7 @@
 //
 //  Ported from design/ai-studio/src/components/common/HiFiElements.tsx
 //  (GameHeaderBar, lines 642–733). It's the worked example in
-//  docs/porting-guide.md: compare the two side by side.
+//  docs/guides/porting-guide.md: compare the two side by side.
 //
 //  The sticky header on every game and exercise screen: "← Back" on the
 //  left, title (+ subtitle) in the middle, and optional "i" (how to play)

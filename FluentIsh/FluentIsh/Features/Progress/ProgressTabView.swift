@@ -4,7 +4,7 @@
 //
 //  Progress tab: Player Stats, Daily XP (weekly chart) and Word Log.
 //  Ported from design/ai-studio/src/pages/Page01Progress.tsx (whole file);
-//  design: docs/design_screenshots/progress-1.png, progress-2.png.
+//  design: docs/screenshots/design/progress-1.png, progress-2.png.
 //  (Named ProgressTabView so it doesn't clash with SwiftUI's ProgressView.)
 //
 //  Where the data comes from:

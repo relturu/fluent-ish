@@ -1,64 +1,78 @@
-# fluent-ish
-Games + a little bit of language learning. Fluent·ish is an iOS app (SwiftUI) with NYT-style daily word games for Romance languages, backed by Firebase Firestore and Azure Translator.
+# Fluent·ish
 
-## Start here
-- `docs/plan.md`: the data plan and source of truth. Its top section tracks team progress.
-- `docs/app-guide.md`: how to build your screen in the SwiftUI app (styling, data, tests, debug options).
-- `docs/porting-guide.md`: how to port a screen from the AI Studio prototype (`design/ai-studio/src/`), with a prompt for your AI agent.
-- `CLAUDE.md`: context Claude Code loads automatically.
+**Daily word games that quietly teach you a language.**
 
-## Secrets (this repo is public)
-Never commit these. They're gitignored, so ask a teammate for them privately:
-- `firebase/serviceAccount.json` (Firebase Admin key, used by `scripts/`)
-- `FluentIsh/FluentIsh/GoogleService-Info.plist` (Firebase iOS config)
-- `scripts/.env`: copy from `scripts/.env.example`
-- `FluentIsh/Secrets.xcconfig`
+Fluent·ish is an iOS app for learning Spanish, French, Italian or Portuguese through short daily puzzles, in the spirit of the NYT Games. You learn ten new words each morning, play a couple of games built around them, and practise the words you're shakiest on. Toto the axolotl cheers you on. It takes about ten minutes a day, and it should feel like a game rather than homework.
 
-## Azure seed enrichment
+Built by a four-person team for **CMU 67-443 (Mobile Application Design & Development), Fall 2026**.
 
-Once `firebase/seed/words.json` and `firebase/seed/dailyPrompts.json` exist, copy
-`scripts/.env.example` to `scripts/.env` and set `AZURE_KEY` and `AZURE_REGION`
-to your Translator resource values. `AZURE_ENDPOINT` is optional and defaults
-to Microsoft's public Translator endpoint. The `.env` file is gitignored.
+> **📋 For graders: project documentation**
+> | Deliverable | Where |
+> |---|---|
+> | Design decisions | [`docs/design-decisions.md`](docs/design-decisions.md) |
+> | Tech decisions | [`docs/tech-decisions.md`](docs/tech-decisions.md) |
+> | Testing & known issues | [`docs/testing.md`](docs/testing.md) |
+> | Data model, Firestore sample data & screenshots | [`docs/plan.md`](docs/plan.md), [`docs/sample-data.json`](docs/sample-data.json), [`docs/screenshots/firestore/`](docs/screenshots/firestore/) |
+> | Azure Translator API screenshots | [`docs/screenshots/api/`](docs/screenshots/api/) |
 
-Run the enrichment before uploading seed data:
+| Today | Connections | Exercises | Toto |
+|---|---|---|---|
+| ![Today screen](docs/screenshots/design/today-1.png) | ![Connections game](docs/screenshots/design/connections-1-playing.png) | ![Fill in the blank exercise](docs/screenshots/design/fill-blank-playing.png) | ![Toto the mascot](docs/screenshots/design/mascot.png) |
 
-```sh
-node scripts/enrich-azure.js
-```
+<sub>Design mockups from our prototype. The SwiftUI app follows them closely.</sub>
 
-The script adds dictionary translations and fills missing example pairs and
-prompt translations. It preserves handwritten definitions and existing
-examples. A second run skips records already enriched. Use `--help` for options
-to point it at a different seed directory or specific JSON files.
+---
 
-## Azure Translator service
+## How it works
 
-`AzureTranslator` exposes async `dictionaryLookup`, `dictionaryExamples`,
-`translate`, and `detectLanguage` methods. It accepts an injected configuration;
-`AzureTranslator.Configuration.from(bundle:)` reads `AZURE_KEY`,
-`AZURE_REGION`, and optional `AZURE_ENDPOINT` values from the app's Info.plist.
+1. **A shared daily theme.** Every day has a theme ("¡A Celebrar!", "En el Trabajo"…) with ten words, the same for every player, like a daily puzzle.
+2. **Games mix the day's words with yours.** Three groups in Connections come from today's theme. The fourth is built from words *you've* already met, so the game reviews your own vocabulary.
+3. **Practice targets your weak spots.** Skill exercises are generated from the words you know least, at easy, medium or hard.
+4. **Progress you can feel.** Two numbers matter: your 🔥 day streak and the 📚 words you know. Knowing more words raises your level, and a level never goes down.
+5. **A little social.** Friends share a weekly XP leaderboard, answer a daily fill-in-the-blank prompt and like each other's posts.
 
-When the Xcode project is available, create the gitignored
-`FluentIsh/Secrets.xcconfig` with the credential values and set it as the
-app target's Base Configuration. In the target build settings, map the
-xcconfig values into generated Info.plist keys:
+## Features
 
-```text
-INFOPLIST_KEY_AZURE_KEY = $(AZURE_KEY)
-INFOPLIST_KEY_AZURE_REGION = $(AZURE_REGION)
-INFOPLIST_KEY_AZURE_ENDPOINT = $(AZURE_ENDPOINT)
-```
+- **Daily Vocab**: ten themed words as flip cards, with pronunciation, examples and picture hints
+- **Connections**: sort 16 words into 4 hidden groups
+- **Word Cookies**: drag across letter tiles to spell every word hidden in the day's base word
+- **Mini Crossword**: a small daily crossword with clues in the language you're learning
+- **Skill Exercises**: Fill in the Blank, Sentence Builder and Definition Match, each at three difficulties
+- **Progress**: streak, words known, level, a daily XP chart and a searchable Word Log showing how well you know each word
+- **Friends**: leaderboard, daily prompt answers and a feed
+- **Celebrations**: praise in the language you're learning (with the English underneath), combos, confetti and a dancing Toto, all respecting Reduce Motion and a sound switch
+- **Four languages**, with separate progress for each, light and dark mode, and a daily reminder
 
-Then configure the service with:
+## Built with
 
-```swift
-let configuration = try AzureTranslator.Configuration.from(bundle: .main)
-let translator = AzureTranslator(configuration: configuration)
-let results = try await translator.dictionaryLookup(text: "charlar")
-```
+| | |
+|---|---|
+| App | Swift, SwiftUI, Swift Charts (iOS 27) |
+| Backend | Firebase Firestore, Firebase Anonymous Auth |
+| Language data | Azure AI Translator (dictionary lookups, examples, translation) |
+| Content pipeline | Node.js scripts that validate and upload handwritten seed data |
+| Tests | About 400 unit tests (Swift Testing and XCTest), plus seed, security-rule and live-database checks |
+| Design | Prototyped in Google AI Studio (React), then rebuilt natively |
 
-Embedding a subscription key in an iOS app is suitable only for this classroom
-demonstration: a key packaged in a client app can be extracted. Production
-requests should go through a secure backend or equivalent credential-protection
-architecture. Never commit a real key or `Secrets.xcconfig`.
+## Learn more
+
+| Document | What's in it |
+|---|---|
+| [Design decisions](docs/design-decisions.md) | Why the app looks and behaves the way it does, and what changed after user testing |
+| [Tech decisions](docs/tech-decisions.md) | Architecture, the data model, how words are picked, and the trade-offs we made |
+| [Testing & known issues](docs/testing.md) | How the app is tested, what user testing found, and current limitations |
+| [Getting started](docs/guides/getting-started.md) | For developers: repo map, setup, secrets, running and seeding |
+| [Data plan](docs/plan.md) | The full Firestore schema, rules and the team's working log (source of truth) |
+
+## Team
+
+| | Focus |
+|---|---|
+| **Arielle** | Firebase and data, design system, Today, onboarding, exercises, word bank, progress |
+| **Sean** | Azure Translator, Daily Vocab, Friends, languages, reminders |
+| **Jessica** | Connections, Mini Crossword, Settings |
+| **Sai** | Word Cookies, Progress tab, celebrations, exercise difficulty |
+
+---
+
+<sub>Want to contribute or run it yourself? Start with **[Getting started](docs/guides/getting-started.md)**. This repo is public, so never commit keys or config files (the guide lists them).</sub>
