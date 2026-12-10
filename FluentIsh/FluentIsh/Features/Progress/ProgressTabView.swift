@@ -135,7 +135,7 @@ struct ProgressTabView: View {
                 ZStack(alignment: .leading) {
                     Capsule().fill(Color.ink.opacity(0.1))
                     Capsule()
-                        .fill(Color.flame)
+                        .fill(Color.flameFill)
                         .padding(2)
                         .frame(width: max(10, geo.size.width * min(1, max(0, level.fraction))))
                 }
@@ -505,7 +505,7 @@ private struct CategoryChips: View {
                             .lineLimit(1)
                             .foregroundStyle(active ? Color.white : Color.ink.opacity(0.75))
                             .padding(.horizontal, 12).padding(.vertical, 7)
-                            .background(active ? Color.flame : Color.ink.opacity(0.08),
+                            .background(active ? Color.flameFill : Color.ink.opacity(0.08),
                                         in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                             .frame(minHeight: 36)
                             .contentShape(Rectangle())
@@ -575,7 +575,7 @@ private struct WordPager: View {
                     HStack(spacing: 5) {
                         ForEach(0..<pages, id: \.self) { index in
                             Circle()
-                                .fill(index == page ? Color.flame : Color.ink.opacity(0.15))
+                                .fill(index == page ? Color.flameFill : Color.ink.opacity(0.15))
                                 .frame(width: 6, height: 6)
                         }
                     }

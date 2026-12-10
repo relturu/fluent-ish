@@ -33,7 +33,7 @@ struct AudioButton: View {
                 .font(.system(size: size == .large ? 18 : 14, weight: .semibold))
                 .foregroundStyle(colorScheme == .dark ? Color.sunny : Color.flameText)
                 .frame(width: side, height: side)
-                .background(colorScheme == .dark ? Color(hex: 0x292461) : Color.flame.opacity(0.15),
+                .background(colorScheme == .dark ? Color(hex: 0x292461) : Color.flameFill.opacity(0.15),
                             in: RoundedRectangle(cornerRadius: size == .large ? 16 : 12, style: .continuous))
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())

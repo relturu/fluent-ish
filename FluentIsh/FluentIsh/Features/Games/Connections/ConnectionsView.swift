@@ -307,12 +307,12 @@ struct ConnectionsView: View {
                             .foregroundStyle(Color.flameText)
                             .frame(width: 32, height: 32)
                             .background(
-                                Color.flame.opacity(0.15),
+                                Color.flameFill.opacity(0.15),
                                 in: RoundedRectangle(cornerRadius: 10)
                             )
                             .overlay {
                                 RoundedRectangle(cornerRadius: 10)
-                                    .strokeBorder(Color.flame.opacity(0.3), lineWidth: 1)
+                                    .strokeBorder(Color.flameFill.opacity(0.3), lineWidth: 1)
                             }
                     }
                     .disabled(!model.canUseHint)

@@ -53,7 +53,7 @@ struct LevelProgressSheet: View {
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color.segmentTrack)
                         Capsule()
-                            .fill(LinearGradient(colors: [.aqua, .connPurple, .flame], startPoint: .leading, endPoint: .trailing))
+                            .fill(LinearGradient(colors: [.aqua, .connPurple, .flameFill], startPoint: .leading, endPoint: .trailing))
                             .frame(width: max(8, geo.size.width * min(1, level.fraction)))
                     }
                 }

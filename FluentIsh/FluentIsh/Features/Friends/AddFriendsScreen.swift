@@ -86,7 +86,7 @@ struct AddFriendButton: View {
                 .font(.system(size: 16, weight: .bold))
                 .foregroundStyle(Color.flameText)
                 .frame(width: 44, height: 44)
-                .background(Color.flame.opacity(0.1), in: Circle())
+                .background(Color.flameFill.opacity(0.1), in: Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Add friends")

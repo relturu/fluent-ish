@@ -122,7 +122,7 @@ struct TodayView: View {
                 .frame(minHeight: 50)
                 .background(vocabDone ? Color(light: 0x1F1B4D, dark: 0x151238) : Color.flameFill,
                             in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .shadow(color: Color.flame.opacity(vocabDone ? 0 : 0.35), radius: 10, y: 5)
+                .shadow(color: Color.flameFill.opacity(vocabDone ? 0 : 0.35), radius: 10, y: 5)
                 .animation(.easeInOut(duration: 0.8), value: vocabDone)
             }
             .buttonStyle(.plain)
@@ -344,7 +344,7 @@ private struct VocabWordPreview: View {
                         ForEach(deck.indices, id: \.self) { position in
                             Capsule()
                                 .fill(position == min(index, deck.count - 1)
-                                      ? Color.flame
+                                      ? Color.flameFill
                                       : Color.inkMuted.opacity(0.25))
                                 .frame(width: position == min(index, deck.count - 1) ? 24 : 8, height: 8)
                         }

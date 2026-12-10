@@ -61,7 +61,7 @@ struct OptionCard<Leading: View>: View {
         .disabled(!isEnabled)
         .opacity(!isEnabled ? 0.45 : (dimWhenUnselected && !isSelected ? 0.7 : 1))
         .scaleEffect(isSelected ? 1.01 : 1)
-        .shadow(color: isSelected ? Color.flame.opacity(0.18) : .clear, radius: 6, y: 3)
+        .shadow(color: isSelected ? Color.flameFill.opacity(0.18) : .clear, radius: 6, y: 3)
         .animation(.spring(duration: 0.25), value: isSelected)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
@@ -71,7 +71,7 @@ struct OptionCard<Leading: View>: View {
     private var cardShape: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(isSelected ? Color.flame : Color.ink.opacity(0.13))
+                .fill(isSelected ? Color.flameFill : Color.ink.opacity(0.13))
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(Color.optionCard)
                 .padding(EdgeInsets(top: 2, leading: 2, bottom: 4, trailing: 2))
@@ -83,7 +83,7 @@ struct OptionCard<Leading: View>: View {
         let shape = RoundedRectangle(cornerRadius: indicator == .radio ? 12 : 6, style: .continuous)
         return ZStack {
             shape.fill(isSelected ? Color.flameFill : Color.clear)
-            shape.strokeBorder(isSelected ? Color.flame : Color.ink.opacity(0.25), lineWidth: 2)
+            shape.strokeBorder(isSelected ? Color.flameFill : Color.ink.opacity(0.25), lineWidth: 2)
             if isSelected {
                 Image(systemName: "checkmark")
                     .font(.system(size: 11, weight: .black))

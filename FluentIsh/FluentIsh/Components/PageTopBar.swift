@@ -78,7 +78,7 @@ struct StreakIndicator: View {
                 Image(systemName: "flame.fill")
                     .font(.system(size: 15, weight: .semibold))
                     .scaleEffect(glowing ? 1.08 : 1)
-                    .shadow(color: Color.flame.opacity(countedToday ? (glowing ? 0.8 : 0.4) : 0),
+                    .shadow(color: Color.flameFill.opacity(countedToday ? (glowing ? 0.8 : 0.4) : 0),
                             radius: glowing ? 7 : 3)
                 Text("\(count)")
                     .font(.jakarta(15, 800))

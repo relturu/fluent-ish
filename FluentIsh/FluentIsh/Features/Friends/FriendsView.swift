@@ -120,7 +120,7 @@ private struct LeaderboardSection: View {
                     .foregroundStyle(Color.flameText)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 7)
-                    .background(Color.flame.opacity(0.1), in: Capsule())
+                    .background(Color.flameFill.opacity(0.1), in: Capsule())
             }
 
             HStack(spacing: 3) {
@@ -198,7 +198,7 @@ private struct PodiumPlayer: View {
         switch rank {
         case 1: .sunny
         case 2: Color(light: 0xDCE3EA, dark: 0x49465F)
-        default: .flame
+        default: .flameFill
         }
     }
 
@@ -386,7 +386,7 @@ private struct FriendPostCard: View {
     }
 
     private var avatarColor: Color {
-        [Color.aqua, .connPurple, .flame][avatarIndex]
+        [Color.aqua, .connPurple, .flameFill][avatarIndex]
     }
 
     private var avatarIndex: Int {

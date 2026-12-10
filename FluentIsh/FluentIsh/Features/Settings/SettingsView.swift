@@ -303,12 +303,12 @@ struct SettingsView: View {
                         .padding(.horizontal, 14)
                         .frame(height: 52)
                         .background(
-                            isCurrent ? Color.flame.opacity(0.1) : Color.card,
+                            isCurrent ? Color.flameFill.opacity(0.1) : Color.card,
                             in: RoundedRectangle(cornerRadius: 14)
                         )
                         .overlay {
                             RoundedRectangle(cornerRadius: 14)
-                                .strokeBorder(isCurrent ? Color.flame : Color.hairline, lineWidth: 1)
+                                .strokeBorder(isCurrent ? Color.flameFill : Color.hairline, lineWidth: 1)
                         }
                     }
                     .buttonStyle(.plain)

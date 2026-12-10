@@ -419,7 +419,7 @@ struct WordCookiesView: View {
                 path.move(to: first)
                 for point in points.dropFirst() { path.addLine(to: point) }
             }
-            .stroke(Color.flame.opacity(0.85),
+            .stroke(Color.flameFill.opacity(0.85),
                     style: StrokeStyle(lineWidth: tileSide * 0.22, lineCap: .round, lineJoin: .round))
 
             ForEach(game.tiles.indices, id: \.self) { index in
@@ -705,7 +705,7 @@ private struct CluePopup: View {
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity)
         .background(Color.modal, in: shape)
-        .overlay(shape.strokeBorder(Color.flame.opacity(0.5), lineWidth: 1.5))
+        .overlay(shape.strokeBorder(Color.flameFill.opacity(0.5), lineWidth: 1.5))
         .shadow(color: .black.opacity(0.18), radius: 12, y: 6)
         .contentShape(shape)
         .onTapGesture(perform: onClose)
@@ -897,7 +897,7 @@ private struct SlotCell: View {
             .frame(width: side, height: side)
             .background(found ? Color.success : Color.raised, in: shape)
             .overlay(shape.strokeBorder(found ? Color.successEdge : Color.ink.opacity(revealed ? 0 : 0.08)))
-            .overlay(shape.strokeBorder(Color.flame.opacity(revealed && !found ? 0.5 : 0), lineWidth: 1.5))
+            .overlay(shape.strokeBorder(Color.flameFill.opacity(revealed && !found ? 0.5 : 0), lineWidth: 1.5))
             .overlay(shape.strokeBorder(Color.ink.opacity(clued ? 0.45 : 0), lineWidth: 2))
             // The colour and letter change at this slot's turn, not all at once.
             .animation(.easeOut(duration: 0.15).delay(delay), value: stage)
