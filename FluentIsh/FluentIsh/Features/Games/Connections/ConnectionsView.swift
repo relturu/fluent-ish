@@ -613,7 +613,6 @@ struct ConnectionsView: View {
             score: score,
             mistakes: model.mistakes,
             solvedGroups: model.solvedGroupIndices.sorted(),
-            guesses: nil,
             filledCells: nil,
             hintsUsed: model.hintsUsed,
             personalGroup: personalGroup

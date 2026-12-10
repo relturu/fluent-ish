@@ -75,7 +75,6 @@ struct GameResult: nonisolated Codable {
     var score: Double?
     var mistakes: Int?
     var solvedGroups: [Int]?          // Connections
-    var guesses: [String]?            // Word Guess (removed); kept so older daily logs still decode
     var filledCells: [String]?        // Crossword
     var hintsUsed: Int?
     var personalGroup: ConnectionsGroup? = nil   // Connections: the group from the user's word bank (GameMix)

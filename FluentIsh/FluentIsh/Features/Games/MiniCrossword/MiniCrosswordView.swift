@@ -770,7 +770,6 @@ extension MiniCrosswordBoard {
 #Preview("Part way, one hint") {
     MiniCrosswordView(puzzle: .sample, saved: GameResult(
         status: .inProgress, score: nil, mistakes: nil, solvedGroups: nil,
-        guesses: nil,
         filledCells: ["TARDE", "A.I.N", "CO...", "O...R", "S...."],
         hintsUsed: 1, foundWords: nil, revealedLetters: nil))
 }
@@ -778,7 +777,6 @@ extension MiniCrosswordBoard {
 #Preview("Solved") {
     MiniCrosswordView(puzzle: .sample, saved: GameResult(
         status: .completed, score: 1, mistakes: nil, solvedGroups: nil,
-        guesses: nil,
         filledCells: ["TARDE", "A.I.N", "COSTE", "O.A.R", "SUSTO"],
         hintsUsed: 0, foundWords: nil, revealedLetters: nil))
 }

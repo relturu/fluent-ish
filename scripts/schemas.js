@@ -16,7 +16,7 @@ const CATEGORIES = ["Connector", "Café & Dining", "Daily Verb", "Culture & Idio
 
 const GAME_RESULT = {
   status: "enum:notStarted|inProgress|completed", score: "number?", mistakes: "int?",
-  solvedGroups: "int[]?", guesses: "string[]?", filledCells: "string[]?", hintsUsed: "int?",
+  solvedGroups: "int[]?", filledCells: "string[]?", hintsUsed: "int?",
   personalGroup: { optional: true, category: "string", words: "string[]", difficulty: "int" },
   foundWords: "string[]?", revealedLetters: "string[]?",
 };

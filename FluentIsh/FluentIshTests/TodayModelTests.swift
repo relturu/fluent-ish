@@ -47,7 +47,7 @@ private func dailyPuzzle(_ connections: ConnectionsPuzzle) -> DailyPuzzle {
 }
 
 private func game(_ status: GameStatus, personal: ConnectionsGroup? = nil) -> GameResult {
-    GameResult(status: status, score: nil, mistakes: nil, solvedGroups: nil, guesses: nil,
+    GameResult(status: status, score: nil, mistakes: nil, solvedGroups: nil,
                filledCells: nil, hintsUsed: nil, personalGroup: personal)
 }
 

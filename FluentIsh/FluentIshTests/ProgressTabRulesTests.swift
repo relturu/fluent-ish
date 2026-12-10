@@ -19,7 +19,7 @@ private func log(_ date: String = today, vocab: Bool = false, games: [String: Ga
     var log = ProgressRules.emptyLog(date: date, language: "es")
     log.vocabCompleted = vocab
     log.games = games.mapValues {
-        GameResult(status: $0, score: nil, mistakes: nil, solvedGroups: nil, guesses: nil,
+        GameResult(status: $0, score: nil, mistakes: nil, solvedGroups: nil,
                    filledCells: nil, hintsUsed: nil)
     }
     log.exercisesCompleted = exercises

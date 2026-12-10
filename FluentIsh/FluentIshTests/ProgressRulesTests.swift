@@ -455,7 +455,7 @@ struct ActivityTests {
 
     func game(_ status: GameStatus, score: Double? = nil, hints: Int? = nil) -> GameResult {
         GameResult(status: status, score: score, mistakes: nil, solvedGroups: nil,
-                   guesses: nil, filledCells: nil, hintsUsed: hints)
+                   filledCells: nil, hintsUsed: hints)
     }
 
     @Test func earningXPUpdatesEverything() {

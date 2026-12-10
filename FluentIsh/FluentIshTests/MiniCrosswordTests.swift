@@ -375,7 +375,6 @@ final class CrosswordTests: XCTestCase {
             score: nil,
             mistakes: nil,
             solvedGroups: nil,
-            guesses: nil,
             filledCells: [
                 "TARDE",
                 "A.I.N",
@@ -405,7 +404,6 @@ final class CrosswordTests: XCTestCase {
             score: 1.0,
             mistakes: nil,
             solvedGroups: nil,
-            guesses: nil,
             filledCells: [
                 "TARDE",
                 "A.I.N",

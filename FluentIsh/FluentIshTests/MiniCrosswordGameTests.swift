@@ -88,7 +88,7 @@ struct MiniCrosswordGameTests {
     @Test func aRestoredGameKnowsItsSolvedWordsButNotItsHintSquares() throws {
         let saved = GameResult(
             status: .inProgress, score: nil, mistakes: nil, solvedGroups: nil,
-            guesses: nil, filledCells: ["TARDE", ".....", ".....", ".....", "....."],
+            filledCells: ["TARDE", ".....", ".....", ".....", "....."],
             hintsUsed: 1, foundWords: nil, revealedLetters: nil)
         let game = MiniCrosswordGame(puzzle: puzzle, restoring: saved)
         #expect(game.solvedSlots == [try #require(word(game, 1, .across))])

@@ -275,7 +275,7 @@ Word Cookies replaced Word Guess, so Word Guess is removed from the app on branc
 - [x] 6. Onboarding (Arielle's screen, agreed): the favourite-games step offers Word Cookies instead of Word Guess, and it's preselected. (`25a0d3f`)
 - [x] 7. Docs: this section, `CLAUDE.md`, `app-guide.md`, `porting-guide.md`, `word-cookies-handoff.md`.
 - [x] Final check: all tests pass (260 on Nov 29), then play Connections and Word Cookies and check the Crossword preview on the simulator.
-- [x] Dec 10 (branch `cleanup/word-guess-leftovers`): removed `wordGuess` from `dailyPuzzles.json`, `dailyLog.json` (with `xpEarned` lowered to match), `schemas.js` and `check-seed.js`; Word Guess screenshots and doc mentions; the `wordGuess` comments and test key in Swift. `GameResult.guesses` is kept.
+- [x] Dec 10 (branch `cleanup/word-guess-leftovers`): removed `wordGuess` from `dailyPuzzles.json`, `dailyLog.json` (with `xpEarned` lowered to match), `schemas.js` and `check-seed.js`; Word Guess screenshots and doc mentions; the `wordGuess` comments and test key in Swift; `GameResult.guesses` (old logs in Firestore still decode, since unknown fields are skipped); the sample Word Guess card in `FriendsModel`.
 - [ ] Re-seed `dailyPuzzles` and `dailyLog` so the live database matches. Not done yet: ask Sai first.
 
 ### Celebrations (started Dec 1, 2026, Sai)
@@ -756,7 +756,6 @@ struct GameResult: Codable {
     var score: Double?
     var mistakes: Int?
     var solvedGroups: [Int]?          // Connections
-    var guesses: [String]?            // Word Guess (removed); kept so older daily logs still decode
     var filledCells: [String]?        // Crossword
     var hintsUsed: Int?
     var personalGroup: ConnectionsGroup? = nil   // Connections: the group from the user's word bank (GameMix)
