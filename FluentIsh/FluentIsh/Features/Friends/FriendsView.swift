@@ -8,8 +8,11 @@ import SwiftUI
 struct FriendsView: View {
     @Environment(AppState.self) private var appState
     @State private var model = FriendsModel()
-    @State private var response = ""
     @State private var showAddFriend = false
+
+    private var currentName: String {
+        appState.firstName.isEmpty ? "You" : appState.firstName
+    }
 
     var body: some View {
         TabPage(title: "Friends", spacing: 24) {
@@ -62,21 +65,12 @@ struct FriendsView: View {
                 scope: $model.leaderboardScope
             )
 
-            if let prompt = model.prompt {
-                DailyPromptCard(
-                    prompt: prompt,
-                    response: $response,
-                    isSubmitting: model.isSubmitting,
-                    errorMessage: model.errorMessage,
-                    onSubmit: submitResponse
-                )
-            }
-
             FriendHighlightsSection(
-                posts: model.posts,
-                likedPostIds: model.likedPostIds,
-                togglingPostIds: model.togglingPostIds,
-                onLike: toggleLike
+                reactions: model.reactions,
+                onLike: { model.toggleLike(reactionId: $0.id) },
+                onComment: { reaction, text in
+                    model.addComment(text, to: reaction.id, authorName: currentName)
+                }
             )
         }
     }
@@ -86,20 +80,6 @@ struct FriendsView: View {
         await model.load(uid: uid, language: appState.language, today: appState.today,
                          service: appState.service, force: force,
                          demo: appState.user?.demo == true, contentVersion: appState.contentVersion)
-    }
-
-    private func submitResponse() {
-        guard let uid = appState.uid, let user = appState.user else { return }
-        Task {
-            if await model.submitPromptResponse(response, uid: uid, user: user, service: appState.service) {
-                response = ""
-            }
-        }
-    }
-
-    private func toggleLike(_ post: Post) {
-        guard let uid = appState.uid, let postId = post.id else { return }
-        Task { await model.toggleLike(postId: postId, uid: uid, service: appState.service) }
     }
 }
 
@@ -293,81 +273,36 @@ private struct LeaderboardRow: View {
     }
 }
 
-private struct DailyPromptCard: View {
-    let prompt: DailyPrompt
-    @Binding var response: String
-    let isSubmitting: Bool
-    let errorMessage: String?
-    let onSubmit: () -> Void
-
-    var body: some View {
-        TodayCard {
-            HStack {
-                Text("DAILY \(prompt.language.uppercased()) PROMPT")
-                    .font(.jakarta(11, 800))
-                    .foregroundStyle(Color.flameText)
-                Spacer(minLength: 8)
-                Text(prompt.theme)
-                    .font(.jakarta(12, 700))
-                    .foregroundStyle(Color.inkMuted)
-                    .lineLimit(1)
-            }
-
-            Text(prompt.text)
-                .font(.jakarta(16, 700))
-                .foregroundStyle(Color.ink)
-                .fixedSize(horizontal: false, vertical: true)
-
-            HStack(spacing: 8) {
-                TextField("e.g., buen café, risas…", text: $response, axis: .vertical)
-                    .font(.jakarta(13, 500))
-                    .lineLimit(1...3)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 10)
-                    .background(Color.canvas, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.hairline))
-                    .accessibilityLabel("Your response to the daily prompt")
-
-                Button(action: onSubmit) {
-                    Label(isSubmitting ? "Sharing" : "Share", systemImage: "paperplane")
-                }
-                .buttonStyle(.tactile(.primary, size: .large))
-                .disabled(response.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isSubmitting)
-            }
-
-            if let errorMessage {
-                Text(errorMessage)
-                    .font(.jakarta(11, 600))
-                    .foregroundStyle(Color.coralText)
-            }
-        }
-    }
-}
+// MARK: - Friend highlights (reactions to today's puzzles)
 
 private struct FriendHighlightsSection: View {
-    let posts: [Post]
-    let likedPostIds: Set<String>
-    let togglingPostIds: Set<String>
-    let onLike: (Post) -> Void
+    let reactions: [PuzzleReaction]
+    let onLike: (PuzzleReaction) -> Void
+    let onComment: (PuzzleReaction, String) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Friend Highlights").textStyle(.h2)
-            if posts.isEmpty {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Friend Highlights").textStyle(.h2)
+                Text("How your friends rated today's puzzles")
+                    .font(.jakarta(13, 500))
+                    .foregroundStyle(Color.inkMuted)
+            }
+
+            if reactions.isEmpty {
                 TodayCard {
-                    Text("Your friends’ recent activity will show up here.")
+                    Text("Your friends' puzzle reactions will show up here.")
                         .font(.jakarta(14, 500))
                         .foregroundStyle(Color.inkMuted)
                         .frame(maxWidth: .infinity, alignment: .center)
                         .padding(.vertical, 12)
                 }
             } else {
-                ForEach(posts) { post in
-                    FriendPostCard(
-                        post: post,
-                        isLiked: post.id.map(likedPostIds.contains) ?? false,
-                        isUpdatingLike: post.id.map(togglingPostIds.contains) ?? false,
-                        onLike: { onLike(post) }
+                ForEach(reactions) { reaction in
+                    PuzzleReactionCard(
+                        reaction: reaction,
+                        onLike: { onLike(reaction) },
+                        onComment: { text in onComment(reaction, text) }
                     )
                 }
             }
@@ -375,90 +310,205 @@ private struct FriendHighlightsSection: View {
     }
 }
 
-private struct FriendPostCard: View {
-    let post: Post
-    let isLiked: Bool
-    let isUpdatingLike: Bool
+private struct PuzzleReactionCard: View {
+    let reaction: PuzzleReaction
     let onLike: () -> Void
+    let onComment: (String) -> Void
+
+    @State private var showComments = false
+    @State private var draft = ""
 
     private var initials: String {
-        post.authorName.split(separator: " ").prefix(2).map { String($0.prefix(1)) }.joined()
+        reaction.authorName.split(separator: " ").prefix(2).map { String($0.prefix(1)) }.joined()
+    }
+
+    private var avatarIndex: Int {
+        reaction.authorId.unicodeScalars.reduce(0) { $0 + Int($1.value) } % 3
     }
 
     private var avatarColor: Color {
         [Color.aqua, .connPurple, .flameFill][avatarIndex]
     }
 
-    private var avatarIndex: Int {
-        post.authorId.unicodeScalars.reduce(0) { $0 + Int($1.value) } % 3
+    private var hintsText: String {
+        switch reaction.hintsUsed {
+        case 0: "No hints"
+        case 1: "1 hint"
+        default: "\(reaction.hintsUsed) hints"
+        }
     }
 
-    private var relativeTime: String {
-        RelativeDateTimeFormatter().localizedString(for: post.createdAt, relativeTo: Date())
-            .replacingOccurrences(of: " ago", with: "")
+    private var trimmedDraft: String {
+        draft.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     var body: some View {
         TodayCard {
-            HStack(spacing: 10) {
-                Text(initials)
-                    .font(.jakarta(13, 800))
-                    .foregroundStyle(avatarIndex == 0 ? Color.ink : Color.white)
-                    .frame(width: 42, height: 42)
-                    .background(avatarColor, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            header
+            ratingRow
 
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(post.authorName)
-                        .font(.jakarta(14, 700))
-                        .foregroundStyle(Color.ink)
-                    Text("@\(post.authorHandle) · \(relativeTime)")
-                        .font(.jakarta(12, 500))
-                        .foregroundStyle(Color.inkMuted)
-                        .lineLimit(1)
-                }
-                Spacer(minLength: 4)
-                if let badge = post.badge, !badge.isEmpty {
-                    Text(badge)
-                        .font(.jakarta(9, 800))
-                        .foregroundStyle(Color.ink)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 5)
-                        .background(Color.segmentTrack, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                }
+            if let note = reaction.note, !note.isEmpty {
+                Text(note)
+                    .font(.jakarta(15, 500))
+                    .foregroundStyle(Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-
-            Text(post.text)
-                .font(.jakarta(15, 500))
-                .foregroundStyle(Color.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 2)
 
             Rectangle().fill(Color.hairline).frame(height: 1)
+            actions
 
-            HStack {
-                Button(action: onLike) {
-                    Label("\(post.likesCount)", systemImage: isLiked ? "heart.fill" : "heart")
-                        .font(.jakarta(13, 700))
-                        .foregroundStyle(isLiked ? Color.coralText : Color.inkMuted)
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .disabled(isUpdatingLike)
-                .accessibilityLabel(isLiked ? "Unlike post, \(post.likesCount) likes" : "Like post, \(post.likesCount) likes")
-
-                Spacer()
-
-                ShareLink(item: post.text) {
-                    Label("Card", systemImage: "square.and.arrow.up")
-                        .font(.jakarta(13, 700))
-                        .foregroundStyle(Color.inkMuted)
-                        .frame(minHeight: 44)
-                }
-                .accessibilityLabel("Share post")
+            if showComments {
+                commentsSection
             }
         }
+    }
+
+    // MARK: Pieces
+
+    private var header: some View {
+        HStack(spacing: 10) {
+            Text(initials)
+                .font(.jakarta(13, 800))
+                .foregroundStyle(avatarIndex == 0 ? Color.ink : Color.white)
+                .frame(width: 42, height: 42)
+                .background(avatarColor, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(reaction.authorName)
+                    .font(.jakarta(14, 700))
+                    .foregroundStyle(Color.ink)
+                Text("@\(reaction.authorHandle) · \(puzzleTimeAgo(reaction.minutesAgo))")
+                    .font(.jakarta(12, 500))
+                    .foregroundStyle(Color.inkMuted)
+                    .lineLimit(1)
+            }
+
+            Spacer(minLength: 4)
+
+            Label(reaction.game.title, systemImage: reaction.game.icon)
+                .font(.jakarta(10, 800))
+                .foregroundStyle(Color.ink)
+                .lineLimit(1)
+                .padding(.horizontal, 8)
+                .padding(.vertical, 5)
+                .background(Color.segmentTrack, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        }
+    }
+
+    private var ratingRow: some View {
+        HStack(spacing: 14) {
+            HStack(spacing: 6) {
+                HStack(spacing: 4) {
+                    ForEach(1...5, id: \.self) { step in
+                        Circle()
+                            .fill(step <= reaction.difficulty ? Color.flameFill : Color.segmentTrack)
+                            .frame(width: 9, height: 9)
+                    }
+                }
+                Text("\(reaction.difficulty)/5 difficulty")
+                    .font(.jakarta(12, 700))
+                    .foregroundStyle(Color.ink)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Difficulty \(reaction.difficulty) out of 5")
+
+            Label(hintsText, systemImage: reaction.hintsUsed == 0 ? "checkmark.circle" : "lightbulb")
+                .font(.jakarta(12, 700))
+                .foregroundStyle(reaction.hintsUsed == 0 ? Color.purpleText : Color.inkMuted)
+
+            Spacer(minLength: 0)
+        }
+    }
+
+    private var actions: some View {
+        HStack {
+            Button(action: onLike) {
+                Label("\(reaction.likes)", systemImage: reaction.likedByMe ? "heart.fill" : "heart")
+                    .font(.jakarta(13, 700))
+                    .foregroundStyle(reaction.likedByMe ? Color.coralText : Color.inkMuted)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(reaction.likedByMe
+                                ? "Unlike, \(reaction.likes) likes"
+                                : "Like, \(reaction.likes) likes")
+
+            Spacer()
+
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) { showComments.toggle() }
+            } label: {
+                Label(reaction.comments.isEmpty ? "Comment" : "\(reaction.comments.count)",
+                      systemImage: "bubble.left")
+                    .font(.jakarta(13, 700))
+                    .foregroundStyle(showComments ? Color.flameText : Color.inkMuted)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(showComments ? "Hide comments" : "Show comments")
+        }
+    }
+
+    private var commentsSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(reaction.comments) { comment in
+                commentRow(comment)
+            }
+
+            HStack(spacing: 8) {
+                TextField("Add a comment…", text: $draft)
+                    .font(.jakarta(13, 500))
+                    .submitLabel(.send)
+                    .onSubmit(send)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 10)
+                    .background(Color.canvas, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.hairline))
+
+                Button(action: send) {
+                    Image(systemName: "paperplane.fill")
+                }
+                .buttonStyle(.tactile(.primary, size: .small))
+                .disabled(trimmedDraft.isEmpty)
+                .accessibilityLabel("Send comment")
+            }
+        }
+    }
+
+    private func commentRow(_ comment: PuzzleComment) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Text(String(comment.authorName.prefix(1)))
+                .font(.jakarta(11, 800))
+                .foregroundStyle(comment.isMe ? Color.white : Color.ink)
+                .frame(width: 30, height: 30)
+                .background(comment.isMe ? Color.flameFill : Color.segmentTrack,
+                            in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(comment.isMe ? "You" : comment.authorName)
+                        .font(.jakarta(12, 700))
+                        .foregroundStyle(Color.ink)
+                    Text(puzzleTimeAgo(comment.minutesAgo))
+                        .font(.jakarta(11, 500))
+                        .foregroundStyle(Color.inkMuted)
+                }
+                Text(comment.text)
+                    .font(.jakarta(13, 500))
+                    .foregroundStyle(Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func send() {
+        let text = trimmedDraft
+        guard !text.isEmpty else { return }
+        onComment(text)
+        draft = ""
     }
 }
