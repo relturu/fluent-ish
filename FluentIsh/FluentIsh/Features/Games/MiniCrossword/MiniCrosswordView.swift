@@ -466,6 +466,7 @@ private struct MiniCrosswordInstructionsSheet: View {
                 Label("Tap any square in the 5×5 grid.", systemImage: "hand.tap")
                 Label("Type letters to fill in the Across and Down words.", systemImage: "character.cursor.ibeam")
                 Label("Fill every square, then tap Check & Solve.", systemImage: "checkmark.circle")
+                Label("Click on the clue to see the english translation.", systemImage: "translate")
                 Label("Stuck? Tap \"?\" to reveal a letter.", systemImage: "lightbulb")
             }
             .font(.jakarta(14, 600))
