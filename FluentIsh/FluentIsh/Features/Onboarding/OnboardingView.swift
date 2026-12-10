@@ -8,7 +8,7 @@
 //  now come from words you know, so everyone starts at Level 1.)
 //
 //  Changes from the prototype:
-//  - The mascot is Churro (the prototype says "Hi, I'm Lumi!").
+//  - The mascot is Toto (the prototype says "Hi, I'm Lumi!").
 //  - The four languages we have content for (Spanish, French, Italian,
 //    Portuguese) are selectable; the prototype's German and Japanese rows
 //    ("SOON") are removed.
@@ -248,7 +248,7 @@ struct OnboardingView: View {
     private var welcome: some View {
         VStack(spacing: 24) {
             VStack(spacing: 10) {
-                SpeechBubble(text: "Hi, I'm Churro!", style: .light, maxWidth: 150)
+                SpeechBubble(text: "Hi, I'm Toto!", style: .light, maxWidth: 150)
                 MascotView(mood: .waving, size: .xl)
             }
             .padding(.top, 8)
@@ -397,7 +397,7 @@ struct OnboardingView: View {
             }
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("WHAT SHOULD CHURRO CALL YOU?")
+                Text("WHAT SHOULD TOTO CALL YOU?")
                     .textStyle(.caption)
                     .foregroundStyle(Color.inkMuted)
                 TextField("Your name", text: $choices.name)
@@ -476,7 +476,7 @@ struct OnboardingView: View {
 
 // MARK: - Pieces
 
-/// Speech bubble + Churro + question, then the options.
+/// Speech bubble + Toto + question, then the options.
 private struct StepLayout<Options: View>: View {
     let mood: MascotMood
     let speech: String

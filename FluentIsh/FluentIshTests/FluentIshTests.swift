@@ -29,7 +29,7 @@ struct SVGPathTests {
         #expect(rect.minX == -10 && rect.minY == -10)
     }
 
-    @Test func churroHeadStaysOnTheGrid() {
+    @Test func totoHeadStaysOnTheGrid() {
         // The head path from Mascot.tsx spans x 28…72, y 22…64.
         let head = SVGPath.path("M 50 22 C 34 22 28 32 28 45 C 28 58 35 64 50 64 C 65 64 72 58 72 45 C 72 32 66 22 50 22 Z")
         let box = head.boundingRect

@@ -2,7 +2,7 @@
 //  MascotView.swift
 //  FluentIsh
 //
-//  Churro el Ajolote, the Fluent·ish axolotl, ported from the prototype's
+//  Toto el Ajolote, the Fluent·ish axolotl, ported from the prototype's
 //  inline SVG (src/components/common/Mascot.tsx). Same 100×100 drawing grid,
 //  same path strings, same colours, same 6 moods.
 //
@@ -12,7 +12,7 @@
 //    blink 3.8s · gill flutter 2.8s · breathe 3.2s · head tilt 5.6s
 //    celebrating → dance 0.65s loop · encouraging → one nod (1.2s) · tap → bounce
 //    lively (end screens) → head shakes side to side, eyes glance left/right
-//  With Reduce Motion on, Churro stays still (same as the prototype's CSS).
+//  With Reduce Motion on, Toto stays still (same as the prototype's CSS).
 //
 //  Usage: MascotView(mood: .waving, size: .sm)
 //
@@ -42,7 +42,7 @@ struct MascotView: View {
     /// Breathing, tilting, blinking and gill flutter. Turn off for tiny static uses.
     var idle: Bool = true
     /// For end-of-activity screens: the head shakes side to side and the
-    /// eyes glance left and right, on a loop. (A celebrating Churro has
+    /// eyes glance left and right, on a loop. (A celebrating Toto has
     /// closed ^ ^ eyes, so only the head moves.)
     var lively: Bool = false
     var onTap: (() -> Void)? = nil
@@ -59,7 +59,7 @@ struct MascotView: View {
 
             Canvas { context, canvasSize in
                 context.scaleBy(x: canvasSize.width / 100, y: canvasSize.height / 100)
-                ChurroDrawing(mood: mood,
+                TotoDrawing(mood: mood,
                               blink: reduceMotion || !idle ? 1 : Self.blinkScale(t),
                               flutter: reduceMotion || !idle ? 0 : Self.loop(t, period: 2.8),
                               headTilt: animateFace ? Self.headShake(t) : 0,
@@ -78,7 +78,7 @@ struct MascotView: View {
             onTap?()
         }
         .accessibilityElement()
-        .accessibilityLabel("Churro the axolotl, \(mood.rawValue)")
+        .accessibilityLabel("Toto the axolotl, \(mood.rawValue)")
         .accessibilityAddTraits(onTap == nil ? [] : .isButton)
     }
 
@@ -98,13 +98,13 @@ struct MascotView: View {
         }
 
         switch mood {
-        case .celebrating:   // churroCelebrateDance 650ms infinite
+        case .celebrating:   // totoCelebrateDance 650ms infinite
             let p = (t.truncatingRemainder(dividingBy: 0.65)) / 0.65
             m.offsetY = Self.keyframes(p, [(0, 0), (0.25, -10), (0.5, -16), (0.75, -10), (1, 0)]) * px
             m.rotation = Self.keyframes(p, [(0, 0), (0.25, -3), (0.5, 0), (0.75, 3), (1, 0)])
             let s = Self.keyframes(p, [(0, 1), (0.25, 1.04), (0.5, 1.08), (0.75, 1.04), (1, 1)])
             m.scaleX = s; m.scaleY = s
-        case .encouraging:   // churroEncourageNod 1.2s, plays once
+        case .encouraging:   // totoEncourageNod 1.2s, plays once
             if t < 1.2 {
                 let p = t / 1.2
                 m.rotation = Self.keyframes(p, [(0, 0), (0.3, -4.5), (0.7, 3), (1, 0)])
@@ -112,13 +112,13 @@ struct MascotView: View {
             }
         default:
             guard idle else { break }
-            // churroBreathe 3.2s: rise 3px and squash slightly
+            // totoBreathe 3.2s: rise 3px and squash slightly
             let breathe = Self.loop(t, period: 3.2)
             m.offsetY = -3 * breathe * px
             m.scaleX = 1 + 0.015 * breathe
             m.scaleY = 1 - 0.015 * breathe
-            // churroTilt 5.6s: still most of the time, then a little head tilt.
-            // Lively Churro shakes just his head instead (headShake).
+            // totoTilt 5.6s: still most of the time, then a little head tilt.
+            // Lively Toto shakes just his head instead (headShake).
             guard !lively else { break }
             let p = t.truncatingRemainder(dividingBy: 5.6) / 5.6
             m.rotation = Self.keyframes(p, [(0, 0), (0.78, 0), (0.84, -3.5), (0.92, 2.5), (1, 0)])
@@ -133,7 +133,7 @@ struct MascotView: View {
         (1 - cos(2 * .pi * t / period)) / 2
     }
 
-    /// churroBlink 3.8s: eyes squash to 8% height around 95% of the cycle.
+    /// totoBlink 3.8s: eyes squash to 8% height around 95% of the cycle.
     static func blinkScale(_ t: Double) -> Double {
         let p = t.truncatingRemainder(dividingBy: 3.8) / 3.8
         return keyframes(p, [(0, 1), (0.93, 1), (0.95, 0.08), (0.97, 1), (1, 1)])
@@ -168,9 +168,9 @@ struct MascotView: View {
 
 // MARK: - The drawing itself
 
-/// Paints Churro on a 100×100 grid. Kept separate from the animation code so
+/// Paints Toto on a 100×100 grid. Kept separate from the animation code so
 /// it reads like the original SVG, top to bottom.
-private struct ChurroDrawing {
+private struct TotoDrawing {
     let mood: MascotMood
     let blink: Double      // 1 = eyes open, 0.08 = closed
     let flutter: Double    // 0…1 gill flutter amount

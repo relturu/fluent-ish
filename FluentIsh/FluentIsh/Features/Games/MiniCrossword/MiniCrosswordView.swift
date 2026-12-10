@@ -18,7 +18,7 @@
 //
 //  Celebrations (docs/plan.md "Celebrations"): each across/down word that
 //  becomes right gets a praise pop-up, every 3rd in a row a stronger one, and
-//  a correct Check & Solve gets confetti with dancing Churro (perfect = no
+//  a correct Check & Solve gets confetti with dancing Toto (perfect = no
 //  hints). A wrong Check & Solve starts the streak again. A word with a hint
 //  letter is neutral, and a word is only praised once, even if it's retyped.
 //  When the last word makes the whole grid right, it gets no pop-up: its

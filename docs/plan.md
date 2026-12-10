@@ -13,6 +13,7 @@ _Created Oct 23, 2026. This doc is the source of truth. If a field name changes,
 - **Ownership:** Firebase/Firestore (build tasks 1–4, 6, 7, 9): **relturu**. Azure Translator / API (build tasks 5, 8): **Sean** (code on `feature/azure-translator`, merged into `feature/firebase-setup`; usage in README.md).
 - **Seed data works without Azure.** `definitionEn`, `example`, `exampleEn` and `textEn` are written by hand, so the app has complete data before enrichment. Azure enrichment adds the `azure` field and fills gaps, then `seed.js` is re-run. It's idempotent, so re-running is safe.
 - **Firebase project:** ID `fluent-ish-9d543` (display name `fluent-ish`). Firestore `(default)` database, Standard edition, location `nam7` (US). Anonymous auth is enabled. The iOS app is registered with bundle ID **`edu.cmu.relturu.FluentIsh`**; the Xcode project must use exactly this ID. Teammates: ask relturu to add you under Project settings → Users and permissions, and to send you `serviceAccount.json` and `GoogleService-Info.plist` privately.
+- **The mascot is named Toto** (renamed from Churro on Dec 9, 2026). Swift names changed with it (`TotoMascot`, `TotoGreetings`, `totoBreathe`…), as did the prototype under `design/ai-studio/` and the seed's `quests.json` title ("Toto's Quest": re-run `seed.js` to update Firestore). "churros" the food in the prototype's sample vocabulary is unchanged.
 - **Accessible colours (Dec 9, 2026):** the bright brand colours fail WCAG AA for text on light surfaces (white on `flame` was 2.8:1). `DesignSystem/Colors.swift` now has **fills for white text** (`flameFill` #C45222 with edge `flameFillEdge`, `aquaFill`, `connPurpleFill`, `coralFill`; white on each ≥ 4.5:1) and **text variants** (`flameText`, `aquaText`, `successText`, `coralText`, `sunnyText`, `purpleText`; in light mode a darker shade, in dark mode the brand colour itself). Use `flameFill` etc. behind white text or icons and `…Text` for coloured text; keep `flame` and friends for decoration (mascot, confetti, glows). `inkMuted` (light) is #66647A and the light "NEW" chip text is #BF4210. Faded text (`ink.opacity(<0.6)`) is not used for text any more.
 - **Layout:** Xcode creates `FluentIsh/FluentIsh.xcodeproj` with sources in `FluentIsh/FluentIsh/`. Swift files go in `FluentIsh/FluentIsh/Models/` and `FluentIsh/FluentIsh/Services/`. Firebase config lives in lowercase `firebase/`.
 
@@ -25,7 +26,7 @@ _Created Oct 23, 2026. This doc is the source of truth. If a field name changes,
 - [x] 5. Seed JSON for every collection + `scripts/check-seed.js` passes (≈4,300 checks; see "Seed data format" below)
 - [x] 6. `scripts/seed.js` writes everything; second run changes nothing (114 docs). Setup: `cd scripts && npm install`. Run: `node seed.js --dry-run`, then `node seed.js`. It runs `check-seed.js` first, writes only changed docs and never deletes.
 - [x] 7. `scripts/verify.js` + in-app DEBUG smoke test pass. `node scripts/verify.js` checks the live DB and the 3 indexed queries. `node scripts/demo-user.js <uid>` copies Sofía's data to your simulator's anonymous uid, then run the app and look for 🧪 lines (`Debug/DataSmokeTest.swift`, 16 checks). Models use `nonisolated Codable` because the project defaults to MainActor isolation.
-- [x] 8. `docs/sample-data.json` (regenerate with `node scripts/export-sample.js`) + console screenshots in `docs/firestore_screenshots/` (collections list, `users/u_sofia`, progress, dailyLog, dailyPuzzles, posts, rules, indexes). The TA doesn't need Viewer access to the Firebase project; the screenshots are the deliverable.
+- [x] 8. `docs/sample-data.json` (regenerate with `node scripts/export-sample.js`) + console screenshots in `docs/screenshots/firestore/` (collections list, `users/u_sofia`, progress, dailyLog, dailyPuzzles, posts, rules, indexes). The TA doesn't need Viewer access to the Firebase project; the screenshots are the deliverable.
 
 ### Seed data format (`firebase/seed/`)
 - **One JSON array per collection; the file name is the collection name** (e.g. `words.json`, `dailyLog.json`). `scripts/enrich-azure.js` reads `words.json` and `dailyPrompts.json` in this format.
@@ -61,7 +62,7 @@ The UI is rebuilt in SwiftUI from the Google AI Studio prototype (React/Vite, ke
 - **Content date fallback.** If `{lang}_{today}` doesn't exist, the app uses the seeded day with the same weekday, so a 7-day seed loops weekly (changed Nov 22, see "Word bank restructure"). If no seeded day has today's weekday, it rotates through the seeded days by day number, so Today always has content.
 - **Today game cards match the mockup**, including the (i) info buttons and mini preview grids. The grids show real progress.
 - **Onboarding** writes `users/{uid}`, `progress/{selectedLanguage}`, and `friends/{u_maya,u_lucas,u_elena}`, so a new anonymous user has a leaderboard and a feed.
-- **The mascot is "Churro el Ajolote"** (the prototype also calls it "Lumi" in places).
+- **The mascot is "Toto el Ajolote"** (the prototype also calls it "Lumi" in places).
 - **Not copied from the prototype:**
   - Pre-filled Word Guess and Crossword boards
   - Connections with no game-over
@@ -71,14 +72,14 @@ The UI is rebuilt in SwiftUI from the Google AI Studio prototype (React/Vite, ke
 **Progress:**
 - [x] 1. Checklist + decisions here, unit test target `FluentIshTests` (Swift Testing, hosted by the app; synchronized folder `FluentIsh/FluentIshTests/`). Run with ⌘U or `xcodebuild test`. Simulators must be on iOS 27 (the deployment target).
 - [x] 2. Design system (`DesignSystem/`): colors (light/dark), fonts (Plus Jakarta Sans + Fraunces variable fonts in `Resources/Fonts`, OFL, registered at launch), type scale (`.textStyle(.h1)`), `.tactile(...)` 3D button, haptics. DEBUG `Debug/StyleGuideView.swift` mirrors the design doc; launch with `-scrollTo type|buttons`.
-- [x] 3. Mascot + confetti (`Components/`): `MascotView` draws Churro from the prototype's SVG path strings (`SVGPath` parser), 6 moods, idle blink/breathe/tilt/gill flutter, dance, nod, tap bounce, still under Reduce Motion. `CelebrationOverlay` (3-wave confetti + cheer + dancing Churro), `MascotToast`, `SpeechBubble`. Style guide `-scrollTo mascot`, `-celebrate YES`. Celebration sound deferred to step 9.
+- [x] 3. Mascot + confetti (`Components/`): `MascotView` draws Toto from the prototype's SVG path strings (`SVGPath` parser), 6 moods, idle blink/breathe/tilt/gill flutter, dance, nod, tap bounce, still under Reduce Motion. `CelebrationOverlay` (3-wave confetti + cheer + dancing Toto), `MascotToast`, `SpeechBubble`. Style guide `-scrollTo mascot`, `-celebrate YES`. Celebration sound deferred to step 9.
 - [x] 4. App shell: `App/AppState.swift` (anonymous sign-in + live listeners on `users/{uid}` and `progress/{selectedLanguage}`), `RootView`, `MainTabView` with custom tab bar, `PageTopBar` / `StreakIndicator` / `LevelPill`, `TabPage` layout, stub tabs. `Services/ProgressRules.swift` has day keys, CEFR level from XP, and displayed streak (shows 0 once a day is missed). DEBUG launch args: `-tab progress|friends|settings`, `-screen styleguide`, `-darkMode YES`.
 - [x] 5. Data layer: `Services/FirestoreService.swift` (content-day lookup, lesson/puzzle/prompt/exercise/word reads, due reviews, 70/30 deck IDs, recent logs; `record(...)` and `completeVocabLesson(...)` write progress + dailyLog (+ wordProgress) in one transaction). `ProgressRules` adds ISO week ID, streak update, game scores, XP (replays earn 0; minutes still count), word status + review intervals, lesson mix, content-day rotation. `AppState` now also listens to today's dailyLog. Recall % counts only words seen before. DEBUG `-smokeWrite YES` records a test exercise `smoke_test` twice (+10 XP, then +0).
 - [x] 6. Onboarding (`Features/Onboarding/`): 7 steps from the prototype (welcome, language, why, pace, games, level, plan ready) with a name field on the last step. Writes `users/{uid}`, `progress/{selectedLanguage}` (starting XP = the chosen CEFR floor: A1 0, A2 300, B1 800, B2 1500) and `friends/{u_maya,u_lucas,u_elena}` in one batch. Motivation, weekly frequency and favourite games stay on the device (`@AppStorage`). `RootView`: splash → onboarding (no profile) → tabs. DEBUG: `-freshStart YES` (new anonymous user), `-screen onboarding` (preview), `-onboardingStep N`, `-onboardingName X`, `-onboardingAutoFinish YES`.
-- [x] 7. Today (`Features/Today/`): greeting with a daily Churro line, Daily Vocab card (deck from `lessonDeck`: aqua review / orange new chips), Today's Games with live previews from `todayLog` (solved Connections rows in group colours, last Word Guess colours with letters hidden, real crossword grid), Skill Exercises with Easy/Medium/Hard (`@AppStorage("exerciseDifficulty")`, falls back to the one seeded exercise per type). Game and exercise (i)/About buttons open `InfoSheet`; the vocab card starts the lesson directly. The level pill opens `LevelProgressSheet`. `Services/GameRules.swift`: Word Guess colouring (repeated letters, accents ignored, Ñ kept) + crossword black squares. Play buttons push placeholders until steps 8, 10–13. DEBUG: `-todaySheet …`, `-scrollBottom YES`.
+- [x] 7. Today (`Features/Today/`): greeting with a daily Toto line, Daily Vocab card (deck from `lessonDeck`: aqua review / orange new chips), Today's Games with live previews from `todayLog` (solved Connections rows in group colours, last Word Guess colours with letters hidden, real crossword grid), Skill Exercises with Easy/Medium/Hard (`@AppStorage("exerciseDifficulty")`, falls back to the one seeded exercise per type). Game and exercise (i)/About buttons open `InfoSheet`; the vocab card starts the lesson directly. The level pill opens `LevelProgressSheet`. `Services/GameRules.swift`: Word Guess colouring (repeated letters, accents ignored, Ñ kept) + crossword black squares. Play buttons push placeholders until steps 8, 10–13. DEBUG: `-todaySheet …`, `-scrollBottom YES`.
 **Scope change (Nov 4):** Arielle's part is the styling integration (AI Studio → Xcode) and Firebase. The remaining screens belong to teammates (see the sprint timeline), so steps 8–10 only leave styled filler and a handoff for them.
 - [x] 8. Filler screens (`Components/FillerScreen.swift`): Play/Start on Today opens a `FillerScreen` naming the owner (vocab Sean, Connections Jessica, Word Guess Sai, exercises Arielle). Its DEBUG "Finish (test)" button makes the same `appState.record(...)` call the real screen should make, then shows the celebration (+XP, or +0 on a replay). Progress, Friends and Settings tabs show `FillerSection` cards per section; Settings keeps the dark mode switch. Crossword card shows "Soon" and the games counter is x/2 (`V1Games`). The top bar never squeezes its right-hand actions. DEBUG: `-todayOpen vocab|connections|wordGuess|exercise`.
-- [x] 9. Teammate handoff: `docs/app-guide.md` (linked from the README) covers running the app, folders, replacing each filler, styling, `AppState` / `record` / `FirestoreService` / rules, tests and DEBUG launch arguments.
+- [x] 9. Teammate handoff: `docs/guides/app-guide.md` (linked from the README) covers running the app, folders, replacing each filler, styling, `AppState` / `record` / `FirestoreService` / rules, tests and DEBUG launch arguments.
 - [x] 10. Wrap-up: 77 unit tests pass; PR #3 opens `feature/firebase-setup` → `main` (merges cleanly with the Azure PRs).
 - [x] 11. Skill Exercises, easy mode (Sprint 2): `Features/Exercises/` plays Fill in the Blank, Sentence Builder and Definition Match from the `exercises` collection (`ExerciseView` + `ExerciseItemViews`), then saves with `record(.exercise(id:))` and shows a simple recap (Sean's Session Review can replace it). Easy content: `ex_fill_easy_001`, `ex_build_easy_001`, plus the existing `ex_match_001`. New optional `promptEn` on exercise items (English line under a Fill in the Blank sentence). Rules in `Services/ExerciseRules.swift` (unit tested). Shared `ShakeEffect` and `FlowLayout` in `Components/`. The tab bar now sits below the pages instead of in a safe-area inset, so pushed screens' bottom buttons aren't hidden. DEBUG: `-todayOpen fillBlank|sentenceBuilder|definitionMatch` (with `-exerciseDifficulty easy`).
 - [x] 12. Daily Vocab Lesson (Sean): `Features/VocabDeck/VocabLessonView.swift` presents ten curated words in Card and List modes, with IPA, part of speech, definitions, examples and native audio. Completion saves every word through `completeVocabLesson`, awards 30 XP, and shows a Session Review (the XP earned and the words practiced) plus a level-up sheet when the level changes. The Today vocab card starts the lesson directly and has no info button.
@@ -96,7 +97,7 @@ The UI is rebuilt in SwiftUI from the Google AI Studio prototype (React/Vite, ke
 | Progress tab | Sai | Built (`Features/Progress/`): Player Stats from live `progress`, Quest Path from the last 28 `dailyLog`s (shade = activities finished that day, capped at 3) + `quests/es_28day` _(Dec 4: replaced by a weekly XP chart, see "Progress simplification")_, Word Log from `allWordProgress` + `words` with search and category chips. Rules in `ProgressTabRules`, tested |
 | Friends tab | Sean | V1 leaderboard, daily prompt responses, friend feed and likes are implemented; friend discovery/management remains V2. |
 | Settings tab | Jessica | Must not call `createProfile` for "replay onboarding" |
-| Polish (dark mode Churro outline, minutes tracking, date change at midnight) | V2 (see below) | |
+| Polish (dark mode Toto outline, minutes tracking, date change at midnight) | V2 (see below) | |
 
 ### V2 (due Dec 4, 2026)
 User testing of V1 is due **Nov 16**. Break: Nov 25–29. Items marked _(added Nov 9)_ came from a review of known gaps in V1.
@@ -114,8 +115,8 @@ User testing of V1 is due **Nov 16**. Break: Nov 25–29. Items marked _(added N
 | Nov 24 | Info buttons and animations | Arielle | |
 | Nov 24 | Minutes tracking and date change at midnight _(added Nov 9)_ | Arielle | Today should reset if the app stays open past midnight. Check minutes are recorded on every screen |
 | Nov 24 | Other languages (French, Italian, Portuguese) + switching between them | Sean | Done Nov 29: Settings and onboarding switch between `es`, `fr`, `it`, `pt` without resetting per-language progress; language-specific audio/greetings and curated core seed packs are included. Each new language currently has one daily content pack. |
-| Nov 24 | Animations: Churro, sounds, confetti on finishing a level | Sai | In progress Dec 1: see "Celebrations" below. Word Cookies, Connections, Exercises, the vocab Session Review and (Dec 3) Mini Crossword are done |
-| Nov 24 | Churro's outline in dark mode _(added Nov 9)_ | Jessica | `Components/MascotView.swift` |
+| Nov 24 | Animations: Toto, sounds, confetti on finishing a level | Sai | In progress Dec 1: see "Celebrations" below. Word Cookies, Connections, Exercises, the vocab Session Review and (Dec 3) Mini Crossword are done |
+| Nov 24 | Toto's outline in dark mode _(added Nov 9)_ | Jessica | `Components/MascotView.swift` |
 | Nov 24 | Sound in silent mode _(added Nov 9)_ | Jessica | Set the `AVAudioSession` category to `.playback` so the speaker button and sounds play with the ringer off (`Components/AudioButton.swift`) |
 | Nov 24 | Azure Translator in the app _(added Nov 9)_ | Sean | The unticked "Remaining Azure steps" above: key in `Secrets.xcconfig`, then hints and "translate" on posts |
 | Dec 8 | Exercises once a day + tap for English | Sai | Done Dec 8 (branch `feature/exercise-results`): a finished exercise opens on its results (✓/✗ per question, saved in `dailyLog.exerciseResults`); Today shows "Results" on done rows. Each difficulty is separate. Fill in the Blank: "Tap to see English translation" reveals the English, free; it stays on Easy/Medium, and on Hard opens as a pop-up that must be closed before answering (`ExerciseRules.englishStaysOpen`). Tests: `ExerciseOnceADayTests`, `FillBlankRulesTests`. Wrong choices now come from other categories, so only one fits (`ExerciseItemBuilderTests`) |
@@ -179,7 +180,7 @@ Touches teammates' screens (vocab lesson: Sean, Connections: Jessica, Word Guess
 | `ExerciseBuilderTests.swift` | Blanks, decoys, item counts, least-familiar-first, same exercise all day |
 | `ExerciseSettingsTests.swift` | IDs `gen_{type}_{difficulty}` are unique (they go into `dailyLog.exercisesCompleted`), choice and sentence limits per difficulty, `bareForm`, `core` / `replacingCore`, seeded shuffles |
 | `GameMixTests.swift` | Personal Connections group, swapping it into the puzzle, results both games send |
-| `TodayModelTests.swift` | Which exercise a row opens (built from the bank, else seeded of that difficulty, else any of that type), which Connections a user gets (today's personal group for a new game; the **saved** group for a game in progress or finished; the seeded puzzle for a game saved before personal groups), the x/3 games counter, Churro's greeting |
+| `TodayModelTests.swift` | Which exercise a row opens (built from the bank, else seeded of that difficulty, else any of that type), which Connections a user gets (today's personal group for a new game; the **saved** group for a game in progress or finished; the seeded puzzle for a game saved before personal groups), the x/3 games counter, Toto's greeting |
 
 - **Test seam:** `TodayModel`'s content properties (`deck`, `puzzle`, `exercises`, `built`, `personalGroup`, `bankAndStarters`, `lesson`) are `internal(set)` instead of `private(set)`, so `TodayModelTests` can fill a model without Firestore. `load` is still the only writer in the app. `load` and `FirestoreService.lessonDeck` / `starterWords` / `record(..., words:)` need Firestore, so they are only covered by the DEBUG `-smokeWrite YES` run.
 - **No logic changed.** Writing these tests found no bugs; all 341 tests pass.
@@ -259,7 +260,7 @@ A new daily game on branch `add-word-cookie`. It replaced Word Guess (see "Word 
 - [x] 3. Rules: `Features/Games/WordCookies/WordCookiesGame.swift`, `ProgressRules.wordCookiesScore`, `GameMix.wordCookiesAnswers(rows:foundWords:hintedWords:)`, 23 tests in `WordCookiesGameTests.swift` (Nov 27, 286/286 pass).
 - [x] 4. Screen (Nov 27): `WordCookiesView.swift` + `WordCookiesBoard.swift` (layout math, 11 tests in `WordCookiesBoardTests.swift`). Laid out like the real game: the base word alone on top, the other words in two columns below, same-size slots sized to fit so the board never scrolls. An indigo pan of 3D tiles with drag, round Shuffle (bottom-left) and Hint with hints-left badge (bottom-right). A found word's English shows in the pill above the pan (tap a found row to see it again); the end card lists every word with its English. Animations: found slots pop left to right, a rejected word shakes in coral and fades, a re-spelled row flashes; Reduce Motion drops the movement. Tap fallback for VoiceOver. It saves through an `onSave` closure.
 - [x] 5. Today (Nov 27): `TodayRoute.wordCookies`, a card with `WordCookiesPreview` (the same top + two-column layout, letterless), `TodayInfo.wordCookies`, `"wordCookies"` added to `V1Games.keys` (counter x/3), DEBUG `-todayOpen` / `-todaySheet wordCookies`.
-- [ ] 6. Docs: `docs/app-guide.md` (done Nov 27: screens table, data + seeding, DEBUG arguments). Still to do: tell Arielle (Today, word bank) and relturu (seed) before merging.
+- [ ] 6. Docs: `docs/guides/app-guide.md` (done Nov 27: screens table, data + seeding, DEBUG arguments). Still to do: tell Arielle (Today, word bank) and relturu (seed) before merging.
 - [ ] 7. Easier (Dec 6, branch `feature/word-cookies-clues-hints`): tap an unfound row for its English clue, and 5 hints instead of 3. Screen and rules only, no seed change.
 
 ### Word Guess removal (Nov 28, 2026, Sai)
@@ -280,17 +281,17 @@ Sounds, praise and confetti for every game and exercise, branch `animations`. Pr
 
 **Three levels:**
 
-| Level | When | What happens | Confetti | Churro |
+| Level | When | What happens | Confetti | Toto |
 |---|---|---|---|---|
 | 1. Correct | Every right answer | Pop-up praise word (e.g. **¡Bien!** / Good!), two-note chime | No | No |
 | 2. Combo _(was "Streak" until Dec 4)_ | Every 3rd right answer in a row (3, 6, 9…) | Bigger yellow pop-up with **COMBO ×3** above the word (**¡Genial!**, **¡Increíble!**…), three-note chime, heavy haptic | No | No (peek only if approved, see below) |
-| 3. Finish | The activity is done | `CelebrationOverlay`: confetti, dancing Churro, **¡Lo lograste!** (or **¡Perfecto!** for a perfect run), arpeggio | Yes | Dancing |
+| 3. Finish | The activity is done | `CelebrationOverlay`: confetti, dancing Toto, **¡Lo lograste!** (or **¡Perfecto!** for a perfect run), arpeggio | Yes | Dancing |
 
 - **Wrong answer:** soft two-note "bloop", and the combo starts again. The game keeps its own shake. Nothing negative is said.
 - **What counts as one answer:** a word (Word Cookies, Mini Crossword across/down word), a group (Connections), a pair (Definition Match), an item (Fill in the Blank, Sentence Builder). The last answer of an activity gets level 3 instead of level 1/2.
 - **Hints are neutral:** an answer solved with a hint gets no praise and doesn't reset the combo (Word Cookies: a word with a hint letter; Connections: a group whose hint was opened, or auto-solved; Exercises: a hinted item or pair). If it's the last answer, the activity still finishes, just not as perfect.
 - **Perfect:** Word Cookies = no hints. Mini Crossword = no hints. Connections = no mistakes and no hints. Exercises = every answer right first try, no hints. Losing Connections gets no confetti.
-- **How often:** confetti and the dancing Churro once per activity; combos 0–2 times.
+- **How often:** confetti and the dancing Toto once per activity; combos 0–2 times.
 
 | Activity | Level 1 | Level 2 max | Level 3 |
 |---|---|---|---|
@@ -302,7 +303,7 @@ Sounds, praise and confetti for every game and exercise, branch `animations`. Pr
 
 _Definition Match left this table on Dec 8 (it was 4 / 5 / 6 pairs, 1–2 combos, 1 finish). It has no praise levels now, only the finish; see below._
 
-**Definition Match feedback (Dec 8, Sai):** user testing said the pop-ups were too much here, so there are no praise levels: a right pair gets no pop-up, no "well done" and no combo, only the two-note chime (`CelebrationSounds.play(.correct)`, so the Sound Effects switch still mutes it). The pair itself is the feedback: the word and its meaning slide together into one full-width row at the top of the board, shown in green (`success` at 25% with a `successEdge` border), and the tiles still to match close the gaps below. Solved rows stack in the order they were matched (newest just above the tiles still in play). Taps are off during the short slide so nothing moves under a finger. A hinted pair moves the same way, but with no chime, no success haptic and a neutral (`raised`) row instead of green, since hints are neutral. VoiceOver announces "*word* matched with *meaning*". Wrong answers are unchanged (board shake, error haptic, bloop). Confetti and Churro still play once on the last pair.
+**Definition Match feedback (Dec 8, Sai):** user testing said the pop-ups were too much here, so there are no praise levels: a right pair gets no pop-up, no "well done" and no combo, only the two-note chime (`CelebrationSounds.play(.correct)`, so the Sound Effects switch still mutes it). The pair itself is the feedback: the word and its meaning slide together into one full-width row at the top of the board, shown in green (`success` at 25% with a `successEdge` border), and the tiles still to match close the gaps below. Solved rows stack in the order they were matched (newest just above the tiles still in play). Taps are off during the short slide so nothing moves under a finger. A hinted pair moves the same way, but with no chime, no success haptic and a neutral (`raised`) row instead of green, since hints are neutral. VoiceOver announces "*word* matched with *meaning*". Wrong answers are unchanged (board shake, error haptic, bloop). Confetti and Toto still play once on the last pair.
 
 **Praise words** (`Services/CelebrationRules.swift`). They rotate in order, starting at a random point each game so games don't all open with the same word. Reworked Dec 1: correct words are short (1–3 words) and about the answer, so they're said before the pop-up fades; "keep it up" belongs to combos; "you've got this"-style lines were dropped because after a right answer they sound like doubt.
 
@@ -320,7 +321,7 @@ _Definition Match left this table on Dec 8 (it was 4 / 5 / 6 pairs, 1–2 combos
 
 **How long:** level 1 pop-ups stay 1.5s, combos 1.8s, the finish 3.8s (`Celebrations.correctSeconds` etc.; lengthened Dec 1 because they were easy to miss on a slow simulator). The audio engine and tones are prepared when a screen opens, so the first sound doesn't freeze the screen. A pop-up only belongs to its own answer: it's cleared once it fades, and moving to the next exercise question clears it straight away, so it never comes back on the next question.
 
-**End screens:** Churro is the proud pose with `MascotView(lively: true)`: his head shakes side to side and his eyes glance left and right, on a loop. With Reduce Motion on he stays still. Used on the exercise recap, the Word Cookies end card and the vocab Session Review.
+**End screens:** Toto is the proud pose with `MascotView(lively: true)`: his head shakes side to side and his eyes glance left and right, on a loop. With Reduce Motion on he stays still. Used on the exercise recap, the Word Cookies end card and the vocab Session Review.
 
 **Daily Vocab finish:** the Session Review opens with the level 3 celebration (title in the learning language). In the confetti pop-up, under the praise: **"Good job! Play games to practise these words."** It's a suggestion only: nothing opens by itself, and "Back to Today" stays the only button, so the player chooses what to do next. The line is always the same because the Daily Vocab will have to be done first (planned change, not built yet). The level-up sheet waits until the confetti is done.
 
@@ -338,13 +339,13 @@ celebrations.finish(perfect: …)      // the activity is done
 - [x] 2. Rules: `CelebrationStreak` (renamed `CelebrationCombo` Dec 4), `Celebration.praise(in:)`. 7 tests in `CelebrationRulesTests.swift` (279/279 pass, Dec 1).
 - [x] 3. Sounds: `CelebrationSounds` with the `soundEffectsOn` flag.
 - [x] 4. Level 1/2 pop-up (`PraisePopup`), previews "Try it" and "Pop-ups".
-- [x] 5. Churro peek: `ChurroPeek`, **preview only** ("Churro peek"). Not used in any game until Sai approves it.
+- [x] 5. Toto peek: `TotoPeek`, **preview only** ("Toto peek"). Not used in any game until Sai approves it.
 - [x] 6. Finish: reuses `CelebrationOverlay` from `ConfettiView.swift`.
 - [x] 7. Word Cookies: found word → correct (neutral if it had a hint letter), last word → finish (perfect = no hints), "not on the list" / too short → wrong. Replaces the old "All words found!" overlay.
 - [x] 8. Vocab Session Review: celebration, the "Good job! Play games…" line, level-up after confetti. (Sean's screen: tell him before merging.)
-- [x] 9. Connections (Jessica's screen): group → correct (neutral if hinted or auto-solved), wrong / one away → wrong (the Churro toast stays), win → finish. Replaces the old win overlay.
+- [x] 9. Connections (Jessica's screen): group → correct (neutral if hinted or auto-solved), wrong / one away → wrong (the Toto toast stays), win → finish. Replaces the old win overlay.
 - [x] 10. Exercises (Arielle's screens): the boards report each answer through `onAnswer(_:isFinal:)` (`ExerciseAnswer`: right / wrong / hinted) and `ExerciseView` turns them into celebrations; the final answer is the finish. Replaces the "+10 XP!" overlay (the recap still shows XP).
-- [x] 11. Mini Crossword (Jessica's screen, Dec 3): a word that becomes all right (typed or with a hint) → correct, neutral if a hint filled one of its squares (`hintedCells`, `usedHint`); each word only once, and words already right when the screen opens don't count (`praisedWords`). One letter where two words cross gives two. The letter that makes the whole grid right gets no pop-up: Check & Solve gives the finish (perfect = no hints). A wrong Check & Solve → wrong (the "keep trying" toast stays). End card Churro is proud + `lively`. Rules in `MiniCrosswordGame` (`solvedSlots`, `newlySolvedSlots`), 6 tests in `MiniCrosswordGameTests.swift`. Also: `CelebrationSounds` falls back to `play()` / `connect` on iOS 26, since the crossword merge set the app's target to 26.0.
+- [x] 11. Mini Crossword (Jessica's screen, Dec 3): a word that becomes all right (typed or with a hint) → correct, neutral if a hint filled one of its squares (`hintedCells`, `usedHint`); each word only once, and words already right when the screen opens don't count (`praisedWords`). One letter where two words cross gives two. The letter that makes the whole grid right gets no pop-up: Check & Solve gives the finish (perfect = no hints). A wrong Check & Solve → wrong (the "keep trying" toast stays). End card Toto is proud + `lively`. Rules in `MiniCrosswordGame` (`solvedSlots`, `newlySolvedSlots`), 6 tests in `MiniCrosswordGameTests.swift`. Also: `CelebrationSounds` falls back to `play()` / `connect` on iOS 26, since the crossword merge set the app's target to 26.0.
 - [x] 12. Settings (Jessica's screen, Dec 4, branch `feature/celebration-sounds`): a "Sound Effects" row under Word Audio, bound to `@AppStorage(CelebrationSounds.enabledKey)`, reusing `toggleButton`. Same change: praise is no longer said aloud (chimes only).
 
 **Ideas, not scheduled:** speech-to-text pronunciation practice (Speech framework + microphone permission); server-side XP checks with Cloud Functions.
@@ -381,6 +382,13 @@ One look and one rule for when the How to Play popup opens by itself. Branch `fe
 - **Reset:** Settings' Start From Scratch (`AppState.clearDeviceSettings`) calls `HowToPlaySheet.forgetSeen()`, so every popup shows again. Load Demo keeps the flags. Tests: `HowToPlayTests`.
 - **Connections and Mini Crossword** switched to the shared rule on Dec 7 (Jessica agreed); they keep their own popup views, which already had the same look.
 
+### Docs tidy (Dec 9, 2026, Arielle)
+Branch `docs/repo-tidy`. Docs and file moves only, no app logic.
+- [x] README rewritten as a public overview; developer setup and the Azure instructions moved to `docs/guides/getting-started.md`
+- [x] New `docs/design-decisions.md`, `docs/tech-decisions.md`, `docs/testing.md` (testing layers, user testing, known issues)
+- [x] Moved `app-guide.md` and `porting-guide.md` to `docs/guides/`, screenshots to `docs/screenshots/{design,firestore,api}/`, the finished Word Cookies handoff to `docs/archive/`, and the root `Tests/` Azure scripts to `Playgrounds/azure-checks/`
+- [x] Removed junk: a stray `git diff` dump at the root, the duplicate root `package.json`/`package-lock.json` (use `scripts/`), and an empty `FluentIsh copy/` workspace
+
 ---
 
 ## Overview
@@ -408,7 +416,7 @@ The free Spark plan covers everything below. Azure is billed separately, so you 
 5. **Turn on Authentication.** Enable Anonymous sign-in for now, and add Email or Sign in with Apple later. Use the signed-in user's uid as the document ID in `users`.
 6. **Seed the content.** Add one real record per collection by hand in the console, or with a one-off seed script. The rubric requires at least one populated record in each collection.
 7. **Add indexes when asked.** The leaderboard query (below) needs a composite index. Firestore's error message includes a link that creates it in one click.
-8. **Show the TA the data.** Take a screenshot of each populated collection (saved in `docs/firestore_screenshots/`). The TA doesn't need Viewer access to the project.
+8. **Show the TA the data.** Take a screenshot of each populated collection (saved in `docs/screenshots/firestore/`). The TA doesn't need Viewer access to the project.
 
 ## Starter security rules
 
@@ -626,7 +634,7 @@ The design has a `users` collection with 4 subcollections, plus 8 top-level cont
   "lengthDays": 28,
   "days": [
     { "day": 1, "title": "Primer café", "tier": "L1", "rewardXp": 20, "mascotMessage": "¡Vamos!" },
-    { "day": 28, "title": "Churro's Quest", "tier": "L3", "rewardXp": 200, "mascotMessage": "¡14 días invictos!" }
+    { "day": 28, "title": "Toto's Quest", "tier": "L3", "rewardXp": 200, "mascotMessage": "¡14 días invictos!" }
   ]
 }
 
@@ -948,7 +956,7 @@ Defaults for streaks, levels, review intervals and scoring are set in the Claude
 - **Skill exercise content.** The boxes map the exercise title and difficulty, but not the actual questions, answers and choices inside each exercise.
 - **Word categories.** The filter chips (Connector, Café & Dining, Daily Verb, Culture & Idioms, plus one topic per daily theme since Nov 22: Shopping, Around Town, Home, Celebrations, Work, Free Time) need a `category` field on each word and a fixed list of categories.
 - **Quest Path state.** Map where each day's tier color (L1/L2/L3/Mastered) comes from. This plan derives it from `dailyLog`, plus quest definitions in `quests`.
-- **Mascot speech bubbles.** "¡Un cafecito y a jugar!" and Churro's quest message aren't mapped. Store them in content documents or hardcode a rotating list.
+- **Mascot speech bubbles.** "¡Un cafecito y a jugar!" and Toto's quest message aren't mapped. Store them in content documents or hardcode a rotating list.
 - **Adding friends.** There's no screen for finding or adding friends, accepting requests, or showing usernames (@maya). Add it to V2 if it's out of scope for V1.
 - **Likes and "Best Fill-in" badge.** Store likes per user so nobody can like a post twice. Also decide who awards the badge: the most likes, or a fixed rule.
 - **Achievement posts.** Posts like "Conexiones 4/4" and "250 words mastered" have to be created automatically when the event happens. Define which events create a post.
@@ -1159,7 +1167,7 @@ Task {
 - [x] Add at least one record to every collection in the table above, including the 4 user subcollections
 - [x] Paste in the security rules
 - [x] Write the JSON document with one clean sample per collection, without `//` comments (`docs/sample-data.json`)
-- [x] Take screenshots of each populated collection (`docs/firestore_screenshots/`; the TA doesn't need Viewer access)
+- [x] Take screenshots of each populated collection (`docs/screenshots/firestore/`; the TA doesn't need Viewer access)
 - [ ] Put all structs (Firestore and Azure) in one Models.swift file for the team
 
 ### Shared deliverables
@@ -1211,28 +1219,30 @@ Claude Code can't do these steps itself, because they need your accounts or Xcod
 - [ ] Install Node.js and the Firebase CLI (`npm install -g firebase-tools`, then `firebase login`)
 
 ### Repo layout
+_Updated Dec 9, 2026 to match the repo. `docs/guides/getting-started.md` has the same map with one line per folder._
 ```
-FluentIsh/                         Xcode project (team creates it)
-  FluentIsh/Models/FirestoreModels.swift
-  FluentIsh/Models/AzureModels.swift
-  FluentIsh/Services/AzureTranslator.swift
-  FluentIsh/Secrets.xcconfig       gitignored: AZURE_KEY, AZURE_REGION
-Playgrounds/AzureTranslator.playground
+FluentIsh/
+  FluentIsh/                       the app: App, Components, DesignSystem, Features/<Screen>, Models, Services, Debug
+  FluentIshTests/                  unit tests (Swift Testing + one XCTest file)
+  Secrets.xcconfig                 gitignored: AZURE_KEY, AZURE_REGION
+Playgrounds/
+  AzureTranslator.playground       Azure deliverable (key from the environment)
+  azure-checks/                    standalone Swift scripts for the Azure models
 firebase/
-  firebase.json
-  firestore.rules
-  firestore.indexes.json
+  firebase.json, firestore.rules, firestore.indexes.json
   seed/*.json                      one file per collection
   serviceAccount.json              gitignored
-scripts/
-  enrich-azure.js
-  seed.js
-  check-seed.js
-  verify.js
+scripts/                           Node: check-seed, seed, verify, test-rules, enrich-azure, demo-user, export-sample
   .env                             gitignored: AZURE_KEY, AZURE_REGION
+design/ai-studio/src/              the React prototype (read-only reference)
 docs/
   plan.md                          this doc
+  design-decisions.md, tech-decisions.md, testing.md
+  guides/                          getting-started, app-guide, porting-guide
+  screenshots/                     design/, firestore/, api/
+  archive/                         finished handoff notes
   sample-data.json                 rubric deliverable
+README.md                          project overview
 CLAUDE.md                          auto-loaded context for Claude Code
 ```
 

@@ -1,5 +1,7 @@
 # Word Cookies: handoff for a new chat
 
+> **Archived (Dec 9, 2026).** Word Cookies is finished; this is kept for history. The current record is "Word Cookies" in `docs/plan.md`.
+
 _Updated Nov 27, 2026 (evening). Ask Claude to read this file in a new chat. When the build is finished, delete this file; `docs/plan.md` is the permanent record._
 
 ## Who I am and how to work with me

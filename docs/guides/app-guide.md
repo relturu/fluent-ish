@@ -20,7 +20,7 @@ New files under `FluentIsh/FluentIsh/` are picked up by Xcode automatically (syn
 |---|---|
 | `App/` | `AppState` (who's signed in, their profile, progress and today's log), `RootView` (splash → onboarding → tabs), `MainTabView` (custom tab bar) |
 | `DesignSystem/` | Colours, fonts, text styles, the 3D button, haptics |
-| `Components/` | Shared pieces: top bar, Churro, confetti, speech bubble, option cards, info sheet, filler screens |
+| `Components/` | Shared pieces: top bar, Toto, confetti, speech bubble, option cards, info sheet, filler screens |
 | `Features/<Screen>/` | One folder per screen. Put yours here |
 | `Services/` | `FirestoreService` (all reads and writes), `ProgressRules` and `GameRules` (pure rules, unit tested), `AzureTranslator` |
 | `Models/` | Codable structs that match the Firestore documents exactly |
@@ -32,21 +32,21 @@ New files under `FluentIsh/FluentIsh/` are picked up by Xcode automatically (syn
 | Your screen | File to edit | Reached from | Design |
 |---|---|---|---|
 | Daily Vocab deck + Session Review (Sean) | `Features/VocabDeck/VocabLessonView.swift`, wired through `TodayDestination` in `Features/Today/TodayView.swift` | Today › Start | the attached Daily Vocab Lesson reference |
-| Connections (Jessica) | new `Features/Games/Connections/`, then `TodayDestination` | Today › Connections › Play | [1](design_screenshots/connections-1-playing.png), [2](design_screenshots/connections-2-group-solved.png) |
+| Connections (Jessica) | new `Features/Games/Connections/`, then `TodayDestination` | Today › Connections › Play | [1](../screenshots/design/connections-1-playing.png), [2](../screenshots/design/connections-2-group-solved.png) |
 | Word Cookies (Sai, done; replaced Word Guess) | `Features/Games/WordCookies/` (`WordCookiesGame` rules, `WordCookiesBoard` layout math, `WordCookiesView` screen), wired through `TodayDestination` | Today › Word Cookies › Play | no AI Studio design: uses the app's own pieces (see "Word Cookies" in plan.md) |
-| Exercises (Arielle, done) | `Features/Exercises/` | Today › Skill Exercises row | [info](design_screenshots/exercise-info-sheet.png), [fill in the blank](design_screenshots/fill-blank-playing.png) |
-| Progress tab (Sai) | `Features/Progress/ProgressTabView.swift` | Tab bar | [1](design_screenshots/progress-1.png), [2](design_screenshots/progress-2.png) |
-| Friends tab (Sean; V1 implementation) | `Features/Friends/FriendsView.swift` | Tab bar | [1](design_screenshots/friends-1.png), [2](design_screenshots/friends-2.png) |
-| Settings tab (Jessica) | `Features/Settings/SettingsView.swift` | Tab bar | [1](design_screenshots/settings-1.png), [2](design_screenshots/settings-2.png) |
+| Exercises (Arielle, done) | `Features/Exercises/` | Today › Skill Exercises row | [info](../screenshots/design/exercise-info-sheet.png), [fill in the blank](../screenshots/design/fill-blank-playing.png) |
+| Progress tab (Sai) | `Features/Progress/ProgressTabView.swift` | Tab bar | [1](../screenshots/design/progress-1.png), [2](../screenshots/design/progress-2.png) |
+| Friends tab (Sean; V1 implementation) | `Features/Friends/FriendsView.swift` | Tab bar | [1](../screenshots/design/friends-1.png), [2](../screenshots/design/friends-2.png) |
+| Settings tab (Jessica) | `Features/Settings/SettingsView.swift` | Tab bar | [1](../screenshots/design/settings-1.png), [2](../screenshots/design/settings-2.png) |
 
-**Design reference** (`docs/design_screenshots/`, from the AI Studio prototype):
-- [design system 1](design_screenshots/design-system-1.png) and [2](design_screenshots/design-system-2.png): palette, type and buttons
-- [mascot](design_screenshots/mascot.png): Churro's moods
-- onboarding [1](design_screenshots/onboarding-1.png), [2](design_screenshots/onboarding-2.png), [3](design_screenshots/onboarding-3.png), [4](design_screenshots/onboarding-4.png)
-- today [1](design_screenshots/today-1.png), [2](design_screenshots/today-2.png)
+**Design reference** (`docs/screenshots/design/`, from the AI Studio prototype):
+- [design system 1](../screenshots/design/design-system-1.png) and [2](../screenshots/design/design-system-2.png): palette, type and buttons
+- [mascot](../screenshots/design/mascot.png): Toto's moods
+- onboarding [1](../screenshots/design/onboarding-1.png), [2](../screenshots/design/onboarding-2.png), [3](../screenshots/design/onboarding-3.png), [4](../screenshots/design/onboarding-4.png)
+- today [1](../screenshots/design/today-1.png), [2](../screenshots/design/today-2.png)
 - the tabs: in the table above
 
-The full prototype code is in `design/ai-studio/src/`. **To port a screen from it (or have your AI agent do it), follow `docs/porting-guide.md`**: it says which file and lines hold your screen, how to translate React/Tailwind to SwiftUI, what not to copy from the mockup, and has a prompt to paste into your agent. Where the mockup and plan.md disagree (XP numbers, "Lv.1", "Lumi", the pre-filled Word Guess board), follow plan.md.
+The full prototype code is in `design/ai-studio/src/`. **To port a screen from it (or have your AI agent do it), follow `docs/guides/porting-guide.md`**: it says which file and lines hold your screen, how to translate React/Tailwind to SwiftUI, what not to copy from the mockup, and has a prompt to paste into your agent. Where the mockup and plan.md disagree (XP numbers, "Lv.1", "Lumi", the pre-filled Word Guess board), follow plan.md.
 
 For a Today screen, swap the `FillerScreen(...)` case in `TodayDestination` for your view. The filler's DEBUG "Finish (test)" button shows the exact `record(...)` call your screen should make when the player finishes, so copy that.
 
@@ -73,12 +73,12 @@ Every colour has a light and dark version already, so dark mode works if you use
 
 | Piece | Use it for |
 |---|---|
-| `MascotView(mood: .celebrating, size: .lg)` | Churro. Moods: waving, celebrating, quest, thinking, proud, encouraging |
+| `MascotView(mood: .celebrating, size: .lg)` | Toto. Moods: waving, celebrating, quest, thinking, proud, encouraging |
 | `GameHeaderBar(title:onHowToPlay:onHint:)` | The Back / title / i (how to play) / ? (hint) header on game and exercise screens |
 | `.shake(count)`, `FlowLayout`, `HowToPlaySheet` | Wrong-answer wobble, wrapping tiles, the "?" sheet (see `Features/Exercises/`) |
 | `AudioButton(text:)`, `Speech.speak(_:)` | Spanish pronunciation (on-device) |
-| `SpeechBubble(text:style:pointer:)` | Churro's lines |
-| `CelebrationOverlay(message:onDone:)` | Confetti and a dancing Churro when something is finished |
+| `SpeechBubble(text:style:pointer:)` | Toto's lines |
+| `CelebrationOverlay(message:onDone:)` | Confetti and a dancing Toto when something is finished |
 | `TodayCard { }` | The white rounded card used on Today |
 | `OptionCard(title:isSelected:...)` | Chunky selectable rows (onboarding; good for Settings) |
 | `InfoSheet(content:onAction:)` | The (i) / "About" explanation sheet |

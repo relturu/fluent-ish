@@ -20,7 +20,7 @@
 //
 //  Celebrations (docs/plan.md "Celebrations"): each found word gets a praise
 //  pop-up, every 3rd in a row a stronger one, and the last word confetti
-//  with dancing Churro. A rejected word starts the streak again; spelling a
+//  with dancing Toto. A rejected word starts the streak again; spelling a
 //  word already found, or finding one with a hint letter, doesn't count
 //  either way.
 //

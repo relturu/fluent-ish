@@ -31,7 +31,7 @@ import {
   StreakIndicator,
   useTheme,
 } from '../components/common/HiFiElements';
-import { ChurroMascot } from '../components/common/Mascot';
+import { TotoMascot } from '../components/common/Mascot';
 
 export function Page03Daily({
   activeView,
@@ -567,7 +567,7 @@ export function Page03Daily({
               />
             </div>
             <div className="mt-1">
-              <ChurroMascot mood="waving" size="sm" idle />
+              <TotoMascot mood="waving" size="sm" idle />
             </div>
           </div>
 
