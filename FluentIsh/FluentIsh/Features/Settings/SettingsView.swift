@@ -6,6 +6,8 @@
 //
 
 import SwiftUI
+import FirebaseAuth
+import FirebaseFirestore
 
 struct SettingsView: View {
 
@@ -29,6 +31,8 @@ struct SettingsView: View {
     @State private var confirmDemo = false
     @State private var confirmReset = false
     @State private var demoBusy = false
+    @State private var friendsModel = SettingsFriendsModel()
+    @State private var showAddFriend = false
 
     // MARK: - Data
 
@@ -37,13 +41,15 @@ struct SettingsView: View {
     private var activeLanguage: LearningLanguage { appState.targetLanguage }
 
     // Darker bottom edges for the chunky buttons
-    private let flameEdge = Color.flameFillEdge
-    private let aquaEdge = Color.aquaFillEdge
+    private let flameEdge = Color(red: 0.80, green: 0.36, blue: 0.16)
+    private let aquaEdge = Color(red: 0.25, green: 0.60, blue: 0.55)
     private let neutralEdge = Color(red: 0.78, green: 0.76, blue: 0.85)
 
     private var streakDays: Int { appState.streak }
     private var streakCountedToday: Bool { appState.streakCountedToday }
     private var levelLabel: String { appState.level.name }  // shown in the purple pill
+
+    private var currentUid: String { Auth.auth().currentUser?.uid ?? "" }
 
     // MARK: - Body
 
@@ -62,7 +68,7 @@ struct SettingsView: View {
                 }
                 .foregroundStyle(Color.white)
                 .padding(12)
-                .background(savedNoticeIsError ? Color.coralFill : Color.flameFill,
+                .background(savedNoticeIsError ? Color.coral : Color.flame,
                             in: RoundedRectangle(cornerRadius: 16))
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
@@ -75,6 +81,17 @@ struct SettingsView: View {
         }
         .fullScreenCover(isPresented: $showOnboarding) {
             OnboardingView(isReplay: true, onClose: { showOnboarding = false })
+        }
+        .sheet(isPresented: $showAddFriend) {
+            AddFriendSheet(
+                currentUid: currentUid,
+                friendIds: friendsModel.friendIds,
+                service: FirestoreService(),   // use however your friends screen gets its service
+                onRequestSent: {
+                    friendsModel.noteRequestSent()
+                    Task { await friendsModel.load(uid: currentUid) }
+                }
+            )
         }
         .alert("Load demo data?", isPresented: $confirmDemo) {
             Button("Cancel", role: .cancel) {}
@@ -107,6 +124,9 @@ struct SettingsView: View {
         .task {
             if dailyReminder { await configureReminder() }
         }
+        .task {
+            await friendsModel.load(uid: currentUid)
+        }
         .onChange(of: reminderMinuteOfDay) { _, _ in
             guard dailyReminder else { return }
             Task { await configureReminder() }
@@ -125,37 +145,82 @@ struct SettingsView: View {
     }
 
     private var profileCard: some View {
-        HStack(spacing: 14) {
+        VStack(alignment: .leading, spacing: 16) {
 
-            Text(initials)
-                .font(.jakarta(18, 800))
-                .foregroundStyle(Color.white)
-                .frame(width: 56, height: 56)
-                .background(Color.flameFill, in: RoundedRectangle(cornerRadius: 16))
-
-            VStack(alignment: .leading, spacing: 3) {
-                Text(appState.firstName.isEmpty ? "Player" : appState.firstName)
+            HStack(spacing: 14) {
+                Text(initials)
                     .font(.jakarta(18, 800))
-                    .foregroundStyle(Color.ink)
+                    .foregroundStyle(Color.white)
+                    .frame(width: 56, height: 56)
+                    .background(Color.flame, in: RoundedRectangle(cornerRadius: 16))
 
-                Text("\(activeLanguage.name) · \(streakDays)d streak (\(streakCountedToday ? "Counted Today ✓" : "Pending"))")
-                    .font(.jakarta(13, 500))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(appState.firstName.isEmpty ? "Player" : appState.firstName)
+                        .font(.jakarta(18, 800))
+                        .foregroundStyle(Color.ink)
+
+                    Text("\(activeLanguage.name) · \(streakDays)d streak (\(streakCountedToday ? "Counted Today ✓" : "Pending"))")
+                        .font(.jakarta(13, 500))
+                        .foregroundStyle(Color.inkMuted)
+                }
+
+                Spacer(minLength: 0)
+
+                Text("LEVEL \(levelLabel)".uppercased())
+                    .font(.jakarta(11, 800))
+                    .tracking(0.6)
+                    .foregroundStyle(Color.connPurple)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(Color.connPurple.opacity(0.15), in: Capsule())
+                    .overlay(Capsule().strokeBorder(Color.connPurple.opacity(0.3)))
+            }
+
+            if let handleLine {
+                Text(handleLine)
+                    .font(.jakarta(12, 800))
+                    .tracking(0.6)
                     .foregroundStyle(Color.inkMuted)
             }
 
-            Spacer(minLength: 0)
+            HStack(spacing: 0) {
+                HStack(spacing: 0) {
+                    profileStat(value: friendsModel.following, label: "Following")
+                    profileStat(value: friendsModel.followers, label: "Followers")
+                }
+            }
 
-            Text("LEVEL \(levelLabel)".uppercased())
-                .font(.jakarta(11, 800))
-                .tracking(0.6)
-                .foregroundStyle(Color.purpleText)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(Color.connPurple.opacity(0.08), in: Capsule())
-                .overlay(Capsule().strokeBorder(Color.connPurple.opacity(0.3)))
+            Button {
+                Haptics.tap()
+                showAddFriend = true
+            } label: {
+                Label("Add Friends", systemImage: "person.badge.plus")
+            }
+            .buttonStyle(.tactile(.outline, fullWidth: true))
         }
         .settingsCard()
+    }
+
+    private var handleLine: String? {
+        guard let handle = friendsModel.handle else { return nil }
+        var line = "@\(handle)"
+        if let year = friendsModel.joinedYear { line += " · Joined \(year)" }
+        return line.uppercased()
+    }
+
+    private func profileStat(value: Int, label: String) -> some View {
+        VStack(spacing: 2) {
+            Text("\(value)")
+                .font(.jakarta(20, 800))
+                .foregroundStyle(Color.ink)
+                .contentTransition(.numericText())
+            Text(label)
+                .font(.jakarta(12, 500))
+                .foregroundStyle(Color.inkMuted)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Demo mode
@@ -221,6 +286,7 @@ struct SettingsView: View {
                 if reset { try await appState.resetAccount() } else { try await appState.loadDemo() }
                 Haptics.success()
                 if !reset { showNotice("Demo account loaded.") }
+                await friendsModel.load(uid: currentUid)
             } catch {
                 Haptics.error()
                 showNotice("Couldn't \(reset ? "reset" : "load the demo"): \(error.localizedDescription)", isError: true)
@@ -241,7 +307,7 @@ struct SettingsView: View {
                 Spacer()
                 Text("\(dailyGoalMinutes) min")
                     .font(.jakarta(13, 800))
-                    .foregroundStyle(Color.flameText)
+                    .foregroundStyle(Color.flame)
             }
 
             HStack(spacing: 10) {
@@ -259,7 +325,7 @@ struct SettingsView: View {
                     }
                     .buttonStyle(
                         ChunkyButtonStyle(
-                            face: selected ? Color.flameFill : Color.card,
+                            face: selected ? Color.flame : Color.card,
                             edge: selected ? flameEdge : Color.clear,
                             border: selected ? nil : Color.hairline,
                             cornerRadius: 14,
@@ -298,17 +364,17 @@ struct SettingsView: View {
                             Spacer(minLength: 4)
                             Text(isCurrent ? "Active" : language.rawValue.uppercased())
                                 .font(.jakarta(12, 800))
-                                .foregroundStyle(Color.flameText)
+                                .foregroundStyle(Color.flame)
                         }
                         .padding(.horizontal, 14)
                         .frame(height: 52)
                         .background(
-                            isCurrent ? Color.flameFill.opacity(0.1) : Color.card,
+                            isCurrent ? Color.flame.opacity(0.1) : Color.card,
                             in: RoundedRectangle(cornerRadius: 14)
                         )
                         .overlay {
                             RoundedRectangle(cornerRadius: 14)
-                                .strokeBorder(isCurrent ? Color.flameFill : Color.hairline, lineWidth: 1)
+                                .strokeBorder(isCurrent ? Color.flame : Color.hairline, lineWidth: 1)
                         }
                     }
                     .buttonStyle(.plain)
@@ -332,7 +398,7 @@ struct SettingsView: View {
             preferenceRow(
                 title: "Dark Mode",
                 icon: darkMode ? "moon" : "sun.max",
-                iconColor: darkMode ? Color.purpleText : Color.flameText
+                iconColor: darkMode ? Color.connPurple : Color.flame
             ) {
                 toggleButton(isOn: $darkMode)
             }
@@ -340,13 +406,13 @@ struct SettingsView: View {
             Divider().overlay(Color.hairline)
 
             preferenceRow(title: "Word Audio") {
-                toggleButton(isOn: $spanishAudio, onColor: Color.aquaFill, onEdge: aquaEdge)
+                toggleButton(isOn: $spanishAudio, onColor: Color.aqua, onEdge: aquaEdge)
             }
 
             Divider().overlay(Color.hairline)
 
             preferenceRow(title: "Sound Effects", subtitle: "Chimes in games and exercises") {
-                toggleButton(isOn: $soundEffects, onColor: Color.aquaFill, onEdge: aquaEdge)
+                toggleButton(isOn: $soundEffects, onColor: Color.aqua, onEdge: aquaEdge)
             }
 
             Divider().overlay(Color.hairline)
@@ -361,7 +427,7 @@ struct SettingsView: View {
                 DatePicker("Remind me at", selection: reminderTime, displayedComponents: .hourAndMinute)
                     .datePickerStyle(.compact)
                     .font(.jakarta(14, 600))
-                    .tint(Color.aquaText)
+                    .tint(Color.aqua)
                     .padding(.vertical, 8)
             }
 
@@ -400,7 +466,7 @@ struct SettingsView: View {
         title: String,
         subtitle: String? = nil,
         icon: String? = nil,
-        iconColor: Color = .flameText,
+        iconColor: Color = .flame,
         @ViewBuilder trailing: () -> Trailing
     ) -> some View {
         HStack(spacing: 10) {
@@ -430,7 +496,7 @@ struct SettingsView: View {
 
     private func toggleButton(
         isOn: Binding<Bool>,
-        onColor: Color = Color.flameFill,
+        onColor: Color = Color.flame,
         onEdge: Color? = nil
     ) -> some View {
         let on = isOn.wrappedValue
@@ -499,7 +565,7 @@ struct SettingsView: View {
         }
         .buttonStyle(
             ChunkyButtonStyle(
-                face: dailyReminder ? Color.aquaFill : Color.card,
+                face: dailyReminder ? Color.aqua : Color.card,
                 edge: dailyReminder ? aquaEdge : neutralEdge,
                 border: dailyReminder ? nil : Color.hairline,
                 cornerRadius: 14,
@@ -551,6 +617,55 @@ struct SettingsView: View {
                     savedNoticeIsError = false
                 }
             }
+        }
+    }
+}
+
+// MARK: - Friends summary (profile card)
+
+@Observable
+final class SettingsFriendsModel {
+    private(set) var handle: String?
+    private(set) var joinedYear: Int?
+    private(set) var friendIds: Set<String> = []
+    private(set) var friends = 0     // status "accepted"
+    private(set) var requested = 0   // status "pending"  (you sent it)
+    private(set) var invites = 0     // status "incoming" (they sent it)
+    var following: Int { friends + requested }
+    var followers: Int { friends + invites }
+    
+    /// Called right after a request is sent, so Following goes up
+    /// immediately instead of waiting for the reload.
+    func noteRequestSent() { requested += 1 }
+
+    func load(uid: String) async {
+        guard !uid.isEmpty else { return }
+        let db = Firestore.firestore()
+        do {
+            let user = try await db.document("users/\(uid)").getDocument()
+            handle = user.data()?["username"] as? String
+            if let created = (user.data()?["createdAt"] as? Timestamp)?.dateValue() {
+                joinedYear = Calendar.current.component(.year, from: created)
+            }
+
+            let snapshot = try await db.collection("users/\(uid)/friends").getDocuments()
+            var ids = Set<String>()
+            var accepted = 0, pending = 0, incoming = 0
+            for doc in snapshot.documents {
+                ids.insert(doc.documentID)
+                switch doc.data()["status"] as? String {
+                case "accepted": accepted += 1
+                case "pending":  pending += 1
+                case "incoming": incoming += 1
+                default: break
+                }
+            }
+            friendIds = ids
+            friends = accepted
+            requested = pending
+            invites = incoming
+        } catch {
+            // Leave the previous numbers; the card still works without them.
         }
     }
 }

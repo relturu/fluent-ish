@@ -267,9 +267,7 @@ private struct UserResultRow: View {
             case .sending:
                 ProgressView().tint(Color.flameText).frame(width: 64)
             case .requested:
-                Label("Requested", systemImage: "checkmark")
-                    .font(.jakarta(12, 700))
-                    .foregroundStyle(Color.inkMuted)
+                Label("Following", systemImage: "checkmark")
             case .friends:
                 Label("Friends", systemImage: "person.2.fill")
                     .font(.jakarta(12, 700))
@@ -290,17 +288,17 @@ private struct UserResultRow: View {
 extension FirestoreService {
     func searchUsers(handlePrefix: String, limit: Int = 10) async throws -> [UserSearchResult] {
         let snapshot = try await Firestore.firestore().collection("users")
-            .whereField("handle", isGreaterThanOrEqualTo: handlePrefix)
-            .whereField("handle", isLessThan: handlePrefix + "\u{f8ff}")
-            .order(by: "handle")
+            .whereField("username", isGreaterThanOrEqualTo: handlePrefix)
+            .whereField("username", isLessThan: handlePrefix + "\u{f8ff}")
+            .order(by: "username")
             .limit(to: limit)
             .getDocuments()
 
         return snapshot.documents.compactMap { doc in
             let data = doc.data()
-            guard let handle = data["handle"] as? String else { return nil }
-            let name = (data["displayName"] as? String) ?? handle
-            return UserSearchResult(id: doc.documentID, displayName: name, handle: handle)
+            guard let username = data["username"] as? String else { return nil }
+            let name = (data["displayName"] as? String) ?? username
+            return UserSearchResult(id: doc.documentID, displayName: name, handle: username)
         }
     }
 
