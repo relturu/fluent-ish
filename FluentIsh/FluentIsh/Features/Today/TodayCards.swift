@@ -187,7 +187,9 @@ struct WideGameCard<Preview: View>: View {
                     .minimumScaleFactor(0.75)
                     .foregroundStyle(Color.ink)
                 Spacer(minLength: 12)
+                // Keeps "Continue" on one line: the title shrinks instead.
                 GamePlayLink(title: title, kind: kind, route: route, highlighted: highlighted)
+                    .fixedSize(horizontal: true, vertical: false)
             }
         }
     }
