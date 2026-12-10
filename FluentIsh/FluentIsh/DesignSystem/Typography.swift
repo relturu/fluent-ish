@@ -26,7 +26,7 @@ enum TextStyle: CaseIterable {
     case serifTitle     // Fraunces 22 · 700   "Daily Vocab", "Skill Exercises"
     case serifCard      // Fraunces 20 · 700   modal titles
 
-    var font: Font {
+    var font: AppFont {
         switch self {
         case .display:    .jakarta(30, 800)
         case .h1:         .jakarta(24, 800)

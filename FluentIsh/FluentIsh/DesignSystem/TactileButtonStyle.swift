@@ -72,10 +72,11 @@ private struct TactileButtonBody: View {
         configuration.label
             .font(.jakarta(size == .large ? 14 : 12, 700))
             .foregroundStyle(colors.text)
-            .lineLimit(1)
+            .lineLimit(2)
+            .multilineTextAlignment(.center)
             .padding(.horizontal, size == .large ? 20 : 12)
             .frame(maxWidth: fullWidth ? .infinity : nil)
-            .frame(height: height - depth)
+            .frame(minHeight: height - depth)
             .background {
                 shape.fill(colors.face)
                     .overlay {

@@ -381,6 +381,15 @@ One look and one rule for when the How to Play popup opens by itself. Branch `fe
 - **Reset:** Settings' Start From Scratch (`AppState.clearDeviceSettings`) calls `HowToPlaySheet.forgetSeen()`, so every popup shows again. Load Demo keeps the flags. Tests: `HowToPlayTests`.
 - **Connections and Mini Crossword** switched to the shared rule on Dec 7 (Jessica agreed); they keep their own popup views, which already had the same look.
 
+### Dynamic Type (Dec 9, 2026)
+The app's text now follows the user's text-size setting (Settings → Display & Brightness → Text Size, and Accessibility → Larger Text). Before, all 268 `.font(.jakarta(…))` calls had a fixed size.
+
+- **`AppFont`** (`DesignSystem/Fonts.swift`) replaces `Font.jakarta` / `Font.fraunces`. Write it as before: `.font(.jakarta(15, 700))`. The size is the one at the default setting; a view modifier scales it with `@ScaledMetric`, following the curve of the nearest Apple text style (`AppFont.scalesLike`), so headings grow less than small text. `TextStyle.font` (Typography) is an `AppFont` too.
+- **Joined `Text`:** `Text(…) + Text(…)` can't use the modifier. Read `@ScaledMetric` yourself and call `AppFont.font(at:)` (see `ClueLine` in `MiniCrosswordView`), or use `AppFont.fixed` where scaling doesn't matter.
+- **Cap:** `RootView` limits scaling to `.accessibility1` (`.dynamicTypeSize(...DynamicTypeSize.accessibility1)`). Raise it after checking layouts at the larger sizes on a device. `TactileButtonStyle`, the Play pills and the vocab button grow with the text (`minHeight`, two lines) instead of clipping; other fixed-height controls (about 40 `.frame(height:)` calls) still need checking at the larger sizes.
+- **Not scaled:** SF Symbol sizes (`.font(.system(size:))`).
+- `UIFont.brand` caches its fonts (`NSCache`), since views ask for the same few combinations on every redraw.
+
 ---
 
 ## Overview
