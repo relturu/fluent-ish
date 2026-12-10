@@ -17,9 +17,7 @@ Built by a four-person team for **CMU 67-443 (Mobile Application Design & Develo
 
 | Today | Connections | Exercises | Toto |
 |---|---|---|---|
-| ![Today screen](docs/screenshots/design/today-1.png) | ![Connections game](docs/screenshots/design/connections-1-playing.png) | ![Fill in the blank exercise](docs/screenshots/design/fill-blank-playing.png) | ![Toto the mascot](docs/screenshots/design/mascot.png) |
-
-<sub>Design mockups from our prototype. The SwiftUI app follows them closely.</sub>
+| ![Today screen](docs/screenshots/app/today.png) | ![Connections game](docs/screenshots/app/connections.png) | ![Fill in the Blank exercise](docs/screenshots/app/fill-in-the-blank.png) | ![Toto the axolotl greeting Sofía](docs/screenshots/app/toto.jpg) |
 
 ---
 
