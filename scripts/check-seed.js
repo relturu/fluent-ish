@@ -75,7 +75,7 @@ function checkType(value, type, where) {
   else if (base === "map:gameResult") {
     if (!check(value && typeof value === "object" && !Array.isArray(value), `${where}: expected an object`)) return;
     for (const [key, result] of Object.entries(value)) {
-      check(["connections", "wordGuess", "crossword", "wordCookies"].includes(key), `${where}.${key}: unknown game`);
+      check(["connections", "crossword", "wordCookies"].includes(key), `${where}.${key}: unknown game`);
       checkObject(result, GAME_RESULT, `${where}.${key}`);
     }
   } else throw new Error(`Unknown schema type ${type}`);
@@ -315,14 +315,6 @@ for (const p of data.dailyPuzzles) {
   const tiles = groups.flatMap((g) => g.words ?? []).map((w) => w.toLowerCase());
   check(new Set(tiles).size === tiles.length, `${where}: a Connections word appears twice`);
 
-  const wg = p.wordGuess ?? {};
-  check(wg.answer === wg.answer?.toUpperCase() && /^[A-ZÑ]+$/.test(wg.answer ?? ""), `${where}: Word Guess answer must be uppercase letters`);
-  check(wg.length === wg.answer?.length, `${where}: wordGuess.length (${wg.length}) != answer length (${wg.answer?.length})`);
-  check(data.words.some((w) => normalize(w.lemma) === wg.answer), `${where}: Word Guess answer ${wg.answer} has no matching word in words`);
-  const deckIds = data.vocabLessons.find((l) => l.id === p.id)?.newWordIds ?? [];
-  check(deckIds.some((id) => normalize(words.get(id)?.lemma ?? "") === wg.answer),
-    `${where}: Word Guess answer ${wg.answer} should be a word from that day's deck`);
-
   if (p.crossword) checkCrossword(p.crossword, `${where} crossword`);
   const deck = data.vocabLessons.find((l) => l.id === p.id)?.newWordIds ?? [];
   if (check(p.wordCookies, `${where}: missing wordCookies`)) checkWordCookies(p.wordCookies, deck, `${where} wordCookies`);
@@ -406,7 +398,6 @@ for (const log of data.dailyLog) {
     }
     let expected;
     if (game === "connections") expected = Math.max(0, 1 - (result.mistakes ?? 0) / 4);
-    if (game === "wordGuess") expected = (7 - (result.guesses ?? []).length) / 6;
     if (game === "crossword") expected = Math.max(0, 1 - 0.1 * (result.hintsUsed ?? 0));
     if (game === "wordCookies") expected = 1;   // can't be lost; hints cost XP, not score
     check(typeof result.score === "number" && near(result.score, expected), `${g}: score should be ${round2(expected)}, got ${result.score}`);
@@ -416,14 +407,8 @@ for (const log of data.dailyLog) {
   check(log.xpEarned === xp, `${where}: xpEarned should be ${xp} (vocab 30 + 30×score per game + 10 per exercise − 5 per hint), got ${log.xpEarned}`);
   for (const exId of log.exercisesCompleted ?? []) check(exercises.has(exId), `${where}: exercise ${exId} does not exist`);
 
-  const wg = games.wordGuess;
-  if (wg?.guesses) check(wg.guesses.length <= 6, `${where}: Word Guess allows at most 6 guesses`);
   const puzzle = puzzles.get(log.id);
   if (puzzle) {
-    if (wg?.guesses) {
-      check(wg.guesses.every((guess) => guess.length === puzzle.wordGuess.answer.length), `${where}: every guess must be ${puzzle.wordGuess.answer.length} letters`);
-      if (wg.status === "completed") check(wg.guesses.at(-1) === puzzle.wordGuess.answer, `${where}: completed Word Guess must end with the answer ${puzzle.wordGuess.answer}`);
-    }
     const cells = games.crossword?.filledCells ?? [];
     if (cells.length) {
       const solution = puzzle.crossword.solution;

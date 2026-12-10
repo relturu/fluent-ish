@@ -11,7 +11,6 @@
         { "category": "Momentos del día", "words": ["merienda", "siesta", "madrugada", "sobremesa"], "difficulty": 4 }
       ]
     },
-    "wordGuess": { "answer": "CHARLA", "length": 6, "definitionEn": "a chat, a talk" },
     "crossword": {
       "size": 5,
       "solution": ["TARDE", "A#I#N", "COSTE", "O#A#R", "SUSTO"],
@@ -51,7 +50,6 @@
         { "category": "Mercado ___", "words": ["negro", "libre", "laboral", "común"], "difficulty": 4 }
       ]
     },
-    "wordGuess": { "answer": "PRECIO", "length": 6, "definitionEn": "price" },
     "crossword": {
       "size": 5,
       "solution": ["PLATO", "A#B#R", "NORTE", "E#I#J", "SALSA"],
@@ -91,7 +89,6 @@
         { "category": "Dar un ___", "words": ["paseo", "abrazo", "consejo", "salto"], "difficulty": 4 }
       ]
     },
-    "wordGuess": { "answer": "PASEAR", "length": 6, "definitionEn": "to go for a walk, to stroll" },
     "crossword": {
       "size": 5,
       "solution": ["VISTA", "A#I#P", "CIELO", "A#T#Y", "SUELO"],
@@ -131,7 +128,6 @@
         { "category": "Echar un/una/la ___", "words": ["mano", "siesta", "vistazo", "culpa"], "difficulty": 4 }
       ]
     },
-    "wordGuess": { "answer": "VECINO", "length": 6, "definitionEn": "neighbor" },
     "crossword": {
       "size": 5,
       "solution": ["LOCAL", "I#A#L", "SILLA", "T#L#M", "ACERA"],
@@ -171,7 +167,6 @@
         { "category": "¡Feliz ___!", "words": ["cumpleaños", "Navidad", "aniversario", "Año Nuevo"], "difficulty": 4 }
       ]
     },
-    "wordGuess": { "answer": "ABRAZO", "length": 6, "definitionEn": "a hug" },
     "crossword": {
       "size": 5,
       "solution": ["VELAS", "E#A#A", "NIVEL", "T#A#I", "ABRIR"],
@@ -211,7 +206,6 @@
         { "category": "Tener ___", "words": ["prisa", "éxito", "suerte", "razón"], "difficulty": 4 }
       ]
     },
-    "wordGuess": { "answer": "SUELDO", "length": 6, "definitionEn": "salary, pay" },
     "crossword": {
       "size": 5,
       "solution": ["PLAZO", "A#V#C", "PRISA", "E#O#S", "LENTO"],
@@ -251,7 +245,6 @@
         { "category": "Hacer ___", "words": ["deporte", "planes", "ejercicio", "una escapada"], "difficulty": 4 }
       ]
     },
-    "wordGuess": { "answer": "SIESTA", "length": 6, "definitionEn": "afternoon nap" },
     "crossword": {
       "size": 5,
       "solution": ["NOCHE", "O#A#N", "TARDE", "A#N#R", "SUEÑO"],
@@ -291,7 +284,6 @@
         { "category": "Transports", "words": ["train", "bus", "vélo", "métro"], "difficulty": 4 }
       ]
     },
-    "wordGuess": { "answer": "MAISON", "length": 6, "definitionEn": "house; home" },
     "crossword": {
       "size": 3,
       "solution": ["AMI", "I##", "R##"],
@@ -323,7 +315,6 @@
         { "category": "La famiglia", "words": ["madre", "padre", "sorella", "fratello"], "difficulty": 4 }
       ]
     },
-    "wordGuess": { "answer": "MERCATO", "length": 7, "definitionEn": "market" },
     "crossword": {
       "size": 4,
       "solution": ["CIAO", "A###", "S###", "A###"],
@@ -355,7 +346,6 @@
         { "category": "Transportes", "words": ["trem", "ônibus", "bicicleta", "metrô"], "difficulty": 4 }
       ]
     },
-    "wordGuess": { "answer": "AMIGOS", "length": 6, "definitionEn": "friends" },
     "crossword": {
       "size": 3,
       "solution": ["OLA", "P##", "A##"],

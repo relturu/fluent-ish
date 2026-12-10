@@ -53,7 +53,6 @@ const SCHEMAS = {
   dailyPuzzles: {
     language: "string", date: "day",
     connections: { groups: [{ category: "string", words: "string[]", difficulty: "int" }] },
-    wordGuess: { answer: "string", length: "int", definitionEn: "string" },
     crossword: { size: "int", solution: "string[]", cluesAcross: [CLUE], cluesDown: [CLUE] },
     wordCookies: {
       optional: true, baseWordId: "string", letters: "string",
