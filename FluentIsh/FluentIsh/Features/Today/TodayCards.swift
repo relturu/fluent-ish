@@ -152,7 +152,10 @@ struct GameCard<Preview: View>: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 .foregroundStyle(Color.ink)
+            // Centred, so the space left and right of a preview that doesn't
+            // fill the card (the crossword grid) is the same on both sides.
             preview
+                .frame(maxWidth: .infinity)
             Spacer(minLength: 0)
             HStack {
                 Spacer(minLength: 0)
@@ -173,14 +176,17 @@ struct WideGameCard<Preview: View>: View {
 
     var body: some View {
         TodayCard {
-            HStack(spacing: 12) {
+            // The same gap between the preview, the title and Play (the two
+            // spacers share what's left), instead of all of it before Play.
+            HStack(spacing: 0) {
                 preview
+                Spacer(minLength: 12)
                 Text(title)
                     .textStyle(.h3)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                     .foregroundStyle(Color.ink)
-                Spacer(minLength: 0)
+                Spacer(minLength: 12)
                 GamePlayLink(title: title, kind: kind, route: route, highlighted: highlighted)
             }
         }
