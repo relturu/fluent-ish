@@ -39,7 +39,7 @@ struct ProgressTabView: View {
             AppStreakIndicator { celebrateStreak() }
         } content: {
             if let error = appState.errorMessage {
-                Text(error).textStyle(.body).foregroundStyle(Color.coral)
+                Text(error).textStyle(.body).foregroundStyle(Color.coralText)
             }
             playerStats
             weeklyChart
@@ -88,9 +88,9 @@ struct ProgressTabView: View {
                     Text("Level \(appState.level.name)".uppercased())
                         .font(.jakarta(11, 800))
                         .tracking(0.6)
-                        .foregroundStyle(Color.connPurple)
+                        .foregroundStyle(Color.purpleText)
                         .padding(.horizontal, 10).padding(.vertical, 3)
-                        .background(Color.connPurple.opacity(0.15), in: Capsule())
+                        .background(Color.connPurple.opacity(0.08), in: Capsule())
                         .overlay(Capsule().strokeBorder(Color.connPurple.opacity(0.3)))
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
@@ -106,12 +106,12 @@ struct ProgressTabView: View {
             // Two numbers: am I showing up (streak), am I learning (words).
             HStack(spacing: 10) {
                 Button { celebrateStreak() } label: {
-                    StatCard(value: "\(appState.streak)", label: "Day streak", color: .flame, icon: "flame.fill")
+                    StatCard(value: "\(appState.streak)", label: "Day streak", color: .flameText, icon: "flame.fill")
                 }
                 .buttonStyle(.plain)
                 Button { showLevel = true } label: {
                     StatCard(value: "\(appState.progress?.wordsLearned ?? 0)", label: "Words known",
-                             color: .aqua, icon: "book.fill")
+                             color: .aquaText, icon: "book.fill")
                 }
                 .buttonStyle(.plain)
             }
@@ -128,7 +128,7 @@ struct ProgressTabView: View {
                 Text(ProgressTabRules.levelLabel(level))
                     .font(.jakarta(11, 800))
                     .monospacedDigit()
-                    .foregroundStyle(Color.connPurple)
+                    .foregroundStyle(Color.purpleText)
                     .contentTransition(.numericText())
             }
             GeometryReader { geo in
@@ -172,7 +172,7 @@ struct ProgressTabView: View {
                             Text(page == weeks.count - 1 ? "This week" : week.label)
                                 .font(.jakarta(13, 800)).foregroundStyle(Color.ink)
                             Text("\(week.totalXP) XP")
-                                .font(.jakarta(11, 700)).foregroundStyle(Color.flame)
+                                .font(.jakarta(11, 700)).foregroundStyle(Color.flameText)
                                 .monospacedDigit()
                         }
                         Spacer()
@@ -300,7 +300,7 @@ struct ProgressTabView: View {
 
     private func failedRow(_ message: String) -> some View {
         VStack(spacing: 10) {
-            Text(message).textStyle(.body).foregroundStyle(Color.coral).multilineTextAlignment(.center)
+            Text(message).textStyle(.body).foregroundStyle(Color.coralText).multilineTextAlignment(.center)
             Button("Try again") { Task { await load() } }
                 .buttonStyle(.tactile(.outline, size: .small))
         }
@@ -384,7 +384,7 @@ private struct WeekLine: View {
                 LineMark(x: .value("Day", bar.weekday), y: .value("XP", bar.xp))
                     .interpolationMethod(.monotone)
                     .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-                    .foregroundStyle(Color.flame)
+                    .foregroundStyle(Color.flameText)
                 PointMark(x: .value("Day", bar.weekday), y: .value("XP", bar.xp))
                     .symbolSize(pointSize(bar))
                     .foregroundStyle(color(bar))
@@ -433,7 +433,7 @@ private struct WeekLine: View {
     private func dayLabel(_ day: String) -> some View {
         let today = isToday(day)
         let weight = today ? 800 : 600
-        let color = today ? Color.flame : Color.inkMuted
+        let color = today ? Color.flameText : Color.inkMuted
         return Text(day)
             .font(.jakarta(10, weight))
             .foregroundStyle(color)
@@ -458,7 +458,7 @@ private struct SearchField: View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(Color.ink.opacity(0.4))
+                .foregroundStyle(Color.ink.opacity(0.55))
             TextField("Search words...", text: $text)
                 .font(.jakarta(13, 500))
                 .foregroundStyle(Color.ink)
@@ -530,12 +530,12 @@ private struct WordLogRow: View {
                 HStack(spacing: 6) {
                     Text(entry.word.term)
                         .font(.jakarta(14, 800))
-                        .foregroundStyle(Color.flame)
+                        .foregroundStyle(Color.flameText)
                         .lineLimit(1)
                     Spacer(minLength: 4)
                     Text(entry.word.category)
                         .font(.jakarta(10, 700))
-                        .foregroundStyle(Color.ink.opacity(0.5))
+                        .foregroundStyle(Color.inkMuted)
                         .lineLimit(1)
                 }
                 Text(entry.word.definitionEn)

@@ -81,7 +81,7 @@ struct MiniCrosswordView: View {
         VStack(spacing: 12) {
             if !game.isOver { clueBar }
             if let saveError {
-                Text(saveError).textStyle(.body).foregroundStyle(Color.coral)
+                Text(saveError).textStyle(.body).foregroundStyle(Color.coralText)
             }
             // The grid gets all the height the clue bar and keyboard don't use.
             GeometryReader { space in
@@ -512,7 +512,7 @@ private struct MiniCrosswordHintSheet: View {
                 .font(.jakarta(13, 800))
                 .foregroundStyle(Color.white)
                 .frame(width: 28, height: 28)
-                .background(Color.flame, in: Circle())
+                .background(Color.flameFill, in: Circle())
             Text("Hint · Mini Crossword")
                 .font(.jakarta(16, 700))
                 .foregroundStyle(Color.ink)
@@ -644,9 +644,9 @@ private struct MiniCrosswordEndCard: View {
             if let outcome, outcome.leveledUp {
                 Text("Level up! You're now Level \(outcome.level.name)")
                     .font(.jakarta(12, 800))
-                    .foregroundStyle(Color.connPurple)
+                    .foregroundStyle(Color.purpleText)
                     .padding(.horizontal, 10).padding(.vertical, 4)
-                    .background(Color.connPurple.opacity(0.12), in: Capsule())
+                    .background(Color.connPurple.opacity(0.08), in: Capsule())
             }
 
             if saveFailed {
@@ -797,7 +797,7 @@ private struct ClueLine: View {
 
     var body: some View {
         Text(label)
-            .font(AppFont.jakarta(13, 800).font(at: size)).foregroundStyle(Color.flame)
+            .font(AppFont.jakarta(13, 800).font(at: size)).foregroundStyle(Color.flameText)
         + Text(text)
             .font(AppFont.jakarta(13, 600).font(at: size)).foregroundStyle(Color.ink)
     }

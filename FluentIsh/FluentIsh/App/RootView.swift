@@ -71,7 +71,7 @@ struct SplashView: View {
             if let message {
                 Text(message)
                     .textStyle(.body)
-                    .foregroundStyle(Color.coral)
+                    .foregroundStyle(Color.coralText)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
             }

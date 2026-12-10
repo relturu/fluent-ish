@@ -44,6 +44,39 @@ extension Color {
     /// Crossword board background (both modes).
     static let crosswordBoard = Color(hex: 0x120F32)
 
+    // MARK: Accessible variants (WCAG 2.1 AA)
+    //
+    // The bright brand colours above are too light to carry text or white
+    // labels on the light-mode surfaces (e.g. white on flame is 2.8:1, and
+    // flame text on white is 2.8:1). Use these when text, an icon or a button
+    // fill has to be readable. Every pair below was checked: text on the
+    // light canvas / card / beige track ≥ 4.5:1, white on the fills ≥ 4.5:1.
+    // In dark mode the text variants are the brand colours themselves, which
+    // already pass on the dark surfaces.
+
+    /// Fill behind white text or icons (buttons, selected chips, hint badges).
+    /// White on it is 4.6:1; plain `flame` is only 2.8:1.
+    static let flameFill = Color(hex: 0xC45222)
+    /// Darker bottom edge for `flameFill` 3D buttons.
+    static let flameFillEdge = Color(hex: 0x9E4118)
+    /// Fill behind white text on purple buttons (white on it is 4.7:1).
+    static let connPurpleFill = Color(hex: 0x7656F6)
+
+    /// Fill behind white text on error banners (white on it is 5.5:1; plain
+    /// `coral` is only 3.0:1).
+    static let coralFill = Color(hex: 0xB5414D)
+
+    /// Deep teal fill behind white text (white on it is 5.4:1; plain `aqua` is 2.2:1).
+    static let aquaFill = Color(hex: 0x0F776C)
+    static let aquaFillEdge = Color(hex: 0x0A5A51)
+
+    static let flameText = Color(light: 0xB04A1E, dark: 0xFF6B2C)
+    static let aquaText = Color(light: 0x0F776C, dark: 0x19C3B1)
+    static let successText = Color(light: 0x227949, dark: 0x3DDC84)
+    static let coralText = Color(light: 0xB5414D, dark: 0xFF5C6C)
+    static let sunnyText = Color(light: 0x82671F, dark: 0xFFC93C)
+    static let purpleText = Color(light: 0x6C51E0, dark: 0xA593FF)
+
     // MARK: Semantic (adapt to light / dark)
 
     /// App background behind everything.
@@ -59,7 +92,7 @@ extension Color {
     /// Secondary text, inactive tab icons.
     static let inkMuted = Color(UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(white: 1, alpha: 0.6)
-        : UIColor(hex: 0x706E7B) })
+        : UIColor(hex: 0x66647A) })
     /// Hairline borders on cards and dividers.
     static let hairline = Color(UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(white: 1, alpha: 0.1)
@@ -73,7 +106,7 @@ extension Color {
     static let chipReviewBg = Color(light: 0xE6F9F6, dark: 0x1A3F4A)
     static let chipReviewText = Color(light: 0x0E7A6E, dark: 0x5EE6D6)
     static let chipNewBg = Color(light: 0xFFF3EC, dark: 0x4A2A2A)
-    static let chipNewText = Color(light: 0xC84814, dark: 0xFF9A6C)
+    static let chipNewText = Color(light: 0xBF4210, dark: 0xFF9A6C)
 }
 
 // MARK: - Hex helpers

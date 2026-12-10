@@ -36,7 +36,7 @@ struct TodayView: View {
             }
         } content: {
             if let error = appState.errorMessage {
-                Text(error).textStyle(.body).foregroundStyle(Color.coral)
+                Text(error).textStyle(.body).foregroundStyle(Color.coralText)
             }
             greeting
             switch model.phase {
@@ -120,7 +120,7 @@ struct TodayView: View {
                 .foregroundStyle(Color.white)
                 .frame(maxWidth: .infinity)
                 .frame(minHeight: 50)
-                .background(vocabDone ? Color(light: 0x1F1B4D, dark: 0x151238) : Color.flame,
+                .background(vocabDone ? Color(light: 0x1F1B4D, dark: 0x151238) : Color.flameFill,
                             in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                 .shadow(color: Color.flame.opacity(vocabDone ? 0 : 0.35), radius: 10, y: 5)
                 .animation(.easeInOut(duration: 0.8), value: vocabDone)
@@ -219,7 +219,7 @@ struct TodayView: View {
             HStack(spacing: 8) {
                 Text(title).textStyle(.h3).foregroundStyle(Color.ink)
                 if done {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.success)
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.successText)
                         .accessibilityLabel("done today")
                 }
                 Spacer()

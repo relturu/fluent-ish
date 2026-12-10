@@ -97,7 +97,7 @@ struct OnboardingView: View {
                 } else {
                     Image(systemName: "sparkles")
                         .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(Color.flame)
+                        .foregroundStyle(Color.flameText)
                         .frame(width: 36, height: 36)
                 }
             }
@@ -108,7 +108,7 @@ struct OnboardingView: View {
             Button("SKIP") { go(to: Self.lastStep) }
                 .font(.jakarta(12, 800))
                 .tracking(0.8)
-                .foregroundStyle(Color.flame)
+                .foregroundStyle(Color.flameText)
                 .opacity(step == Self.lastStep ? 0 : 1)
                 .disabled(step == Self.lastStep)
         }
@@ -124,7 +124,7 @@ struct OnboardingView: View {
             if let saveError {
                 Text(saveError)
                     .textStyle(.body)
-                    .foregroundStyle(Color.coral)
+                    .foregroundStyle(Color.coralText)
                     .multilineTextAlignment(.center)
             }
             Button(action: next) {
@@ -254,12 +254,12 @@ struct OnboardingView: View {
             .padding(.top, 8)
 
             VStack(spacing: 8) {
-                Text("Welcome to Fluent\(Text("•").foregroundStyle(Color.flame))ish")
+                Text("Welcome to Fluent\(Text("•").foregroundStyle(Color.flameText))ish")
                     .font(.jakarta(26, 800))
                     .foregroundStyle(Color.ink)
                 Text("A little daily play is all it takes to get fluent-ish.")
                     .font(.jakarta(14, 700))
-                    .foregroundStyle(Color.flame)
+                    .foregroundStyle(Color.flameText)
                     .multilineTextAlignment(.center)
             }
 
@@ -343,14 +343,14 @@ struct OnboardingView: View {
             VStack(spacing: 6) {
                 Image(systemName: icon)
                     .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(selected ? Color.connPurple : Color.ink.opacity(0.5))
+                    .foregroundStyle(selected ? Color.purpleText : Color.inkMuted)
                 Text(title)
                     .font(.jakarta(12, 800))
                     .foregroundStyle(Color.ink)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 12)
-            .background(selected ? Color.connPurple.opacity(0.15) : Color.optionCard,
+            .background(selected ? Color.connPurple.opacity(0.08) : Color.optionCard,
                         in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -444,7 +444,7 @@ struct OnboardingView: View {
                 Text("Your first game is worth up to +\(ProgressRules.gameMaxXP) XP!")
             }
             .font(.jakarta(12, 800))
-            .foregroundStyle(Color.flame)
+            .foregroundStyle(Color.flameText)
             .frame(maxWidth: .infinity)
             .padding(12)
             .background(Color.flame.opacity(0.1), in: RoundedRectangle(cornerRadius: 16, style: .continuous))

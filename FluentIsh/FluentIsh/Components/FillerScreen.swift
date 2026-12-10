@@ -57,7 +57,7 @@ struct FillerScreen: View {
                             .foregroundStyle(Color.inkMuted)
                             .multilineTextAlignment(.center)
                         if let error {
-                            Text(error).textStyle(.body).foregroundStyle(Color.coral)
+                            Text(error).textStyle(.body).foregroundStyle(Color.coralText)
                         }
                     }
                     .padding(.top, 12)
@@ -106,9 +106,9 @@ struct OwnerChip: View {
     var body: some View {
         Text("Owner: \(owner)")
             .font(.jakarta(12, 800))
-            .foregroundStyle(Color.connPurple)
+            .foregroundStyle(Color.purpleText)
             .padding(.horizontal, 10).padding(.vertical, 4)
-            .background(Color.connPurple.opacity(0.12), in: Capsule())
+            .background(Color.connPurple.opacity(0.08), in: Capsule())
     }
 }
 
@@ -129,7 +129,7 @@ struct FillerSection: View {
                     .fixedSize(horizontal: false, vertical: true)
                 Text("Coming soon · \(owner)")
                     .font(.jakarta(11, 700))
-                    .foregroundStyle(Color.connPurple)
+                    .foregroundStyle(Color.purpleText)
                     .padding(.top, 2)
             }
             Spacer(minLength: 0)

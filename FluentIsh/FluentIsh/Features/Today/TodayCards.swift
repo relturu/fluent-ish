@@ -83,9 +83,9 @@ struct PlayPill: View {
 
     private var fill: Color {
         if isFinished { return Color.segmentTrack }
-        if highlighted { return Color.flame }
+        if highlighted { return Color.flameFill }
         switch style {
-        case .orange: return Color.flame
+        case .orange: return Color.flameFill
         case .soft, .indigo: return Color(light: 0x1F1B4D, dark: 0x151238)
         }
     }
@@ -308,7 +308,7 @@ struct VocabChip: View {
     var body: some View {
         HStack(spacing: 5) {
             Circle()
-                .fill(isReview ? Color.aqua : Color.flame)
+                .fill(isReview ? Color.aquaText : Color.flameText)
                 .frame(width: 6, height: 6)
             Text(term).textStyle(.bodyMedium)
         }

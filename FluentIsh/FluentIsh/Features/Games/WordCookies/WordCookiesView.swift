@@ -139,7 +139,7 @@ struct WordCookiesView: View {
     var body: some View {
         VStack(spacing: 12) {
             if let saveError {
-                Text(saveError).textStyle(.body).foregroundStyle(Color.coral)
+                Text(saveError).textStyle(.body).foregroundStyle(Color.coralText)
             }
             // The board takes the height the rest doesn't use.
             slotBoard
@@ -277,11 +277,11 @@ struct WordCookiesView: View {
         Group {
             if !selection.isEmpty {
                 let letters = selection.map { game.tiles[$0] }
-                letterChips(letters, face: .flame, edge: .flameEdge)
+                letterChips(letters, face: .flameFill, edge: .flameFillEdge)
                     .animation(.spring(duration: 0.2), value: selection)
                     .accessibilityLabel("Spelling \(letters.joined())")
             } else if !rejected.isEmpty {
-                letterChips(rejected, face: .coral, edge: Self.coralEdge)
+                letterChips(rejected, face: .coralFill, edge: Self.coralEdge)
                     .transition(.opacity)
                     .accessibilityHidden(true)      // VoiceOver hears the message instead
             } else {
@@ -388,7 +388,7 @@ struct WordCookiesView: View {
             .font(.jakarta(11, 800))
             .foregroundStyle(Color.white)
             .frame(width: 20, height: 20)
-            .background(hintsLeft > 0 ? Color.flame : Color.inkMuted, in: Circle())
+            .background(hintsLeft > 0 ? Color.flameFill : Color.inkMuted, in: Circle())
             .overlay(Circle().strokeBorder(Color.canvas, lineWidth: 2))
             .offset(x: 4, y: -4)
             .accessibilityHidden(true)
@@ -558,7 +558,7 @@ struct WordCookiesView: View {
     private static let panFace = Color(light: 0x1F1B4D, dark: 0x292461)
     private static let panEdge = Color(light: 0x120F32, dark: 0x1A1646)
     /// Darker edge under the coral chips of a rejected word.
-    private static let coralEdge = Color(hex: 0xD63A4B)
+    private static let coralEdge = Color(hex: 0x8F3340)
 
     // MARK: Hints
 
@@ -689,7 +689,7 @@ private struct CluePopup: View {
             }
             .font(.jakarta(12, 800))
             .textCase(.uppercase)
-            .foregroundStyle(Color.flame)
+            .foregroundStyle(Color.flameText)
 
             Text(row.en)
                 .textStyle(.serifCard)
@@ -756,7 +756,7 @@ private struct AssistSheet: View {
                 .font(.system(size: 13, weight: .heavy))
                 .foregroundStyle(mode == .hint ? Color.white : Color.offWhite)
                 .frame(width: 28, height: 28)
-                .background(mode == .hint ? Color.flame : Color.indigo, in: Circle())
+                .background(mode == .hint ? Color.flameFill : Color.indigo, in: Circle())
             Text("\(mode == .hint ? "Hint" : "How to Play") · Word Cookies")
                 .font(.jakarta(16, 700))
                 .foregroundStyle(Color.ink)
@@ -893,7 +893,7 @@ private struct SlotCell: View {
         let shape = RoundedRectangle(cornerRadius: side * 0.24, style: .continuous)
         Text(found || revealed ? String(letter) : "")
             .font(.jakarta(side * 0.5, 800))
-            .foregroundStyle(found ? Color.indigo : Color.flame)
+            .foregroundStyle(found ? Color.indigo : Color.flameText)
             .frame(width: side, height: side)
             .background(found ? Color.success : Color.raised, in: shape)
             .overlay(shape.strokeBorder(found ? Color.successEdge : Color.ink.opacity(revealed ? 0 : 0.08)))
@@ -926,8 +926,8 @@ private struct LetterTile: View {
 
     var body: some View {
         TactileDisc(shape: Circle(),
-                    face: selected ? .flame : .offWhite,
-                    edge: selected ? .flameEdge : Color(hex: 0xB9B6C8),
+                    face: selected ? .flameFill : .offWhite,
+                    edge: selected ? .flameFillEdge : Color(hex: 0xB9B6C8),
                     depth: 4) {
             Text(letter)
                 .font(.jakarta(side * 0.46, 800))
@@ -1079,9 +1079,9 @@ private struct EndCard: View {
             if let outcome, outcome.leveledUp {
                 Text("Level up! You're now Level \(outcome.level.name)")
                     .font(.jakarta(12, 800))
-                    .foregroundStyle(Color.connPurple)
+                    .foregroundStyle(Color.purpleText)
                     .padding(.horizontal, 10).padding(.vertical, 4)
-                    .background(Color.connPurple.opacity(0.12), in: Capsule())
+                    .background(Color.connPurple.opacity(0.08), in: Capsule())
             }
 
             if saveFailed {

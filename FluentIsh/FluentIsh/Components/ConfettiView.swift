@@ -229,7 +229,7 @@ struct CelebrationOverlay: View {
                 if let detail {
                     Text(detail)
                         .font(.jakarta(14, 800))
-                        .foregroundStyle(Color.flame)
+                        .foregroundStyle(Color.flameText)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 16).padding(.vertical, 8)
                         .background(Color.card, in: Capsule())
@@ -296,13 +296,13 @@ struct MascotToast: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Toto cheers you on")
                     .font(.jakarta(10, 800)).tracking(0.8).textCase(.uppercase)
-                    .foregroundStyle(Color.flame)
+                    .foregroundStyle(Color.flameText)
                 Text(message)
                     .font(.jakarta(12, 700))
                     .foregroundStyle(Color.ink)
             }
             Spacer(minLength: 4)
-            Text("TAP").font(.jakarta(10, 800)).foregroundStyle(Color.ink.opacity(0.4))
+            Text("TAP").font(.jakarta(10, 800)).foregroundStyle(Color.inkMuted)
         }
         .padding(12)
         .background(Color.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))

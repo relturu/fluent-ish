@@ -200,7 +200,7 @@ struct PraisePopup: View {
                     Text("COMBO ×\(inARow)")
                         .font(.jakarta(11, 800))
                         .tracking(1)
-                        .foregroundStyle(Color.flame)
+                        .foregroundStyle(Color.indigo)
                 }
                 Text(praise.text)
                     .font(.fraunces(isCombo ? 30 : 24, 700))
@@ -237,7 +237,7 @@ struct PraisePopup: View {
     private var sparkle: some View {
         Image(systemName: "sparkles")
             .font(.system(size: 18, weight: .bold))
-            .foregroundStyle(Color.flame)
+            .foregroundStyle(Color.indigo)
     }
 
     private var scale: CGFloat {

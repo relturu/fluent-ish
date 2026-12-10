@@ -103,7 +103,7 @@ struct TabBar: View {
                 } label: {
                     VStack(spacing: 5) {
                         Capsule()
-                            .fill(active ? Color.flame : .clear)
+                            .fill(active ? Color.flameFill : .clear)
                             .frame(width: 28, height: 3)
                         Image(systemName: tab.icon)
                             .font(.system(size: 19, weight: active ? .semibold : .regular))
@@ -111,7 +111,7 @@ struct TabBar: View {
                         Text(tab.title)
                             .font(.jakarta(12, active ? 700 : 600))
                     }
-                    .foregroundStyle(active ? Color.flame : Color.inkMuted)
+                    .foregroundStyle(active ? Color.flameText : Color.inkMuted)
                     .frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
                 }

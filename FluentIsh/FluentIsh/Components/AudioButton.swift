@@ -31,7 +31,7 @@ struct AudioButton: View {
         } label: {
             Image(systemName: "speaker.wave.2.fill")
                 .font(.system(size: size == .large ? 18 : 14, weight: .semibold))
-                .foregroundStyle(colorScheme == .dark ? Color.sunny : Color.flame)
+                .foregroundStyle(colorScheme == .dark ? Color.sunny : Color.flameText)
                 .frame(width: side, height: side)
                 .background(colorScheme == .dark ? Color(hex: 0x292461) : Color.flame.opacity(0.15),
                             in: RoundedRectangle(cornerRadius: size == .large ? 16 : 12, style: .continuous))

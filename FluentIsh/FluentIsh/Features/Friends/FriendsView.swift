@@ -40,7 +40,7 @@ struct FriendsView: View {
         case .loading:
             ProgressView("Loading Friends…")
                 .frame(maxWidth: .infinity, minHeight: 220)
-                .tint(Color.flame)
+                .tint(Color.flameText)
         case .failed(let message):
             TodayCard {
                 Label(message, systemImage: "exclamationmark.triangle")
@@ -53,7 +53,7 @@ struct FriendsView: View {
             if let message = model.errorMessage {
                 Text(message)
                     .font(.jakarta(12, 600))
-                    .foregroundStyle(Color.coral)
+                    .foregroundStyle(Color.coralText)
             }
 
             LeaderboardSection(
@@ -117,7 +117,7 @@ private struct LeaderboardSection: View {
                 Spacer()
                 Text("WEEKLY CUP")
                     .font(.jakarta(10, 800))
-                    .foregroundStyle(Color.flame)
+                    .foregroundStyle(Color.flameText)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 7)
                     .background(Color.flame.opacity(0.1), in: Capsule())
@@ -135,7 +135,7 @@ private struct LeaderboardSection: View {
                             .frame(minHeight: 40)
                             .background {
                                 if scope == option {
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.flame)
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.flameFill)
                                 }
                             }
                     }
@@ -214,7 +214,7 @@ private struct PodiumPlayer: View {
         VStack(spacing: 5) {
             Image(systemName: "crown.fill")
                 .font(.system(size: 18, weight: .bold))
-                .foregroundStyle(Color.sunny)
+                .foregroundStyle(Color.sunnyText)
                 .frame(height: 22)
                 .opacity(rank == 1 ? 1 : 0)
 
@@ -233,7 +233,7 @@ private struct PodiumPlayer: View {
 
             Text("\(entry.progress.weeklyXP) XP")
                 .font(.jakarta(12, 700))
-                .foregroundStyle(rank == 1 ? Color.flame : Color.connPurple)
+                .foregroundStyle(rank == 1 ? Color.flameText : Color.purpleText)
                 .lineLimit(1)
 
             VStack(spacing: 2) {
@@ -305,7 +305,7 @@ private struct DailyPromptCard: View {
             HStack {
                 Text("DAILY \(prompt.language.uppercased()) PROMPT")
                     .font(.jakarta(11, 800))
-                    .foregroundStyle(Color.flame)
+                    .foregroundStyle(Color.flameText)
                 Spacer(minLength: 8)
                 Text(prompt.theme)
                     .font(.jakarta(12, 700))
@@ -338,7 +338,7 @@ private struct DailyPromptCard: View {
             if let errorMessage {
                 Text(errorMessage)
                     .font(.jakarta(11, 600))
-                    .foregroundStyle(Color.coral)
+                    .foregroundStyle(Color.coralText)
             }
         }
     }
@@ -441,7 +441,7 @@ private struct FriendPostCard: View {
                 Button(action: onLike) {
                     Label("\(post.likesCount)", systemImage: isLiked ? "heart.fill" : "heart")
                         .font(.jakarta(13, 700))
-                        .foregroundStyle(isLiked ? Color.coral : Color.inkMuted)
+                        .foregroundStyle(isLiked ? Color.coralText : Color.inkMuted)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }

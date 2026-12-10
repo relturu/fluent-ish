@@ -37,8 +37,8 @@ struct SettingsView: View {
     private var activeLanguage: LearningLanguage { appState.targetLanguage }
 
     // Darker bottom edges for the chunky buttons
-    private let flameEdge = Color(red: 0.80, green: 0.36, blue: 0.16)
-    private let aquaEdge = Color(red: 0.25, green: 0.60, blue: 0.55)
+    private let flameEdge = Color.flameFillEdge
+    private let aquaEdge = Color.aquaFillEdge
     private let neutralEdge = Color(red: 0.78, green: 0.76, blue: 0.85)
 
     private var streakDays: Int { appState.streak }
@@ -62,7 +62,7 @@ struct SettingsView: View {
                 }
                 .foregroundStyle(Color.white)
                 .padding(12)
-                .background(savedNoticeIsError ? Color.coral : Color.flame,
+                .background(savedNoticeIsError ? Color.coralFill : Color.flameFill,
                             in: RoundedRectangle(cornerRadius: 16))
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
@@ -131,7 +131,7 @@ struct SettingsView: View {
                 .font(.jakarta(18, 800))
                 .foregroundStyle(Color.white)
                 .frame(width: 56, height: 56)
-                .background(Color.flame, in: RoundedRectangle(cornerRadius: 16))
+                .background(Color.flameFill, in: RoundedRectangle(cornerRadius: 16))
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(appState.firstName.isEmpty ? "Player" : appState.firstName)
@@ -148,11 +148,11 @@ struct SettingsView: View {
             Text("LEVEL \(levelLabel)".uppercased())
                 .font(.jakarta(11, 800))
                 .tracking(0.6)
-                .foregroundStyle(Color.connPurple)
+                .foregroundStyle(Color.purpleText)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(Color.connPurple.opacity(0.15), in: Capsule())
+                .background(Color.connPurple.opacity(0.08), in: Capsule())
                 .overlay(Capsule().strokeBorder(Color.connPurple.opacity(0.3)))
         }
         .settingsCard()
@@ -241,7 +241,7 @@ struct SettingsView: View {
                 Spacer()
                 Text("\(dailyGoalMinutes) min")
                     .font(.jakarta(13, 800))
-                    .foregroundStyle(Color.flame)
+                    .foregroundStyle(Color.flameText)
             }
 
             HStack(spacing: 10) {
@@ -259,7 +259,7 @@ struct SettingsView: View {
                     }
                     .buttonStyle(
                         ChunkyButtonStyle(
-                            face: selected ? Color.flame : Color.card,
+                            face: selected ? Color.flameFill : Color.card,
                             edge: selected ? flameEdge : Color.clear,
                             border: selected ? nil : Color.hairline,
                             cornerRadius: 14,
@@ -298,7 +298,7 @@ struct SettingsView: View {
                             Spacer(minLength: 4)
                             Text(isCurrent ? "Active" : language.rawValue.uppercased())
                                 .font(.jakarta(12, 800))
-                                .foregroundStyle(Color.flame)
+                                .foregroundStyle(Color.flameText)
                         }
                         .padding(.horizontal, 14)
                         .frame(height: 52)
@@ -332,7 +332,7 @@ struct SettingsView: View {
             preferenceRow(
                 title: "Dark Mode",
                 icon: darkMode ? "moon" : "sun.max",
-                iconColor: darkMode ? Color.connPurple : Color.flame
+                iconColor: darkMode ? Color.purpleText : Color.flameText
             ) {
                 toggleButton(isOn: $darkMode)
             }
@@ -340,13 +340,13 @@ struct SettingsView: View {
             Divider().overlay(Color.hairline)
 
             preferenceRow(title: "Word Audio") {
-                toggleButton(isOn: $spanishAudio, onColor: Color.aqua, onEdge: aquaEdge)
+                toggleButton(isOn: $spanishAudio, onColor: Color.aquaFill, onEdge: aquaEdge)
             }
 
             Divider().overlay(Color.hairline)
 
             preferenceRow(title: "Sound Effects", subtitle: "Chimes in games and exercises") {
-                toggleButton(isOn: $soundEffects, onColor: Color.aqua, onEdge: aquaEdge)
+                toggleButton(isOn: $soundEffects, onColor: Color.aquaFill, onEdge: aquaEdge)
             }
 
             Divider().overlay(Color.hairline)
@@ -361,7 +361,7 @@ struct SettingsView: View {
                 DatePicker("Remind me at", selection: reminderTime, displayedComponents: .hourAndMinute)
                     .datePickerStyle(.compact)
                     .font(.jakarta(14, 600))
-                    .tint(Color.aqua)
+                    .tint(Color.aquaText)
                     .padding(.vertical, 8)
             }
 
@@ -400,7 +400,7 @@ struct SettingsView: View {
         title: String,
         subtitle: String? = nil,
         icon: String? = nil,
-        iconColor: Color = .flame,
+        iconColor: Color = .flameText,
         @ViewBuilder trailing: () -> Trailing
     ) -> some View {
         HStack(spacing: 10) {
@@ -430,7 +430,7 @@ struct SettingsView: View {
 
     private func toggleButton(
         isOn: Binding<Bool>,
-        onColor: Color = Color.flame,
+        onColor: Color = Color.flameFill,
         onEdge: Color? = nil
     ) -> some View {
         let on = isOn.wrappedValue
@@ -499,7 +499,7 @@ struct SettingsView: View {
         }
         .buttonStyle(
             ChunkyButtonStyle(
-                face: dailyReminder ? Color.aqua : Color.card,
+                face: dailyReminder ? Color.aquaFill : Color.card,
                 edge: dailyReminder ? aquaEdge : neutralEdge,
                 border: dailyReminder ? nil : Color.hairline,
                 cornerRadius: 14,

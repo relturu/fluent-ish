@@ -26,7 +26,7 @@ struct GainLine: View {
         if let summary {
             Text(summary)
                 .font(.jakarta(13, 800))
-                .foregroundStyle(Color.flame)
+                .foregroundStyle(Color.flameText)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 14).padding(.vertical, 7)
                 .background(Color.flame.opacity(0.1), in: Capsule())
