@@ -48,7 +48,7 @@ struct LevelProgressSheet: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(level.nextName.map { "\(level.wordsToNext) more \(level.wordsToNext == 1 ? "word" : "words") to Level \($0)" } ?? "Top level reached. ¡Felicidades!")
                     .font(.jakarta(14, 800))
-                    .foregroundStyle(Color.flame)
+                    .foregroundStyle(Color.flameText)
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color.segmentTrack)

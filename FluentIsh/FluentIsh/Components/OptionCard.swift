@@ -82,7 +82,7 @@ struct OptionCard<Leading: View>: View {
         // A 24pt square with 12pt corners is a circle (radio); 6pt is a checkbox.
         let shape = RoundedRectangle(cornerRadius: indicator == .radio ? 12 : 6, style: .continuous)
         return ZStack {
-            shape.fill(isSelected ? Color.flame : Color.clear)
+            shape.fill(isSelected ? Color.flameFill : Color.clear)
             shape.strokeBorder(isSelected ? Color.flame : Color.ink.opacity(0.25), lineWidth: 2)
             if isSelected {
                 Image(systemName: "checkmark")

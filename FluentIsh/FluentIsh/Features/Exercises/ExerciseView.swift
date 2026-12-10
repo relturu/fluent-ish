@@ -276,12 +276,12 @@ struct ExerciseRecap: View {
 
                 HStack(spacing: 10) {
                     if let accuracy {
-                        stat(value: "\(accuracy)%", label: "First try", color: .aqua)
+                        stat(value: "\(accuracy)%", label: "First try", color: .aquaText)
                     }
                     // Reopened: the first finish is the one that earned XP.
-                    stat(value: "+\(outcome?.xpAwarded ?? ProgressRules.exerciseXP)", label: "XP", color: .flame)
+                    stat(value: "+\(outcome?.xpAwarded ?? ProgressRules.exerciseXP)", label: "XP", color: .flameText)
                     if let hints = result?.hintsUsed {
-                        stat(value: "\(hints)", label: hints == 1 ? "Hint" : "Hints", color: .connPurple)
+                        stat(value: "\(hints)", label: hints == 1 ? "Hint" : "Hints", color: .purpleText)
                     }
                 }
 
@@ -290,7 +290,7 @@ struct ExerciseRecap: View {
 
                     if outcome.leveledUp {
                         Label("You reached Level \(outcome.level.name)!", systemImage: "sparkles")
-                            .font(.jakarta(14, 800)).foregroundStyle(Color.flame)
+                            .font(.jakarta(14, 800)).foregroundStyle(Color.flameText)
                     } else if outcome.xpAwarded == 0 {
                         Text("Already done today, so no extra XP. Your minutes still count.")
                             .textStyle(.body).foregroundStyle(Color.inkMuted)
@@ -342,7 +342,7 @@ private struct ExerciseResultRow: View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: item.firstTry ? "checkmark.circle.fill" : "xmark.circle.fill")
                 .font(.system(size: 20))
-                .foregroundStyle(item.firstTry ? Color.success : Color.coral)
+                .foregroundStyle(item.firstTry ? Color.successText : Color.coralText)
                 .accessibilityLabel(item.firstTry ? "Right first try" : "Missed or hinted")
 
             VStack(alignment: .leading, spacing: 4) {
@@ -356,7 +356,7 @@ private struct ExerciseResultRow: View {
                     Text("“\(item.prompt)”").font(.jakarta(13, 500)).foregroundStyle(Color.ink.opacity(0.6))
                     Text(item.answer).font(.jakarta(15, 700)).foregroundStyle(Color.ink)
                 default:
-                    Text("\(Text(item.prompt).foregroundStyle(Color.flame))  —  \(item.answer)")
+                    Text("\(Text(item.prompt).foregroundStyle(Color.flameText))  —  \(item.answer)")
                         .font(.jakarta(15, 700)).foregroundStyle(Color.ink)
                 }
             }
@@ -375,6 +375,6 @@ private struct ExerciseResultRow: View {
     /// "Yo bebo café." with the answer in orange where the blank was.
     private var filledSentence: Text {
         guard let parts = ExerciseRules.blankParts(item.prompt) else { return Text(item.prompt) }
-        return Text("\(parts.before)\(Text(item.answer).foregroundStyle(Color.flame))\(parts.after)")
+        return Text("\(parts.before)\(Text(item.answer).foregroundStyle(Color.flameText))\(parts.after)")
     }
 }

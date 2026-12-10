@@ -20,7 +20,7 @@ import SwiftUI
 
 struct TactileButtonStyle: ButtonStyle {
     enum Variant: CaseIterable {
-        case primary    // flame orange, white text: the main CTA
+        case primary    // deep flame orange (flameFill), white text: the main CTA
         case secondary  // deep indigo, cream text: "Play" on game cards
         case purple
         case yellow     // dark text
@@ -95,10 +95,10 @@ private struct TactileButtonBody: View {
     private var colors: (face: Color, edge: Color, text: Color) {
         let dark = colorScheme == .dark
         switch variant {
-        case .primary:   return (.flame, .flameEdge, .white)
+        case .primary:   return (.flameFill, .flameFillEdge, .white)
         case .secondary: return dark ? (Color(hex: 0x292461), Color(hex: 0x1A1646), .offWhite)
                                      : (.indigo, .indigoEdge, .offWhite)
-        case .purple:    return (.connPurple, .connPurpleEdge, .white)
+        case .purple:    return (.connPurpleFill, .connPurpleEdge, .white)
         case .yellow:    return (.sunny, .sunnyEdge, .indigo)
         case .aqua:      return (.aqua, .aquaEdge, .indigo)
         case .outline:   return dark ? (.card, Color.white.opacity(0.3), .offWhite)
